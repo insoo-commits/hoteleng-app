@@ -373,10 +373,10 @@ def shell(head_extra, body_scripts, n_b):
         <button data-mode="cards" id="m-cards" type="button" aria-pressed="false"><span class="lg">주요단어</span><span class="sh">단어</span><kbd class="kc">W</kbd></button>
         <button data-mode="quiz" id="m-quiz" type="button" aria-pressed="false"><span class="lg">복습퀴즈</span><span class="sh">퀴즈</span><kbd class="kc">E</kbd></button>
       </div>
-      <div class="opts"><label class="ctl"><span class="replab">문장 재생 횟수<kbd class="kc">1~5</kbd></span><span class="repw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><select id="repSel" class="bsel" aria-label="문장 재생 횟수"><option value="1">1회</option><option value="2">2회</option><option value="3">3회</option><option value="4">4회</option><option value="5">5회</option></select></span></label>
+      <div class="opts"><label class="ctl"><span class="replab">문장 재생 횟수<kbd class="kc">1~5</kbd></span><span class="repw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><select id="repSel" class="bsel" aria-label="문장 재생 횟수"><option value="1">1회</option><option value="2">2회</option><option value="3">3회</option><option value="4">4회</option><option value="5">5회</option><option value="0">∞</option></select></span></label>
       <label class="ctl"><span>속도<kbd class="kc">±</kbd></span><select id="rateSel" class="bsel" aria-label="속도"><option value="0.7">×0.7</option><option value="0.8">×0.8</option><option value="0.9">×0.9</option><option value="1">×1.0</option><option value="1.1">×1.1</option><option value="1.2">×1.2</option><option value="1.3">×1.3</option><option value="1.4">×1.4</option><option value="1.5">×1.5</option></select></label></div>
       <div class="rowbtns ctlrep" id="ctlrep"><button class="wrep tbtn" type="button" id="playCont"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span>연속 재생<kbd class="kc">C</kbd></button><button class="wrep tbtn" type="button" id="playAll"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span>묶음 재생<kbd class="kc">G</kbd></button></div>
-      <div class="kbinfo" id="kbinfo"><span><kbd class="kc">Space</kbd>일시정지·재개</span><span><kbd class="kc">Esc</kbd>정지</span><span><kbd class="kc">Enter</kbd>무한 반복</span><span><kbd class="kc">←</kbd>이전 문장</span><span><kbd class="kc">→</kbd>다음 문장</span><span><kbd class="kc">?</kbd>단축키 목록</span></div>
+      <div class="kbinfo" id="kbinfo"><span><kbd class="kc">Space</kbd>일시정지·재개</span><span><kbd class="kc">Esc</kbd>정지</span><span><kbd class="kc">←</kbd>이전 문장</span><span><kbd class="kc">→</kbd>다음 문장</span><span><kbd class="kc">?</kbd>단축키 목록</span></div>
       <div class="class-row" id="classRow" aria-label="가리기">
         <label><input type="checkbox" id="tKo">한국어 뜻 가리기</label>
         <label><input type="checkbox" id="tEn">영어 가리기<span class="lnote"> (통역 연습)</span></label>
@@ -394,7 +394,7 @@ def shell(head_extra, body_scripts, n_b):
 </div>
 {body_scripts}'''
 
-VERSION = "1.77"
+VERSION = "1.78"
 SKIN_CSS = open(os.path.join(H, "skin_a.css"), encoding="utf8").read()   # design A (RYU 2026-11-24)
 # v1.68 HotelEng (RYU 2026-11-27): bottom prefs row, help boxes, stats/survey, intro page
 HMLOGO = open(os.path.join(H, "hmlogo.svg"), encoding="utf8").read().strip()   # 호텔경영학과 logo (RYU 2026-11-27)

@@ -181,7 +181,10 @@ function segs(el){
 }
 const nextCode = () => { const c = ORDER[at.get(S.code) + 1]; return c && !isInfo(c) && !isMock(c) ? c : undefined; };
 function chainOn(){ const nx = nextCode(); if (!nx){ stopPlay(); return; } go(nx); gap(500).then(() => playBundle(true)); }
-/* plays elements in order, each S.rep times (Enter: the current one without end); chain = go on to the next bundles (C) */
+/* plays elements in order, each S.rep times; chain = go on to the next bundles (C)
+   v1.78 (RYU 2026-11-30, as SpeakWorld v1.3.0): 횟수 1–5 or ∞ (S.rep 0). One line alone = the chosen count, then stop (∞ = until tapped again);
+   a list (bundle, group, cards) takes ∞ as 5; a line tapped during a list repeats the chosen count, then the list goes on. Pauses halved. Enter removed. */
+const repN = one => +S.rep || (one ? Infinity : 5);
 /* keep the sentence being read in view: when it reaches the bottom 10% of the screen (or is above it),
    scroll so it sits about 10% from the top (RYU 2026-11-23) */
 function follow(el){
@@ -191,27 +194,28 @@ function follow(el){
 async function playEls(els, chain, loop){
   const was = !!P.mode; stopPlay(); const tok = ++P.tok; P.mode = els.length > 1 || chain || loop ? "seq" : "single";
   if (was){ await sleep(150); if (tok !== P.tok) return; }   // speak() right after cancel() is sometimes dropped (Chrome, Safari)
-  let i = 0; P.els = els;
+  let i = 0; P.els = els; const one = P.mode === "single";
   while (i < els.length){
     if (tok !== P.tok) return;
     const el = els[i]; P.i = i;
     $$(".now").forEach(x => x.classList.remove("now")); el.classList.add("now");
     follow(el);
     const sg = segs(el);
-    for (let k = 0; P.hold || k < (+S.rep || 1); k++){
+    for (let k = 0; k < (P.hold ? repN(true) : repN(one)); k++){
       for (let j = 0; j < sg.length; j++){
-        showPlayer((P.hold ? "∞ · " : "") + sg[j][1], i + 1, els.length);
+        showPlayer(((P.hold || one) && repN(true) === Infinity ? "∞ · " : "") + sg[j][1], i + 1, els.length);
         if (!(await say(tok, sg[j][1], sg[j][0]))) return;
         if (P.skip) break;
-        if (j < sg.length - 1){ await gap(300); if (!(await waitPause(tok))) return; }
+        if (j < sg.length - 1){ await gap(150); if (!(await waitPause(tok))) return; }
       }
       if (P.skip) break;
-      await gap(450); if (!(await waitPause(tok))) return;
+      await gap(225); if (!(await waitPause(tok))) return;
       if (P.skip) break;
     }
+    if (P.hold){ P.hold = false; pauseLabel(); }   // a tapped line played its count: the list goes on
     if (P.skip){ i = Math.max(0, Math.min(els.length - 1, i + P.skip)); P.skip = 0; continue; }
     i++;
-    if (loop && i >= els.length){ i = 0; await gap(600); if (!(await waitPause(tok))) return; }   // group repeat: after the last line, back to the first (RYU 2026-11-23)
+    if (loop && i >= els.length){ i = 0; await gap(300); if (!(await waitPause(tok))) return; }   // group repeat: after the last line, back to the first (RYU 2026-11-23)
   }
   if (tok !== P.tok) return;
   if (chain) return chainOn();
@@ -231,7 +235,7 @@ function lineRep(el){
     if (idx !== P.i){ P.skip = idx - P.i; P.i = idx; quiet(); }
     pauseLabel(); return;
   }
-  playEls([el], false, !el.classList.contains("tq")); LINE = el;   // TOEIC question audio: one play only; the explanation lines below still repeat (RYU 2026-11-23)
+  playEls([el], false, false); LINE = el;   // v1.78: the chosen count, then stop (∞ = until tapped again); TOEIC question audio the same
 }
 /* 대화 반복 · 단어 반복 · 문장 반복: the group plays round and round until 정지 (Esc) or a second tap */
 let GRP = null;
@@ -442,11 +446,12 @@ function renderLearn(b){
 async function playCard(c){
   if (c.classList.contains("now")) return stopPlay();
   stopPlay(); const tok = ++P.tok; c.classList.add("now");
-  for (let k = 0; k < S.rep && tok === P.tok; k++){
-    c.classList.remove("back"); showPlayer(c.dataset.say, 1, 1);
-    if (!(await say(tok, c.dataset.say, "f"))) return; await gap(300);
+  const n = repN(true);
+  for (let k = 0; k < n && tok === P.tok; k++){
+    c.classList.remove("back"); showPlayer((n === Infinity ? "∞ · " : "") + c.dataset.say, 1, 1);
+    if (!(await say(tok, c.dataset.say, "f"))) return; await gap(150);
     c.classList.add("back"); if (c.dataset.ex){ if (!(await say(tok, c.dataset.ex, c.dataset.exv))) return; } else await gap(1200);
-    await gap(500);
+    await gap(250);
   }
   if (tok === P.tok){ stopPlay(); }
 }
@@ -467,17 +472,18 @@ async function playCardsAll(chain){
   while (i < cs.length){
     if (tok !== P.tok) return; const c = cs[i];
     $$(".now").forEach(x => x.classList.remove("now")); c.classList.add("now"); follow(c);
-    for (let k = 0; P.hold || k < (+S.rep || 1); k++){
-      c.classList.remove("back"); showPlayer((P.hold ? "∞ · " : "") + c.dataset.say, i + 1, cs.length);
+    for (let k = 0; k < (P.hold ? repN(true) : repN(false)); k++){
+      c.classList.remove("back"); showPlayer((P.hold && repN(true) === Infinity ? "∞ · " : "") + c.dataset.say, i + 1, cs.length);
       if (!(await say(tok, c.dataset.say, "f"))) return; if (P.skip) break;
-      await gap(400); c.classList.add("back");   // word, then the example on the back, as one set (RYU 2026-11-23)
+      await gap(200); c.classList.add("back");   // word, then the example on the back, as one set (RYU 2026-11-23)
       if (c.dataset.ex){ if (!(await say(tok, c.dataset.ex, c.dataset.exv))) return; } else await gap(1100);
-      await gap(600); if (!(await waitPause(tok))) return; if (P.skip) break;
+      await gap(300); if (!(await waitPause(tok))) return; if (P.skip) break;
     }
+    if (P.hold){ P.hold = false; pauseLabel(); }
     c.classList.remove("back");
     if (P.skip){ i = Math.max(0, Math.min(cs.length - 1, i + P.skip)); P.skip = 0; continue; }
     i++;
-    if (!chain && i >= cs.length){ i = 0; await gap(600); if (!(await waitPause(tok))) return; }   // 묶음 재생 starts again from the first card (RYU 2026-11-23)
+    if (!chain && i >= cs.length){ i = 0; await gap(300); if (!(await waitPause(tok))) return; }   // 묶음 재생 starts again from the first card (RYU 2026-11-23)
   }
   if (tok !== P.tok) return;
   if (chain) return chainOn();
@@ -622,6 +628,7 @@ function route(){
 }
 addEventListener("hashchange", route);
 $$(".seg button").forEach(b => b.addEventListener("click", () => { S.mode = b.dataset.mode; stopPlay(); save(); render(); }));
+if (![0, 1, 2, 3, 4, 5].includes(+S.rep)) S.rep = 2; S.rep = +S.rep;
 $("repSel").value = S.rep;
 /* speed: 0.7–1.5 by 0.1, select box + keys - = (or - +, numpad − +) (RYU 2026-11-24) */
 function setRate(r){ r = Math.round(Math.min(1.5, Math.max(0.7, +r || 1)) * 10) / 10; S.rate = r; $("rateSel").value = String(r); const mr = $("mkRate"); if (mr) mr.value = String(r); try { AEL.playbackRate = r; } catch (er) {} }
@@ -654,10 +661,10 @@ const qSync = () => { clearTimeout(qt); qt = setTimeout(() => { const v = $("q")
 for (const ev of ["input", "search", "change", "compositionend", "keyup"]) $("q").addEventListener(ev, qSync);
 /* ---------- keyboard (same keys as lao-app / kor-app, RYU 2026-11-23) ----------
    Space pause / resume (idle: 묶음 재생) · C 연속 재생 · G 묶음 재생 · Esc stop · ← → previous / next line
-   , . previous / next bundle · Enter this line without end (∞) · 1-5 횟수 · - = 속도 · S W E views (all apps, RYU 2026-11-27) · ? list of keys.
+   , . previous / next bundle · 1-5 (0 = ∞) 횟수 · - = 속도 · S W E views (all apps, RYU 2026-11-27) · ? list of keys.
    Keys go by e.code too, so they work with the Korean keyboard on. */
 const KEYS = [["Space", "일시정지 · 재개 (멈춰 있으면 묶음 듣기)"], ["C", "연속 듣기 (이 묶음부터 다음 묶음으로)"], ["G", "묶음 전체 듣기"], ["Esc", "정지"],
-  ["← →", "이전 · 다음 문장"], ["< >  (, .)", "이전 · 다음 묶음"], ["Enter", "지금 문장 무한 반복 · 끄기"], ["1 ~ 5", "반복 횟수"], ["-  =  (또는 - +)", "느리게 · 빠르게 (×0.7 ~ ×1.5)"],
+  ["← →", "이전 · 다음 문장"], ["< >  (, .)", "이전 · 다음 묶음"], ["1 ~ 5, 0", "반복 횟수 (0 = ∞)"], ["-  =  (또는 - +)", "느리게 · 빠르게 (×0.7 ~ ×1.5)"],
   ["S W E", "문장보기 · 주요단어 · 복습퀴즈"], ["?", "단축키 목록 열기 · 닫기"]];
 function keyHelp(){
   const box = h("div", {id: "kbhelp", onclick: () => box.remove()},
@@ -685,14 +692,13 @@ document.addEventListener("keydown", e => {
     e.preventDefault(); $(is("KeyS", "s", "ㄴ") ? "m-learn" : is("KeyW", "w", "ㅈ") ? "m-cards" : "m-quiz").click(); return; }
   if (is("KeyC", "c", "ㅊ")){ e.preventDefault(); ctlToggle(true); return; }
   if (is("KeyG", "g", "ㅎ")){ e.preventDefault(); ctlToggle(false); return; }
-  if (/^Digit[1-5]$/.test(c) || /^[1-5]$/.test(e.key)){ e.preventDefault(); setSel("repSel", +(e.key.match(/[1-5]/) || c.slice(-1))[0] - 1); return; }
+  if (/^Digit[0-5]$/.test(c) || /^[0-5]$/.test(e.key)){ e.preventDefault(); const d = +(e.key.match(/[0-5]/) || c.slice(-1))[0]; setSel("repSel", d ? d - 1 : 5); return; }   // 0 = ∞
   const up = is("Equal", "=", "+") || c === "NumpadAdd", dn = is("Minus", "-", "_") || c === "NumpadSubtract";
   if (up || dn){ e.preventDefault(); setRate(S.rate + (up ? 0.1 : -0.1)); save(); return; }
   if (c === "Space" || e.key === " "){
     if (P.mode){ e.preventDefault(); togglePause(); return; }
     if (tn !== "BUTTON" && tn !== "A"){ e.preventDefault(); playBundle(false); } return; }
   if (!P.mode) return;
-  if (e.key === "Enter"){ e.preventDefault(); if (P.mode === "single") return; P.hold = !P.hold; if (P.paused) togglePause(); return; }
   if (e.key === "ArrowRight" || e.key === "ArrowLeft"){ e.preventDefault(); skipBy(e.key === "ArrowRight" ? 1 : -1); }
 });
 /* phone swipe left / right = next / previous bundle, like lao-app v3.26: decided during the move (60px within 1s, sideways 1.5x more than up/down; >40px up/down = scrolling).
