@@ -362,6 +362,7 @@ def shell(head_extra, body_scripts, n_b):
   </header>
   <label class="search" for="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="영어나 뜻으로 검색 (예: deposit, 보증금)" autocomplete="off"></label>
+  <div class="mine" id="mine" aria-label="내 학습"></div>
   <div class="menubox"><nav class="groups" id="groups" aria-label="대분류"></nav><nav class="subs" id="subs" role="tablist" aria-label="소분류"></nav><div class="sinfo" id="sinfo"></div></div>
   <section class="sheet" id="sheet">
     <div class="band" id="band"><div class="bandin" id="bandin">
@@ -373,10 +374,10 @@ def shell(head_extra, body_scripts, n_b):
         <button data-mode="cards" id="m-cards" type="button" aria-pressed="false"><span class="lg">주요단어</span><span class="sh">단어</span><kbd class="kc">W</kbd></button>
         <button data-mode="quiz" id="m-quiz" type="button" aria-pressed="false"><span class="lg">복습퀴즈</span><span class="sh">퀴즈</span><kbd class="kc">E</kbd></button>
       </div>
-      <div class="opts"><label class="ctl"><span class="replab">문장 재생 횟수<kbd class="kc">1~5</kbd></span><span class="repw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><select id="repSel" class="bsel" aria-label="문장 재생 횟수"><option value="1">1회</option><option value="2">2회</option><option value="3">3회</option><option value="4">4회</option><option value="5">5회</option><option value="0">∞</option></select></span></label>
-      <label class="ctl"><span>속도<kbd class="kc">±</kbd></span><select id="rateSel" class="bsel" aria-label="속도"><option value="0.7">×0.7</option><option value="0.8">×0.8</option><option value="0.9">×0.9</option><option value="1">×1.0</option><option value="1.1">×1.1</option><option value="1.2">×1.2</option><option value="1.3">×1.3</option><option value="1.4">×1.4</option><option value="1.5">×1.5</option></select></label></div>
-      <div class="rowbtns ctlrep" id="ctlrep"><button class="wrep tbtn" type="button" id="playCont"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span>연속 재생<kbd class="kc">C</kbd></button><button class="wrep tbtn" type="button" id="playAll"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span>묶음 재생<kbd class="kc">G</kbd></button></div>
-      <div class="kbinfo" id="kbinfo"><span><kbd class="kc">Space</kbd>일시정지·재개</span><span><kbd class="kc">Esc</kbd>정지</span><span><kbd class="kc">←</kbd>이전 문장</span><span><kbd class="kc">→</kbd>다음 문장</span><span><kbd class="kc">?</kbd>단축키 목록</span></div>
+      <div class="opts"><label class="ctl"><span class="replab">반복<kbd class="kc">1~5</kbd></span><span class="repw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><select id="repSel" class="bsel" aria-label="반복"><option value="1">1회</option><option value="2">2회</option><option value="3">3회</option><option value="4">4회</option><option value="5">5회</option><option value="0">∞</option></select></span></label>
+      <label class="ctl"><span>배속<kbd class="kc">±</kbd></span><select id="rateSel" class="bsel" aria-label="배속"><option value="0.7">×0.7</option><option value="0.8">×0.8</option><option value="0.9">×0.9</option><option value="1">×1.0</option><option value="1.1">×1.1</option><option value="1.2">×1.2</option><option value="1.3">×1.3</option><option value="1.4">×1.4</option><option value="1.5">×1.5</option></select></label></div>
+      <div class="rowbtns ctlrep" id="ctlrep"><button class="wrep tbtn" type="button" id="playAll"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span>묶음 재생<kbd class="kc">G</kbd></button><button class="wrep tbtn" type="button" id="playCont"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span>연속 재생<kbd class="kc">C</kbd></button></div>
+      <div class="kbinfo" id="kbinfo"><span><kbd class="kc">Space</kbd>일시정지·재개</span><span><kbd class="kc">Esc</kbd>정지</span><span><kbd class="kc">←</kbd>이전 문장</span><span><kbd class="kc">→</kbd>다음 문장</span><span><kbd class="kc">?</kbd>단축키 목록</span><button type="button" class="kbbtn" id="kbBtn" title="키보드 단축키 (?)" aria-label="키보드 단축키"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/></svg></button></div>
       <div class="class-row" id="classRow" aria-label="가리기">
         <label><input type="checkbox" id="tKo">한국어 뜻 가리기</label>
         <label><input type="checkbox" id="tEn">영어 가리기<span class="lnote"> (통역 연습)</span></label>
@@ -388,17 +389,18 @@ def shell(head_extra, body_scripts, n_b):
   <p class="foot" id="voiceNote">🔊 남자와 여자는 서로 다른 음성으로 들려줍니다. 녹음 파일이 없는 문장은 기기의 영어 음성으로 읽습니다.</p>
   <div class="svbox" id="svbox"></div>
   <div class="prefs" id="prefs"></div>
+  <p class="foot hepriv"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>학습 기록은 이 기기에만 저장돼요. 앱을 더 좋게 만들려고 이름·이메일 없이 익명 사용 횟수만 보내요.</p>
   <a class="hmlogo-a" href="http://hotel.jj.ac.kr" target="_blank" rel="noopener">{HMLOGO}</a>
   <p class="ver">HotelEng v{VERSION} · {VDATE} · Copyleft</p>
   <div class="stick" id="stick" hidden><div class="stin"><div class="strow"><b>HotelEng</b><span id="stickT"></span><button type="button" id="stickQ" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div><nav class="groups" id="stickG" aria-label="대분류"></nav></div></div>
 </div>
 {body_scripts}'''
 
-VERSION = "1.78"
+VERSION = "1.79"
 SKIN_CSS = open(os.path.join(H, "skin_a.css"), encoding="utf8").read()   # design A (RYU 2026-11-24)
 # v1.68 HotelEng (RYU 2026-11-27): bottom prefs row, help boxes, stats/survey, intro page
 HMLOGO = open(os.path.join(H, "hmlogo.svg"), encoding="utf8").read().strip()   # 호텔경영학과 logo (RYU 2026-11-27)
-HE_CSS = open(os.path.join(H, "he.css"), encoding="utf8").read() + open(os.path.join(H, "stats.css"), encoding="utf8").read() + open(os.path.join(H, "intro.css"), encoding="utf8").read()
+HE_CSS = open(os.path.join(H, "he.css"), encoding="utf8").read() + open(os.path.join(H, "stats.css"), encoding="utf8").read() + open(os.path.join(H, "intro.css"), encoding="utf8").read() + open(os.path.join(H, "sw.css"), encoding="utf8").read()
 # release date in Korea, shown at the bottom as 호텔서비스영어(v1.17) 2026.11.23. (RYU 2026-11-23)
 import datetime as _dt
 VDATE = (_dt.datetime.utcnow() + _dt.timedelta(hours=9)).strftime("%Y.%m.%d.")
@@ -518,7 +520,7 @@ APP_CSS = '''
 .controls #ctlrep .wrep.tbtn:last-of-type{border-radius:6px 999px 999px 6px}
 .controls #ctlrep .wrep.tbtn .ico{color:var(--accent)}
 .controls #ctlrep .kc{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);opacity:1;margin-left:8px}
-#ctlrep[data-on="chain"] .tbtn:first-of-type,#ctlrep[data-on="bundle"] .tbtn:last-of-type{background:var(--rev)!important;color:var(--ink)!important}
+#ctlrep[data-on="chain"] #playCont,#ctlrep[data-on="bundle"] #playAll{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
 
 .opts .replab{margin-left:12px}
 #ctlrep[hidden],#kbinfo[hidden],#band[hidden],#controls[hidden],#classRow[hidden]{display:none!important}

@@ -32,7 +32,7 @@ const x = {
  lead: "기초 회화부터 프런트·객실·식음료·고객 응대 실무 영어, TOEIC, 영어면접까지. 원어민 음성과 한국어 뜻, 주요 단어 메모로 공부해요.",
  st: ["묶음", "단어", "문장", "학습자"], free: "무료",
  s1: "재생 설정", s1n: "공부하면서 언제든 바꿀 수 있어요. 이 기기에 저장됩니다.",
- pass: "내 학습 설정", rep: "재생 횟수", spd: "속도", vol: "음량", theme: "화면", th: ["자동", "☀ 낮", "☾ 밤"], fz: "글자 크기", listen: "들어 보기",
+ pass: "내 학습 설정", rep: "반복", repN: "몇 번 들을지", spd: "배속", spdN: "느리게 · 빠르게", vol: "음량", volN: "작게 · 크게", theme: "화면", themeN: "밝기", th: ["자동", "밝게", "어둡게"], fz: "글자 크기", fzN: "읽기 편하게", listen: "들어 보기",
  start: "시작하기", how: "사용법",
  s2: "공부 방법", s2n: "모든 묶음은 세 가지 보기로 공부해요.", h3: [["문장보기", "대화·예문 듣고 따라 하기", "listen"], ["주요단어", "단어 카드로 뜻 익히기", "cards"], ["복습퀴즈", "10문제로 확인", "quiz"]], h3k: ["S", "W", "E"],
  inside: "메뉴", learn: "호텔 영어", live: "시험·취업",
@@ -103,14 +103,14 @@ function seg(name, opts, cur, cls){ return `<div class="seg${cls ? " " + cls : "
 function pass(withCta){
   return `<div class="pass">
   <div class="passhead"><span class="ph pico">${ICON.bell}</span><div><div class="pt">HOTELENG PASS</div><div class="pn">${esc(x.pass)}<small>Study settings</small></div></div><div class="pid">ENGLISH · 영어<br>${new Date().getFullYear()}</div></div>
-  <div class="scarf"></div>
+  <div class="tear" aria-hidden="true"></div>
   <div class="passbody">
-   <div class="row"><div class="lab">${esc(x.rep)}<small>Repeat</small></div>${seg("rep", [1, 2, 3, 4, 5, 0].map(n => [n, n ? n + "회" : "∞"]), rep())}</div>
-   <div class="row full"><div class="rate"><div class="lab">${esc(x.spd)}<small>Speed</small></div><div class="rtrack"><input type="range" min="0.7" max="1.5" step="0.1" value="${rate()}" data-rate aria-label="${esc(x.spd)}"><div class="ticks" aria-hidden="true">${[0.7, 1, 1.5].map(v => `<span style="left:${((v - 0.7) / 0.8 * 100).toFixed(2)}%">${v.toFixed(1)}</span>`).join("")}</div></div><output>×${(+rate()).toFixed(1)}</output></div></div>
-   <div class="row full"><div class="rate vol"><div class="lab">${esc(x.vol)}<small>Volume</small></div><div class="rtrack"><input type="range" min="0" max="100" step="5" value="${volP()}" data-vol aria-label="${esc(x.vol)}"><div class="ticks" aria-hidden="true">${[0, 50, 100].map(v => `<span style="left:${v}%">${v}</span>`).join("")}</div></div><output>${volP()}%</output></div></div>
-   <div class="row"><div class="lab">${esc(x.theme)}<small>Theme</small></div>${seg("theme", [["auto", x.th[0]], ["light", x.th[1]], ["dark", x.th[2]]], theme(), "txt")}</div>
-   <div class="row"><div class="lab">${esc(x.fz)}<small>Text size</small></div>${seg("fz", [[0.9, "A−"], [1, "A"], [1.15, "A+"], [1.3, "A++"]], fz())}</div>
+   <div class="row"><div class="lab">${esc(x.rep)}<small>${esc(x.repN)}</small></div>${seg("rep", [1, 2, 3, 4, 5, 0].map(n => [n, n ? n + "회" : "∞"]), rep())}</div>
+   <div class="row full"><div class="rate"><div class="lab">${esc(x.spd)}<small>${esc(x.spdN)}</small></div><div class="rtrack"><input type="range" min="0.7" max="1.5" step="0.1" value="${rate()}" data-rate aria-label="${esc(x.spd)}"><div class="ticks" aria-hidden="true">${[0.7, 1, 1.5].map(v => `<span style="left:${((v - 0.7) / 0.8 * 100).toFixed(2)}%">${v.toFixed(1)}</span>`).join("")}</div></div><output>×${(+rate()).toFixed(1)}</output></div></div>
+   <div class="row full"><div class="rate vol"><div class="lab">${esc(x.vol)}<small>${esc(x.volN)}</small></div><div class="rtrack"><input type="range" min="0" max="100" step="5" value="${volP()}" data-vol aria-label="${esc(x.vol)}"><div class="ticks" aria-hidden="true">${[0, 50, 100].map(v => `<span style="left:${v}%">${v}</span>`).join("")}</div></div><output>${volP()}%</output></div></div>
    <div class="sample"><button type="button" class="play" data-act="sample" aria-label="${esc(x.listen)}">${playing ? ICON.stop : ICON.play}</button><div><div class="s1 en">${esc(SAMPLE_EN)}</div><div class="s2">${esc(SAMPLE_KO)}</div></div><div class="s3">${+rep() ? rep() + "회" : "∞"} · ×${(+rate()).toFixed(1)}<br>${esc(x.listen)}</div></div>
+   <div class="row"><div class="lab">${esc(x.theme)}<small>${esc(x.themeN)}</small></div>${seg("theme", [["auto", x.th[0]], ["light", x.th[1]], ["dark", x.th[2]]], theme(), "txt")}</div>
+   <div class="row"><div class="lab">${esc(x.fz)}<small>${esc(x.fzN)}</small></div>${seg("fz", [[0.9, "A−"], [1, "A"], [1.15, "A+"], [1.3, "A++"]], fz())}</div>
   </div>
   ${withCta ? `<div class="passcta">${cta()}</div>` : ""}
   <div class="passfoot">${esc(x.s1n)}</div>
@@ -169,7 +169,7 @@ function pad(){ return `
  <div class="frow">${foot()}</div>`; }
 function pc(){ return `
  <div class="hero">${img("heroPc", "", "bg")}<span class="glow2"></span>
-  <div class="nav">${brand()}${[0, 2, 6, 7].map(i => `<a href="#" data-area="${MENUS[i][0]}">${esc(MENUS[i][2])}</a>`).join("")}<span class="sp"></span>${free(true)}${cta()}</div>
+  <div class="nav">${brand()}<div class="links">${[0, 2, 6, 7].map(i => `<a href="#" data-area="${MENUS[i][0]}">${esc(MENUS[i][2])}</a>`).join("")}</div>${free(true)}${cta()}</div>
   <div class="hgrid">
    <div class="copy">${heroCopy()}<div class="cta">${cta()}${howBtn("ghost")}</div></div>
    <div class="passwrap">${pass(true)}</div>

@@ -1,0 +1,141 @@
+
+/* ===== v1.79 (RYU 2026-11-30): SpeakWorld / JeyCampus improvements brought over. Loaded last. ===== */
+
+/* ---- play row, A안 (RYU 2026-11-29, same in SpeakWorld·JeyCampus·PhasaKAO):
+   PC·iPad one row = tabs · 묶음 재생(G) · 연속 재생(C) · … · 반복 · 배속 · ⌨; at rest both play buttons outlined, only the one playing filled.
+   Phones: tabs · 반복 · 배속 / 묶음 · 연속. The 가리기 checkboxes stay on their own row under it (문장보기 only). */
+.kbbtn{display:none}
+#app .controls #ctlrep .tbtn{background:var(--sheet);border:1.5px solid var(--accent);color:var(--accent)}
+#app .controls #ctlrep[data-on="chain"] #playCont,#app .controls #ctlrep[data-on="bundle"] #playAll{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--sheet)!important}
+#app .controls #ctlrep[data-on="chain"] #playCont .ico,#app .controls #ctlrep[data-on="bundle"] #playAll .ico{color:var(--sheet)}
+#app .controls #ctlrep[data-on="chain"] #playCont .kc,#app .controls #ctlrep[data-on="bundle"] #playAll .kc{color:var(--sheet);border-color:var(--sheet);background:transparent}
+@media (min-width:761px){
+  #app .controls{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;column-gap:8px;row-gap:10px;padding:12px 20px}
+  #app .controls .seg{order:1;margin-right:0;flex:0 0 auto;width:auto}
+  #app .controls #ctlrep{order:2;flex:0 0 auto;width:auto;justify-content:flex-start;gap:8px;grid-column:auto}
+  #app .controls #ctlrep .wrep.tbtn{border-radius:999px;height:34px}
+  #app .controls .opts{order:3;margin-left:auto;display:flex;flex:0 0 auto;align-items:center;gap:6px}
+  #app .controls .ctl>span:not(.repw){display:none}
+  #app .controls .opts .replab{display:none}
+  #app .controls .kbinfo{order:4;flex:0 0 auto;width:auto;margin:0;gap:6px;align-items:center;display:flex}
+  #app .controls .kbinfo>span{display:none!important}
+  #app .controls .class-row{order:10;flex:1 0 100%}
+  #app .controls.two #ctlrep{order:9;flex:1 0 100%;width:100%;justify-content:center}
+  .kbbtn{border:1px solid var(--line);border-radius:999px;background:var(--sheet);color:var(--muted);font:inherit;font-size:16px;line-height:1;height:34px;padding:0 12px;cursor:pointer;align-items:center}
+  .kbbtn:hover{color:var(--accent);border-color:var(--accent)}
+  @media (hover:hover) and (pointer:fine){.kbbtn{display:inline-flex}}
+  html.tab .kbbtn{display:inline-flex}
+  #app .controls .kbinfo[hidden]{display:none!important}
+}
+/* phones: the two play buttons side by side, the same size */
+@media (max-width:760px){
+  #app .controls #ctlrep{display:flex;justify-content:center;gap:10px}
+  #app .controls #ctlrep .wrep.tbtn{border-radius:999px;flex:0 1 auto}
+}
+
+/* ---- top: search box as a rounded card (SpeakWorld v1.1.0) ---- */
+#app .search{margin:10px 0 0;display:block}
+#app .search input{border:1px solid var(--line);border-radius:999px;background:var(--sheet);text-align:left;padding:11px 16px 11px 44px;font-size:15px;box-shadow:0 1px 3px rgba(15,40,70,.06)}
+#app .search input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent);border-bottom-width:1px}
+#app .search input::placeholder{font-size:14.5px}
+#app .search svg{left:17px;width:18px;height:18px}
+@media (max-width:600px){#app .search input{padding:10px 14px 10px 40px;font-size:16px}#app .search svg{left:14px}}
+
+/* ---- main menu: · between menus of one kind, | stays before TOEIC and 도움말 (SpeakWorld v1.2.2); no dot beside the chosen one ---- */
+#app .groups .group:not(.sep)+.group:not(.sep)::before{content:"·"!important;display:block!important;position:absolute;left:0;top:50%;transform:translate(-50%,-52%);color:var(--muted);opacity:.85;font-weight:700;font-size:16px;line-height:1;pointer-events:none;border:0;background:none;width:auto;height:auto}
+#app .groups .group[aria-pressed="true"]::before,#app .groups .group[aria-pressed="true"]+.group:not(.sep)::before{opacity:0!important}
+/* related lessons and prev/next as calm cards (SpeakWorld v1.1.0): list in a rounded box, the two cards the same width */
+#app .relbox{border:1px solid var(--line);border-left:1px solid var(--line);border-radius:16px;padding:14px 20px 12px;background:var(--sheet)}
+#app .relbox .relhd{font-size:14.5px;margin-bottom:6px}
+#app .relbox .relrow{padding:5px 8px;border-radius:8px}
+#app .relbox .relrow:hover{background:var(--accent-soft)}
+#app .pnrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+#app .pnrow .pn{max-width:none;width:100%;border-radius:16px;padding:10px 18px;border:1px solid var(--line);box-sizing:border-box}
+#app .pnrow .pn b{font-size:16px}
+#app .pnrow .pn small{font-size:13.5px;color:var(--ink)}
+#app .pnrow .pn:hover{border-color:var(--accent);background:var(--accent-soft)}
+#app .relbox+.pnrow{margin-top:16px}
+
+/* ---- 확인 문제 (RYU 2026-11-30, same look in all apps): one card row, number dot, 정답 보기 pill at the right end, answer green ---- */
+#app .qa{border-radius:12px;padding:8px 10px 8px 14px;background:var(--sheet)}
+#app .qa .qq{font-size:16px}
+#app .qa .qq b.qw{font-weight:700;color:var(--accent)}
+#app .qa button.btn{border:1.5px solid var(--accent);color:var(--accent);background:var(--sheet);border-radius:999px;padding:3px 14px;font-weight:600;white-space:nowrap}
+#app .qa button.btn:hover{background:var(--accent-soft)}
+#app .qa .a{color:var(--good);font-weight:600}
+
+/* ---- quiz (SpeakWorld v1.1.2 / v1.3.3, JeyCampus): centred head, word then "뜻 고르기 · 1 / N", speaker in the middle, answers 2×2, 다음 alone on the right ---- */
+#app .quizq{font-size:clamp(24px,5.5vw,34px);font-weight:600;text-align:center;padding:18px 8px 6px;overflow-wrap:anywhere;font-family:var(--display)}
+#app .quizq.qko{font-family:inherit}
+#app .quizp{text-align:center;color:var(--muted);font-size:15px;margin:2px 0 10px}
+#app .qspk{display:flex;justify-content:center;margin:0 0 14px}
+#app .qspk .spk{width:46px;height:46px}
+#app .choices{display:grid;grid-template-columns:1fr;gap:10px;width:100%;max-width:880px;margin:0 auto;box-sizing:border-box}
+@media (min-width:700px){#app .choices{grid-template-columns:1fr 1fr;gap:12px}}
+#app .choice{border-radius:14px;min-height:64px;display:flex;align-items:center;font-size:18px;padding:12px 18px;text-align:left}
+#app .qnext{display:flex;justify-content:flex-end;width:100%;max-width:880px;margin:14px auto 0;box-sizing:border-box}
+#app .qnext .btn{padding:10px 26px;border-radius:999px;font-size:16px}
+#app .quizq.listen{display:flex;justify-content:center}
+#app .quizq.listen .btn{font-size:18px;padding:10px 22px;display:inline-flex;align-items:center;gap:6px;border-radius:999px}
+#app .quizq.qblank .qen{font-size:clamp(20px,4.5vw,26px);line-height:1.5}
+#app .quizq.qblank .qlo{font-size:16px;color:var(--muted);margin-top:4px;font-family:inherit;font-weight:400}
+/* result: ring with the score, character, words to see again, 틀린 것만 다시 / 다시 풀기 */
+#app .qend{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0 14px}
+#app .qringw{position:relative;width:150px;height:150px}
+#app .qring{width:100%;height:100%}
+#app .qr0{fill:none;stroke:var(--line);stroke-width:11}
+#app .qr1{fill:none;stroke:var(--accent);stroke-width:11;stroke-linecap:round;animation:qrin .9s ease-out}
+#app .qr1.hi{stroke:var(--good)} #app .qr1.lo{stroke:var(--bad)}
+@keyframes qrin{from{stroke-dasharray:0 999}}
+#app .qrt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#app .qrt b{font:700 32px/1 var(--display);color:var(--ink)} #app .qrt span{font-size:13px;color:var(--muted);margin-top:4px}
+#app .qmsg{font-size:17px;font-weight:600;margin:4px 0 0;text-align:center} #app .qmsg span{color:var(--muted);font-weight:400}
+#app .qend .qmascot{margin:4px auto 0}
+#app .qwrong{margin:0 auto 14px;max-width:560px;width:100%}
+#app .qwrong h3{font-size:14px;margin:0 0 6px}
+#app .qwl{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;background:var(--bad-soft);margin-bottom:6px;font-size:14.5px}
+#app .qwl span{font-family:var(--display);font-weight:600}
+#app .qwl b{color:var(--ink);text-align:right;font-weight:500}
+@media (prefers-reduced-motion:reduce){#app .qr1{animation:none}}
+
+/* ---- bottom of the page made simple (SpeakWorld, JeyCampus v1.34.3): one centred row (화면 · 글자 크기 · HOME) and the privacy line.
+   The voice note, the mp3 link, the department logo and the version are hidden here (the mp3 link stays in the page: the intro's 음성 모두 저장 uses it;
+   the logo and version are still in the intro's foot). */
+#app>#voiceNote,#app>.dlp,#app>.hmlogo-a,#app>.ver{display:none!important}
+#app>.prefs{margin:18px 8px 8px;padding-top:16px;border-top:1px solid var(--line);justify-content:center}
+#app>.hepriv{margin:2px auto 18px;font-size:13px;line-height:1.5;max-width:760px;padding:0 12px}
+#app>.hepriv .ico svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
+html.tab #app>.hepriv{font-size:15px}
+#app .kbbtn svg{width:20px;height:20px;display:block}
+
+/* ---- 내 학습 card under the search box (SpeakWorld / JeyCampus): 연속 학습 · 내 진도 · 오늘 공부 · 다음 새 묶음 ---- */
+#app .mine{display:grid;grid-template-columns:1fr 1.25fr 1fr 1.6fr;gap:10px;margin:10px 0 0}
+#app .mine:empty{display:none}
+#app .mn{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;background:var(--sheet);border:1px solid var(--line);border-radius:16px;padding:12px 16px;text-align:left;font:inherit;color:var(--ink);box-shadow:0 1px 3px rgba(15,40,70,.05)}
+#app .mn b{font:700 24px/1.15 var(--display);display:flex;align-items:center;gap:4px;white-space:nowrap}
+#app .mn small{font-size:13px;color:var(--muted)}
+#app .mn .mnsub{font-size:12.5px;color:var(--muted)}
+#app .mn-st .fire{font-size:.8em;filter:grayscale(1);opacity:.45}
+#app .mn-st.on .fire{filter:none;opacity:1}
+#app .mn-pr .mbar{width:100%;height:6px;border-radius:99px;background:var(--line);margin-top:6px;overflow:hidden}
+#app .mn-pr .mbar i{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .4s}
+#app .mn-nx{cursor:pointer;background:var(--accent-soft);border-color:transparent;justify-content:center;padding-right:96px;overflow:hidden}
+#app .mn-nx small{color:var(--accent);font-weight:600}
+#app .mn-nx .nxt{font-weight:700;font-size:16px;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .mn-nx>i{position:absolute;right:84px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--accent);font-weight:700}
+#app .mn-nx .nxm{position:absolute;right:6px;bottom:-6px;width:74px;height:auto}
+#app .mn-nx:hover{border-color:var(--accent)}
+@media (max-width:760px){
+  #app .mine{grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+  #app .mn{padding:8px 10px;border-radius:12px}
+  #app .mn b{font-size:18px}
+  #app .mn small{font-size:11.5px}
+  #app .mn .mnsub{display:none}
+  #app .mn-pr .mbar{height:4px;margin-top:4px}
+  #app .mn-nx{grid-column:1 / -1;flex-direction:row;align-items:center;gap:8px;padding:6px 64px 6px 12px;min-height:44px}
+  #app .mn-nx .nxt{font-size:14.5px}
+  #app .mn-nx>i{right:56px}
+  #app .mn-nx .nxm{width:50px;bottom:-4px}
+}
+:root[data-theme="dark"] #app .mn-nx .nxm{filter:drop-shadow(0 0 1px rgba(255,255,255,.85))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #app .mn-nx .nxm{filter:drop-shadow(0 0 1px rgba(255,255,255,.85))}}
