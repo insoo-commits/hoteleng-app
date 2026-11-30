@@ -396,7 +396,7 @@ def shell(head_extra, body_scripts, n_b):
 </div>
 {body_scripts}'''
 
-VERSION = "1.79"
+VERSION = "1.80"
 SKIN_CSS = open(os.path.join(H, "skin_a.css"), encoding="utf8").read()   # design A (RYU 2026-11-24)
 # v1.68 HotelEng (RYU 2026-11-27): bottom prefs row, help boxes, stats/survey, intro page
 HMLOGO = open(os.path.join(H, "hmlogo.svg"), encoding="utf8").read().strip()   # 호텔경영학과 logo (RYU 2026-11-27)
