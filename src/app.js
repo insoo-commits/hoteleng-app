@@ -359,10 +359,14 @@ function drillBox(d){
       h("button", {class: "wrep drep", type: "button", onclick: ev => groupRep(ev, [...ev.currentTarget.closest(".drill").querySelectorAll("[data-say]")])}, ico("rep"), "문장 반복")),
     h("div", {class: "rows nrows"}, d[2].map((s, n) => h("div", {class: "line", "data-say": s[0], "data-v": "f"}, h("div", {class: "exn"}, String(n + 1)), spk(), h("div", null, h("div", {class: "k"}, s[0]), h("div", {class: "m"}, s[1]), gloss(s[2]))))));
 }
+/* 확인 문제 (v1.79, RYU 2026-11-30 같은 모양 in every app): a word in "…" is shown as ‘…’ in bold (display only, the text stays), 정답 보기 at the right end */
+function qaText(t){ const out = []; let i = 0; const re = /["“]([^"”]+)["”]/g; let m;
+  while ((m = re.exec(t))){ out.push(t.slice(i, m.index), "‘", h("b", {class: "qw"}, m[1]), "’"); i = re.lastIndex; }
+  out.push(t.slice(i)); return out.filter(x => x !== ""); }
 function qaBox(q, n){
   const a = h("div", {class: "a", hidden: true}, q[1]);
-  return h("div", {class: "qa"}, h("div", {class: "qq"}, h("div", {class: "exn"}, String(n + 1)), h("div", null, q[0])),
-    h("div", {class: "qr"}, a, h("button", {class: "btn", type: "button", onclick: ev => { a.hidden = !a.hidden; ev.currentTarget.textContent = a.hidden ? "답 보기" : "답 숨기기"; }}, "답 보기")));
+  return h("div", {class: "qa"}, h("div", {class: "qq"}, h("div", {class: "exn"}, String(n + 1)), h("div", null, qaText(q[0]))),
+    h("div", {class: "qr"}, a, h("button", {class: "btn", type: "button", onclick: ev => { a.hidden = !a.hidden; ev.currentTarget.textContent = a.hidden ? "정답 보기" : "정답 숨기기"; }}, "정답 보기")));
 }
 /* TOEIC: [part, question, [choices], answer index, explanation, script?]  Part 1–4 are listening: text hidden until 듣기 문제 영어 보기 */
 const isLis = p => /^Part [1-4]/.test(p);
@@ -512,23 +516,41 @@ function makeQuiz(b){
   });
   return {code: b.code, qs, at: 0, right: 0};
 }
+/* v1.79 (RYU 2026-11-30, as SpeakWorld v1.3.3 / JeyCampus): the head is centred — the word, then "뜻 고르기 · 1 / 10" under it,
+   the speaker in the middle (from the start when the English is shown, otherwise after the answer); answers 2×2; 다음 alone on the right.
+   A quiz ends as a quiz: score ring, the questions to see again, 틀린 것만 다시 / 다시 풀기. Nothing is collected for later review. */
+function qSpk(q){ const t = q.kind === "blank" ? q.blank.full : q.it.en;
+  return h("div", {class: "qspk"}, h("button", {class: "spk", type: "button", "aria-label": "듣기", onclick: () => { stopPlay(); const tok = ++P.tok; say(tok, t, "f"); }}, ico("spk"))); }
+function quizEnd(){
+  const N = quiz.qs.length, R = quiz.right, pct = N ? Math.round(100 * R / N) : 0, wrong = quiz.qs.filter(q => q.picked !== q.a);
+  const C = 2 * Math.PI * 52, NS = "http://www.w3.org/2000/svg", mk = (t, at) => { const e = document.createElementNS(NS, t); for (const k in at) e.setAttribute(k, at[k]); return e; };
+  const ring = mk("svg", {viewBox: "0 0 120 120", class: "qring"});
+  ring.append(mk("circle", {cx: 60, cy: 60, r: 52, class: "qr0"}), mk("circle", {cx: 60, cy: 60, r: 52, class: "qr1" + (pct >= 80 ? " hi" : pct < 50 ? " lo" : ""), "stroke-dasharray": (C * pct / 100) + " " + C, transform: "rotate(-90 60 60)"}));
+  const r = R / (N || 1);   // department character on the result screen (RYU 2026-11-27)
+  const qText = q => q.kind === "blank" ? q.blank.full : q.kind === "en" ? q.it.ko : q.it.en;
+  return [h("div", {class: "qend"}, h("div", {class: "qringw"}, ring, h("div", {class: "qrt"}, h("b", null, pct + "%"), h("span", null, R + " / " + N))),
+      h("div", {class: "qmascot"}, h("img", {src: "img/intro/mascot.png", alt: "", width: 420, height: 337}), h("div", {class: "bub"}, r >= 0.9 ? "Excellent! 호텔리어 준비 완료예요." : r >= 0.6 ? "Good job! 틀린 단어만 한 번 더 봐요." : "Nice try! 문장보기로 한 번 더 듣고 다시 풀어 봐요."))),
+    wrong.length ? h("div", {class: "qwrong"}, h("h3", null, "다시 볼 문제"), wrong.map(q => h("div", {class: "qwl"}, h("span", null, qText(q)), h("b", null, q.a)))) : null,
+    h("div", {class: "rowbtns", style: "justify-content:center"},
+      wrong.length && wrong.length < N ? h("button", {class: "btn primary", type: "button", onclick: () => { stopPlay(); quiz = {code: quiz.code, again: 1, qs: wrong.map(q => Object.assign({}, q, {picked: null, opts: shuffle(q.opts)})), at: 0, right: 0}; render(); }}, "틀린 것만 다시") : null,
+      h("button", {class: "btn" + (wrong.length && wrong.length < N ? "" : " primary"), type: "button", onclick: () => { stopPlay(); quiz = null; render(); }}, "다시 풀기"))];
+}
 function renderQuiz(b){
   if (!quiz || quiz.code !== b.code) quiz = makeQuiz(b);
   if (!quiz.qs.length) return [h("p", {class: "empty"}, "이 묶음에는 퀴즈로 낼 단어가 부족해요."), pnRow(b.code)];
-  if (quiz.at >= quiz.qs.length){ const r = quiz.right / quiz.qs.length;   // department character on the result screen (RYU 2026-11-27)
-    return [h("div", {class: "qmascot"}, h("img", {src: "img/intro/mascot.png", alt: "", width: 420, height: 337}), h("div", {class: "bub"}, r >= 0.9 ? "Excellent! 호텔리어 준비 완료예요." : r >= 0.6 ? "Good job! 틀린 단어만 한 번 더 봐요." : "Nice try! 문장보기로 한 번 더 듣고 다시 풀어 봐요.")),
-    h("p", {class: "quizp"}, "점수"), h("div", {class: "score"}, quiz.right + " / " + quiz.qs.length),
-    h("div", {class: "rowbtns", style: "justify-content:center"}, h("button", {class: "btn primary", type: "button", onclick: () => { stopPlay(); quiz = null; render(); }}, "다시 풀기")), pnRow(b.code)]; }
+  if (quiz.at >= quiz.qs.length) return [quizEnd(), pnRow(b.code)];
   const q = quiz.qs[quiz.at];
   const head = q.kind === "listen" ? h("div", {class: "quizq listen", "data-say": q.it.en, "data-v": "f"}, h("button", {class: "btn primary", type: "button", onclick: ev => playEls([ev.currentTarget.parentNode])}, ico("spk"), " 듣기"))
     : q.kind === "blank" ? h("div", {class: "quizq qblank"}, h("div", {class: "qen"}, q.blank.pre, h("span", {class: "blank"}, "?"), q.blank.post), h("div", {class: "qlo"}, q.blank.ko))
-    : q.kind === "mean" ? h("div", {class: "quizq qen"}, q.it.en) : h("div", {class: "quizq"}, q.it.ko);
-  const lab = {mean: "뜻을 고르세요", en: "영어를 고르세요", listen: "듣고 뜻을 고르세요", blank: "빈칸에 알맞은 말을 고르세요"}[q.kind];
+    : q.kind === "mean" ? h("div", {class: "quizq qen"}, q.it.en) : h("div", {class: "quizq qko"}, q.it.ko);
+  const lab = {mean: "뜻 고르기", en: "영어 고르기", listen: "듣고 뜻 고르기", blank: "빈칸 채우기"}[q.kind];
   return [h("div", null, head, h("p", {class: "quizp"}, lab + " · " + (quiz.at + 1) + " / " + quiz.qs.length)),
+    q.kind === "mean" || (q.picked != null && q.kind !== "listen") ? qSpk(q) : null,
     h("div", {class: "choices"}, q.opts.map(o => h("button", {class: "choice" + (q.key === "en" ? " qen" : "") + (q.picked != null ? (o === q.a ? " right" : o === q.picked ? " wrong" : "") : ""), type: "button", disabled: q.picked != null,
       onclick: () => { q.picked = o; if (o === q.a) quiz.right++; render(); stopPlay(); const tok = ++P.tok; say(tok, q.kind === "blank" ? q.blank.full : q.it.en, "f"); }}, o))),
-    q.picked != null ? h("div", {class: "rowbtns", style: "justify-content:flex-end"}, h("button", {class: "btn primary", type: "button", onclick: () => {
-      stopPlay(); quiz.at++; if (quiz.at === quiz.qs.length) ST.log("quiz", quiz.code, quiz.right, quiz.qs.length); render(); const nq = quiz.qs[quiz.at], el = document.querySelector(".quizq.listen"); if (nq && nq.kind === "listen" && el) playEls([el]); }}, "다음 →")) : null];
+    q.picked != null ? h("div", {class: "qnext"}, h("button", {class: "btn primary", type: "button", onclick: () => {
+      stopPlay(); quiz.at++; if (quiz.at === quiz.qs.length){ if (!quiz.again) ST.log("quiz", quiz.code, quiz.right, quiz.qs.length); S.td = todayRec(); S.td.q++; save(); drawMine(); } render(); const nq = quiz.qs[quiz.at], el = document.querySelector(".quizq.listen"); if (nq && nq.kind === "listen" && el) playEls([el]); }}, "다음 →")) : null,
+    pnRow(b.code)];
 }
 
 /* ---------- search ---------- */
@@ -621,9 +643,9 @@ function route(){
   if (at.has(c)) S.code = c; else if (c === "help") S.code = HELP0;
   AP.warm(S.code);   // get this bundle's clips ready
   S.lastA[gOf(S.code)] = S.code; S.lastS[sOf(S.code)] = S.code;
-  stopPlay(); quiz = null; track(S.code); save(); ST.lesson(S.code);   // usage statistics (src/stats.js, v1.68)
+  stopPlay(); quiz = null; save(); dwellStart(S.code);   // v1.79: counted for 내 학습 and the statistics after 10 s on screen (dwellStart)
   if (query || $("q").value){ query = ""; $("q").value = ""; }   // moving to a bundle ends the search
-  drawGroups(); drawSubs(); drawPicker(); render();
+  drawGroups(); drawSubs(); drawPicker(); render(); drawMine();
   window.scrollTo({top: 0});
 }
 addEventListener("hashchange", route);
@@ -672,6 +694,16 @@ function keyHelp(){
       h("table", null, KEYS.map(r => h("tr", null, h("td", null, h("kbd", null, r[0])), h("td", null, r[1]))))));
   document.body.appendChild(box);
 }
+/* v1.79 (RYU 2026-11-30, SpeakWorld A안): the key list became one ⌨ button on PC/iPad; ? still opens the list */
+{ const kb = $("kbBtn"); if (kb) kb.addEventListener("click", ev => { ev.stopPropagation(); keyHelp(); }); }
+/* play row fit (same as SpeakWorld v1.2.5 / JeyCampus): on PC/iPad, if the one row wraps, class "two" puts the two play buttons on their own centred row */
+(() => { const c = $("controls"), r = $("ctlrep"); if (!c || !r || !window.ResizeObserver) return;
+  const fit = () => { c.classList.remove("two"); if (innerWidth < 761 || c.hidden) return;
+    const t = [...c.children].filter(e => e.id !== "classRow" && e.offsetParent && e.offsetWidth).map(e => e.offsetTop);
+    if (t.length && Math.max(...t) - Math.min(...t) > 8) c.classList.add("two"); };
+  new ResizeObserver(() => requestAnimationFrame(fit)).observe(c.parentNode || c);
+  new MutationObserver(() => requestAnimationFrame(fit)).observe(c, {subtree: true, attributes: true, attributeFilter: ["hidden"]});
+  addEventListener("resize", fit); fit(); })();
 const setSel = (id, i) => { const r = $(id); if (!r || i < 0 || i >= r.options.length || i === r.selectedIndex) return; r.selectedIndex = i; r.dispatchEvent(new Event("change", {bubbles: true})); };
 document.addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -803,9 +835,34 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitB
    title tap = intro, help pages in numbered colour boxes, anonymous stats + survey (src/stats.js). */
 /* lessons seen and study days on this device (for the survey offer and the intro) */
 function track(c){ if (!c || isInfo(c)) return; S.seen = S.seen || {}; S.seen[c] = 1;
-  const d = new Date(), t = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  S.days = S.days || []; if (S.days[S.days.length - 1] !== t){ S.days.push(t); S.days = S.days.slice(-60); }
+  const t = dayStr(new Date());
+  S.days = S.days || []; if (S.days[S.days.length - 1] !== t){ S.days.push(t); S.days = S.days.slice(-400); }
+  S.td = todayRec(); if (!S.td.s[c]){ S.td.s[c] = 1; S.td.l++; }   // 오늘 공부 = different bundles today
   const sb = $("svbox"); if (sb) SV.offer(sb, Object.keys(S.seen).length, S.days.length); }
+
+/* ---------- 내 학습 card under the search box (v1.79, from SpeakWorld / JeyCampus): days in a row, my progress, today, the next new bundle.
+   Kept on this device only: S.seen (bundles opened), S.days (days with study), S.td (today: l bundles, q quizzes, s {bundle: 1}).
+   A bundle counts after it has been on screen for 10 s (the intro over it or the app in the background does not count; RYU rule 2026-11-28). ---------- */
+function dayStr(d){ return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }   // declarations, not const: route() runs before this point
+function todayRec(){ const t = dayStr(new Date()); return S.td && S.td.d === t ? Object.assign({l: 0, q: 0, s: {}}, S.td) : {d: t, l: 0, q: 0, s: {}}; }
+function streak(){ const set = new Set(S.days || []), d = new Date(); let n = 0; if (!set.has(dayStr(d))) d.setDate(d.getDate() - 1); while (set.has(dayStr(d))){ n++; d.setDate(d.getDate() - 1); } return n; }
+var DWELL = 0;
+function dwellStart(code){ clearInterval(DWELL); let ms = 0;
+  DWELL = setInterval(() => { if (S.code !== code){ clearInterval(DWELL); return; } if (document.hidden || document.getElementById("intro")) return;
+    ms += 500; if (ms >= 10000){ clearInterval(DWELL); track(code); save(); ST.lesson(code); drawMine(); } }, 500); }
+function drawMine(){
+  const box = $("mine"); if (!box) return;
+  const L = ORDER.filter(c => !isInfo(c)), seen = S.seen || {}, n = L.filter(c => seen[c]).length, pct = L.length ? Math.round(1000 * n / L.length) / 10 : 0;
+  const i = L.indexOf(S.code), nx = L.slice(i + 1).concat(L.slice(0, i + 1)).find(c => !seen[c]) || L[(i + 1) % L.length];
+  const td = todayRec(), st = streak();
+  box.replaceChildren(
+    h("div", {class: "mn mn-st" + (st ? " on" : "")}, h("b", null, h("span", {class: "fire", "aria-hidden": "true"}, "🔥"), st + "일"), h("small", null, "연속 학습")),
+    h("div", {class: "mn mn-pr"}, h("b", null, pct + "%"), h("small", null, "내 진도"), h("span", {class: "mnsub"}, n + " / " + L.length + " 묶음"), h("div", {class: "mbar"}, h("i", {style: "width:" + Math.max(pct, n ? 1.5 : 0) + "%"}))),
+    h("div", {class: "mn mn-td"}, h("b", null, td.l + "묶음"), h("small", null, "오늘 공부"), td.q ? h("span", {class: "mnsub"}, "퀴즈 " + td.q + "번") : null),
+    nx ? h("button", {class: "mn mn-nx", type: "button", onclick: () => { go(nx); scrollTo({top: 0, behavior: "smooth"}); }},
+      h("small", null, "다음 새 묶음"), h("span", {class: "nxt"}, B[nx].t), h("i", {"aria-hidden": "true"}, "→"), h("img", {src: "img/intro/mascot.png", alt: "", class: "nxm", width: 420, height: 337})) : null);
+}
+
 
 /* help pages like PhasaKAO: page title, a lead box, each <h3> part in a numbered colour box, pictures in their own "화면 보기" box */
 function helpDeco(art, b){
@@ -846,8 +903,8 @@ function applyPrefs(){
     h("div", {class: "pbtns"}, opts.map(([v, t]) => h("button", {type: "button", class: "pb" + (String(cur) === String(v) ? " on" : ""), "aria-pressed": String(cur) === String(v) ? "true" : "false",
       onclick: () => { set(v); save(); applyPrefs(); if (S.mode === "cards") fitWords(); fitBsel(); }}, t))));
   box.replaceChildren(
+    seg("화면", [["auto", "자동"], ["light", "☀ 밝게"], ["dark", "☾ 어둡게"]], S.theme || "auto", v => S.theme = v),   // v1.79: theme first, like SpeakWorld
     seg("글자 크기", [[0.9, "A−"], [1, "A"], [1.15, "A+"], [1.3, "A++"]], S.fz || 1, v => S.fz = v),
-    seg("화면", [["auto", "자동"], ["light", "☀ 낮"], ["dark", "☾ 밤"]], S.theme || "auto", v => S.theme = v),
     h("button", {type: "button", class: "pb phome", title: "HotelEng 첫 화면", onclick: () => goHome()}, h("span", {class: "hico", "aria-hidden": "true"}), "HOME"));
   box.querySelector(".hico").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>';
 }

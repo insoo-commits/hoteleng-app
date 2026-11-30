@@ -706,7 +706,7 @@ th{border-top:0;background:var(--accent-soft);font-size:16px;color:var(--ink);fo
 .ddi[aria-selected="true"]{background:var(--rev);color:var(--ink)}
 /* repeat buttons back to plain pills; only the one pressed or playing is shown in reverse */
 .wrep:active,.word.playing .wrep,.sec:has(.letters.playing) .hrep,.sec:has(.rows.playing) .hrep,.sec.playing>h3 .hrep,
-#ctlrep[data-on="chain"] .tbtn:first-of-type,#ctlrep[data-on="bundle"] .tbtn:last-of-type{background:var(--rev);border-color:var(--accent);color:var(--ink)}
+#ctlrep[data-on="chain"] #playCont,#ctlrep[data-on="bundle"] #playAll{background:var(--accent);border-color:var(--accent);color:#fff}
 /* lesson title box a bit smaller and flatter (RYU 2026-11-18, v1.95) */
 .band #bsel .bsel{height:36px;font-size:17px}
 @media (max-width:759px){ .band #bsel .bsel{height:34px;font-size:16px} }
