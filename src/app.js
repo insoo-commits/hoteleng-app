@@ -683,11 +683,11 @@ const qSync = () => { clearTimeout(qt); qt = setTimeout(() => { const v = $("q")
 for (const ev of ["input", "search", "change", "compositionend", "keyup"]) $("q").addEventListener(ev, qSync);
 /* ---------- keyboard (same keys as lao-app / kor-app, RYU 2026-11-23) ----------
    Space pause / resume (idle: 묶음 재생) · C 연속 재생 · G 묶음 재생 · Esc stop · ← → previous / next line
-   , . previous / next bundle · 1-5 (0 = ∞) 횟수 · - = 속도 · S W E views (all apps, RYU 2026-11-27) · ? list of keys.
+   , . previous / next bundle · 1-5 (0 = ∞) 횟수 · - = 속도 · S W Q views (all apps, RYU 2026-11-27) · ? list of keys.
    Keys go by e.code too, so they work with the Korean keyboard on. */
 const KEYS = [["Space", "일시정지 · 재개 (멈춰 있으면 묶음 듣기)"], ["C", "연속 듣기 (이 묶음부터 다음 묶음으로)"], ["G", "묶음 전체 듣기"], ["Esc", "정지"],
   ["← →", "이전 · 다음 문장"], ["< >  (, .)", "이전 · 다음 묶음"], ["1 ~ 5, 0", "반복 횟수 (0 = ∞)"], ["-  =  (또는 - +)", "느리게 · 빠르게 (×0.7 ~ ×1.5)"],
-  ["S W E", "문장보기 · 주요단어 · 복습퀴즈"], ["?", "단축키 목록 열기 · 닫기"]];
+  ["S W Q", "문장보기 · 주요단어 · 복습퀴즈"], ["?", "단축키 목록 열기 · 닫기"]];
 function keyHelp(){
   const box = h("div", {id: "kbhelp", onclick: () => box.remove()},
     h("div", {class: "kbcard"}, h("b", null, "키보드 단축키"),
@@ -720,7 +720,7 @@ document.addEventListener("keydown", e => {
   if (is("Comma", ",", "<") || is("Period", ".", ">")){
     e.preventDefault(); const i = at.get(S.code), d = is("Period", ".", ">") ? 1 : -1;
     go(ORDER[(i + d + ORDER.length) % ORDER.length]); return; }
-  if (is("KeyS", "s", "ㄴ") || is("KeyW", "w", "ㅈ") || is("KeyE", "e", "ㄷ")){
+  if (is("KeyS", "s", "ㄴ") || is("KeyW", "w", "ㅈ") || is("KeyQ", "q", "ㅂ")){
     e.preventDefault(); $(is("KeyS", "s", "ㄴ") ? "m-learn" : is("KeyW", "w", "ㅈ") ? "m-cards" : "m-quiz").click(); return; }
   if (is("KeyC", "c", "ㅊ")){ e.preventDefault(); ctlToggle(true); return; }
   if (is("KeyG", "g", "ㅎ")){ e.preventDefault(); ctlToggle(false); return; }
