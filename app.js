@@ -1,4 +1,4 @@
-const HE_VER = "v1.79";
+const HE_VER = "v1.80";
 /* app volume (2026-11-27, RYU): one level for every sound the app makes, saved per app.
    iPhone/iPad ignore audio.volume, so there the <audio> elements are routed through a Web Audio GainNode
    (only once the level is set below 100%, so normal playback stays untouched). Elsewhere audio.volume is used.
