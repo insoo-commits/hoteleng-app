@@ -134,13 +134,15 @@ function downloads(dev){ const ios = (dev === "phone" && os.phone === "ios") || 
 function addr(){ return `<div class="addr">${URL_APP}<button type="button" data-act="copy">${esc(x.copy)}</button></div>`; }
 function foot(){ return `<div class="foot"><div><b>HotelEng</b> · 호텔서비스 영어<div>${esc(x.foot)}</div><div>${URL_APP} · ${esc(HE.ver)} · Copyleft</div></div>${HE.logo || ""}</div>`; }
 function cta(){ return `<button type="button" class="btn pri" data-act="start">${esc(x.start)} ${ICON.arrow}</button>`; }
+/* v2.0 (= PhasaKAO v3.66 / SpeakWorld v1.47.0, RYU chose C): phone start button = floating yellow pill with a dark play dot */
+function ctaP(){ return `<button type="button" class="btn pri" data-act="start"><span class="bp">${ICON.play}</span><span>${esc(x.start)}</span></button>`; }
 function howBtn(cls){ return `<button type="button" class="btn ${cls}" data-act="how">${esc(x.how)}</button>`; }
 const img = (k, alt, cls, st) => `<img${cls ? ` class="${cls}"` : ""} src="${pic(k)}" alt="${esc(alt || "")}"${st ? ` style="${st}"` : ""}>`;
 
 /* ---- the three layouts ---- */
 function phone(){ return `
  <div class="hero">${img("hero", "", "bg")}
-  <div class="top">${brand()}${free(false)}</div>
+  <div class="tband"><div class="top">${brand()}${free(false)}</div></div>
   <div class="copy">${heroCopy()}</div></div>
  <div class="sec">${step(1, "s1")}${pass(false)}</div>
  <div class="sec">${step(2, "s2", "s2n")}${how3()}${mascot()}</div>
@@ -149,10 +151,10 @@ function phone(){ return `
   ${detectChip("phone")}<h2>${esc(x.it)}</h2><p style="margin:0;opacity:.85;font-size:.88em">${esc(x.itn)}</p>
   ${osTabs("phone")}${steps("phone")}${downloads("phone")}${addr()}</div>
  ${foot()}
- <div class="sticky">${cta()}</div>`; }
+ <div class="sticky">${ctaP()}</div>`; }
 function pad(){ return `
  <div class="hero">${img("heroPad", "", "bg")}
-  <div class="top">${brand()}${free(true)}</div>
+  <div class="tband"><div class="top">${brand()}<span class="nr">${free(false)}${cta()}</span></div></div>
   <div class="copy">${heroCopy()}</div></div>
  <div class="wrap">
   <div class="duo">
@@ -169,7 +171,7 @@ function pad(){ return `
  <div class="frow">${foot()}</div>`; }
 function pc(){ return `
  <div class="hero">${img("heroPc", "", "bg")}<span class="glow2"></span>
-  <div class="nav">${brand()}<div class="links">${[0, 2, 6, 7].map(i => `<a href="#" data-area="${MENUS[i][0]}">${esc(MENUS[i][2])}</a>`).join("")}</div>${free(true)}${cta()}</div>
+  <div class="tband"><div class="nav">${brand()}<span class="nm">${[0, 2, 6, 7].map(i => `<a href="#" data-area="${MENUS[i][0]}">${esc(MENUS[i][2])}</a>`).join("")}</span><span class="nr">${free(false)}${cta()}</span></div></div>
   <div class="hgrid">
    <div class="copy">${heroCopy()}<div class="cta">${cta()}${howBtn("ghost")}</div></div>
    <div class="passwrap">${pass(true)}</div>

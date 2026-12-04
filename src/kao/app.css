@@ -1,0 +1,117 @@
+/* PhasaKAO's own lesson-screen CSS. Rules shared with JeyCampus are in src/core/look.css (comes right before this file). */
+/* Layout: same key-tag system as the Lao app. Each area owns a color; sub-groups are key tags; one calm sheet below. */
+:root{
+  --bg:#F3F4F2; --sheet:#FFFFFF; --ink:#1A201F; --muted:#5E6866; --line:#DDE2E0; --raise:#F7F8F7;
+  --k1:#1F5F8F; --k1-soft:#E3EEF7; --k2:#3B7650; --k2-soft:#E4F1E8; --k3:#A23B57; --k3-soft:#F8E6EB;
+  --k4:#B0531C; --k4-soft:#F9E9DF; --k5:#966511; --k5-soft:#F6EEDC; --k6:#6A4C9C; --k6-soft:#EEE8F6;
+  --k7:#1D7377; --k7-soft:#DFF1F1; --k8:#4A5FA8; --k8-soft:#E6EAF7; --k9:#7A5B3A; --k9-soft:#F1E9E0;
+  --accent:var(--k1); --accent-soft:var(--k1-soft); --good:#1E7F4F; --good-soft:#E1F3E9; --bad:#B33A3A; --bad-soft:#FBE8E8;
+  --display:"Space Grotesk","IBM Plex Sans KR",system-ui,sans-serif;
+  --ko:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  --lao:"Noto Sans Lao Looped","Noto Sans Lao","Phetsarath OT","Saysettha OT","Lao UI","IBM Plex Sans KR",system-ui,sans-serif;
+}
+.hidepr .p,.hidelo .line .m{filter:blur(5px);cursor:pointer;user-select:none}
+.hidepr .p.show,.hidelo .line .m.show{filter:none}
+.letters{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.hidelo .gl .gm{filter:blur(5px)}
+/* ---------- 내 학습 card, sub progress, quiz result, mistake notebook, theme and text size (like KoJey v1.4 / v1.12, RYU 2026-11-26, v2.67) ---------- */
+.mine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 4px 0}
+.mine:empty{display:none}
+.mn{display:flex;flex-direction:column;justify-content:flex-start;gap:1px;padding:9px 12px;border-radius:14px;background:var(--sheet);border:1px solid var(--line);font-size:12px;color:var(--muted);min-width:0}
+.mn b{font:700 20px/1.1 var(--display);color:var(--ink)} .mn span{line-height:1.3} .mn small{display:block;font-size:11px;color:var(--muted)}
+.mn-st b{display:flex;align-items:center;gap:3px} .mn-st .fire{font-size:17px;filter:grayscale(1);opacity:.45} .mn-st.on .fire{filter:none;opacity:1}
+.mbar{height:7px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:5px} .mbar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--k2),var(--k1));transition:width .6s ease}
+.mn-nx{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:center;gap:8px;text-align:left;cursor:pointer;font:inherit;color:var(--ink);background:var(--accent-soft);border-color:transparent}
+.mn-nx small{display:inline;flex:none;color:var(--accent);font-weight:600} .mn-nx > span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600}
+.mn-nx i{font-style:normal;font-weight:700;color:var(--accent)} .mn-nx:hover{filter:brightness(.97)}
+.mn-wb{grid-column:1/-1;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;text-align:left;cursor:pointer;font:inherit;color:var(--ink);background:#FFF4E5;border-color:transparent}
+.mn-wb small{display:inline;flex:none;color:#B45309;font-weight:600}.mn-wb > span{flex:1;font-size:14px;font-weight:600}.mn-wb i{font-style:normal;font-weight:700;color:#B45309}
+:root[data-theme="dark"] .mn-wb{background:#3A2A14}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mn-wb{background:#3A2A14}}
+@media (min-width:700px){.mine{grid-template-columns:1fr 1.3fr 1fr 1.8fr}.mn-nx{grid-column:auto;flex-direction:column;align-items:flex-start;gap:1px}.mn-nx > span{width:100%}.mn-nx i{display:none}}
+.sub{position:relative}
+.sprog{position:absolute;left:12px;right:12px;bottom:3px;height:3px;border-radius:2px;background:var(--line);overflow:hidden;pointer-events:none}
+.sprog::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--p);background:var(--accent);border-radius:2px}
+.sprog.full::after{background:var(--good)}
+.qend{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0 14px}
+.qringw{position:relative;width:150px;height:150px}
+.qring{width:100%;height:100%}
+.qr0{fill:none;stroke:var(--line);stroke-width:11} .qr1{fill:none;stroke:var(--accent);stroke-width:11;stroke-linecap:round;animation:qrin .9s ease-out}
+.qr1.hi{stroke:var(--good)} .qr1.lo{stroke:var(--bad)}
+@keyframes qrin{from{stroke-dasharray:0 400}}
+.qrt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.qrt b{font:700 32px/1 var(--display);color:var(--ink)} .qrt span{font-size:13px;color:var(--muted);margin-top:4px}
+.qmsg{font-size:17px;font-weight:600;margin:4px 0 0;text-align:center} .qmsg .ko{color:var(--muted);font-weight:400}
+.qwrong{margin:0 auto 14px;max-width:520px;width:100%}
+.qwrong h3{font-size:14px;margin:0 0 6px} .qwrong h3 .ko{color:var(--muted);font-weight:400}
+.qw{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;background:var(--bad-soft);margin-bottom:6px;font-size:14px}
+.qw b{color:var(--ink);text-align:right}
+.qrev{text-align:center;font-weight:700;color:#B45309;margin:0 0 6px}
+@media (prefers-reduced-motion:reduce){.qr1,.mbar i{animation:none;transition:none}}
+#view,#band{zoom:var(--fz,1)}
+.prefs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 18px;margin:14px 8px 6px;font-size:12px;color:var(--muted)}
+.pseg{display:flex;align-items:center;gap:8px}
+.pbtns{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--sheet)}
+.pb{border:0;background:none;padding:5px 11px;font:inherit;font-size:12px;color:var(--ink);cursor:pointer}
+.pb+.pb{border-left:1px solid var(--line)}
+.pb.on{background:var(--accent);color:#fff;font-weight:600}
+.svcard{position:relative;margin:10px 0 4px;padding:14px 16px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,40,90,.06)}
+.svq{margin:10px 0 6px;font-size:15px}
+.svstar{font-size:30px;line-height:1;background:none;border:0;color:var(--line2,#ccd);cursor:pointer;padding:2px 3px}.svstar.on{color:#F2B705}
+.svchip.on{background:var(--accent);border-color:transparent;color:#fff}
+/* 어휘 sub row: 짝말 · 비슷한 말 · 단어 가족 labels (like KoJey, v2.69) */
+.subs .subpart{flex:0 0 auto;align-self:center;font-size:12px;font-weight:700;color:var(--accent);padding:0 2px 0 8px;white-space:nowrap}
+.subs .subpart:first-child{padding-left:2px}
+/* 도움말 screenshots (tools/help_shots.js, like KoJey, v2.69): light and dark copies swap with the theme */
+.info figure.shot img{max-width:340px;border:1px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.info figure.shot figcaption{font-size:13px;color:var(--muted,#667);margin-top:4px}
+.info .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;align-items:start;margin-bottom:14px}
+.info .shots figure{margin:0}
+.info figure img.hl-d{display:none}
+:root[data-theme="dark"] .info figure img.hl-l{display:none}:root[data-theme="dark"] .info figure img.hl-d{display:block}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .info figure img.hl-l{display:none}:root:not([data-theme="light"]) .info figure img.hl-d{display:block}}
+
+/* baby elephant character (RYU 2026-11-26, v2.74), placed like KoJey's JeyJey */
+#app .top .elehd{position:absolute;right:22px;bottom:-4px;height:92%;max-height:150px;width:auto;z-index:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.18));pointer-events:none}
+@media (max-width:600px){#app .top .elehd{right:4px;max-height:100px;bottom:2px}#app .top .brand{position:relative;z-index:2;max-width:calc(100% - 84px)}}
+.mn-nx{position:relative;overflow:hidden}
+.mn-nx .nxele{position:absolute;right:26px;bottom:3px;height:calc(100% - 6px);max-height:64px;width:auto;pointer-events:none}
+@media (min-width:700px){.mn-nx{padding-right:84px}}
+@media (max-width:699px){.mn-nx{padding-right:78px}.mn-nx .nxele{right:24px;max-height:46px}}
+.qend .qele{display:block;height:120px;width:auto;margin:6px auto 0;animation:elehop .6s ease-out 1}
+@keyframes elehop{0%{transform:translateY(14px);opacity:0}60%{transform:translateY(-6px);opacity:1}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.qend .qele{animation:none}}
+.info .elerow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 14px}
+.info .elerow figure{margin:0;text-align:center;background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:10px 6px 8px}
+#app .info .elerow img{width:100%;max-width:130px;height:auto;display:block;margin:0 auto;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;border-radius:0!important}
+.info .elerow figcaption{font-size:12.5px;color:var(--muted);margin-top:4px}
+@media (max-width:600px){.info .elerow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* v2.77 (RYU 2026-11-26): help pages grouped into numbered section boxes, each with its own colour */
+.info.hpinfo{counter-reset:hpsec}
+.info.hpinfo .ib{counter-increment:hpsec;--hc:var(--accent);border-color:color-mix(in srgb,var(--hc) 28%,var(--line));border-top:4px solid var(--hc);box-shadow:0 2px 10px rgba(15,47,77,.07)}
+.info.hpinfo .ib.hc1{--hc:#1E7F4F}
+.info.hpinfo .ib.hc2{--hc:#A23B57}
+.info.hpinfo .ib.hc3{--hc:#B7791F}
+.info.hpinfo .ib>h3{background:color-mix(in srgb,var(--hc) 9%,var(--sheet));border-bottom-color:color-mix(in srgb,var(--hc) 20%,var(--line));font-size:17px;align-items:center}
+.info.hpinfo .ib>h3::before{content:counter(hpsec);width:26px;height:26px;border-radius:50%;background:var(--hc);color:#fff;font-size:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;align-self:center}
+.info.hpinfo .ibb{padding:12px 16px 10px}
+.info.hpinfo .ibb .facts{margin:6px 0 4px}
+.info.hpinfo .ibb .facts th{color:var(--hc)}
+.info.hpinfo .ibb figure.shot{margin:10px auto}
+.info.hpinfo .ibb>.shots{margin:10px 0 4px}
+.info.hpinfo>p{background:var(--accent-soft);border-radius:12px;padding:10px 14px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .info.hpinfo .ib.hc1{--hc:#4CB582}:root:not([data-theme="light"]) .info.hpinfo .ib.hc2{--hc:#E07A95}:root:not([data-theme="light"]) .info.hpinfo .ib.hc3{--hc:#E0A84A}}
+:root[data-theme="dark"] .info.hpinfo .ib.hc1{--hc:#4CB582}
+:root[data-theme="dark"] .info.hpinfo .ib.hc2{--hc:#E07A95}
+:root[data-theme="dark"] .info.hpinfo .ib.hc3{--hc:#E0A84A}
+.info.hpinfo .ib.ib-lead{counter-increment:none;border-top-width:1px;background:color-mix(in srgb,var(--accent-soft) 45%,var(--sheet))}
+.info.hpinfo>figure.poster{margin-bottom:14px}
+/* v2.78 (RYU): app name as a small badge on the first line, like KoJey; big title 한국어 배우기 */
+#app .top .eyebrow .logo{display:inline-block;font:700 12px/1 "Space Grotesk",system-ui,sans-serif;letter-spacing:.6px;padding:3px 7px 2px;border-radius:6px;background:#fff;color:#1A3F86;margin-right:6px;vertical-align:1px;opacity:1}
+@media (max-width:600px){#app .top .eyebrow .logo{font-size:11px;padding:2px 6px 1px}}
+/* v3.41.0 RYU 2026-12-01 (= SpeakWorld v1.21.0): the elephant tilts its head a little now and then, as if curious (app.js adds .eletilt every 4th blink) */
+@keyframes eletilt{0%,100%{transform:rotate(0)}30%,62%{transform:rotate(-5deg)}}
+img.eletilt{transform-origin:50% 90%;animation:eletilt 1.5s ease-in-out}
+@media (prefers-reduced-motion:reduce){img.eletilt{animation:none}}
+img.eleb{position:absolute!important;margin:0!important;right:auto!important;bottom:auto!important;max-width:none!important;max-height:none!important;opacity:.001;pointer-events:none;border:0!important;padding:0!important;background:none!important;box-shadow:none!important}img.eleb.on{opacity:1}

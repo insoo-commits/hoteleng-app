@@ -347,56 +347,100 @@ OG_TAGS = ('<meta property="og:type" content="website"><meta property="og:site_n
   '<meta property="og:image" content="https://hoteleng.pages.dev/og.jpg?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
   '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://hoteleng.pages.dev/og.jpg?v=1">')
 def shell(head_extra, body_scripts, n_b):
+    # v2.0 (RYU 2026-12-05 "지금까지 작업한 디자인과 마우스 작동 등 모든 사항을 hoteleng에"): the page has PhasaKAO's current shape (kor-app src/body.html),
+    # so the shared SpeakWorld / PhasaKAO design (src/kao/*.css, core design.css) fits it: title band with the search inside, 내 학습 cards,
+    # tab menu, sticky band, lesson head + settings in one card (#lhead), bottom notes in one box (#fbox).
     return f'''<title>HotelEng · 호텔서비스 영어</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 {head_extra}
 {TAB_JS}
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
-<style>{CSS}{SP.EXTRA_CSS}{APP_CSS}{SKIN_CSS}{HE_CSS}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>{KAO_CSS}{APP_CSS}{HE_CSS}{KAO_DESIGN}{HE2_CSS}</style>
 <script>window.HE_HASH0=location.hash</script>
 <div class="wrap" id="app" data-g="K1">
   <header class="top"><svg class="hart" viewBox="120 0 250 124" preserveAspectRatio="xMaxYMax meet" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M120 122h250"/><path d="M188 122V24h82v98M188 24l41-14 41 14M229 10V2M222 4h14"/><path d="M132 122V52h56M270 52h56v70M132 52h-6M326 52h6"/><path d="M218 122v-16a11 11 0 0 1 22 0v16M206 100h46"/><g stroke-width=".9" fill="#fff" fill-opacity=".28"><rect x="196" y="34" width="7" height="9"/><rect x="209" y="34" width="7" height="9"/><rect x="222" y="34" width="7" height="9"/><rect x="235" y="34" width="7" height="9"/><rect x="248" y="34" width="7" height="9"/><rect x="261" y="34" width="7" height="9"/><rect x="196" y="50" width="7" height="9"/><rect x="209" y="50" width="7" height="9"/><rect x="222" y="50" width="7" height="9"/><rect x="235" y="50" width="7" height="9"/><rect x="248" y="50" width="7" height="9"/><rect x="261" y="50" width="7" height="9"/><rect x="196" y="66" width="7" height="9"/><rect x="209" y="66" width="7" height="9"/><rect x="222" y="66" width="7" height="9"/><rect x="235" y="66" width="7" height="9"/><rect x="248" y="66" width="7" height="9"/><rect x="261" y="66" width="7" height="9"/><rect x="196" y="82" width="7" height="9"/><rect x="209" y="82" width="7" height="9"/><rect x="222" y="82" width="7" height="9"/><rect x="235" y="82" width="7" height="9"/><rect x="248" y="82" width="7" height="9"/><rect x="261" y="82" width="7" height="9"/><rect x="196" y="98" width="7" height="9"/><rect x="209" y="98" width="7" height="9"/><rect x="222" y="98" width="7" height="9"/><rect x="235" y="98" width="7" height="9"/><rect x="248" y="98" width="7" height="9"/><rect x="261" y="98" width="7" height="9"/><rect x="140" y="62" width="6" height="8"/><rect x="153" y="62" width="6" height="8"/><rect x="166" y="62" width="6" height="8"/><rect x="284" y="62" width="6" height="8"/><rect x="297" y="62" width="6" height="8"/><rect x="310" y="62" width="6" height="8"/><rect x="140" y="77" width="6" height="8"/><rect x="153" y="77" width="6" height="8"/><rect x="166" y="77" width="6" height="8"/><rect x="284" y="77" width="6" height="8"/><rect x="297" y="77" width="6" height="8"/><rect x="310" y="77" width="6" height="8"/><rect x="140" y="92" width="6" height="8"/><rect x="153" y="92" width="6" height="8"/><rect x="166" y="92" width="6" height="8"/><rect x="284" y="92" width="6" height="8"/><rect x="297" y="92" width="6" height="8"/><rect x="310" y="92" width="6" height="8"/><rect x="140" y="107" width="6" height="8"/><rect x="153" y="107" width="6" height="8"/><rect x="166" y="107" width="6" height="8"/><rect x="284" y="107" width="6" height="8"/><rect x="297" y="107" width="6" height="8"/><rect x="310" y="107" width="6" height="8"/></g><path d="M352 122c0-14 1-26 3-36M355 86c-7-6-15-6-22-2M355 86c-2-8-9-13-17-13M355 86c5-7 12-10 20-8"/></svg>
-    <div class="brand"><span class="eyebrow"><span class="logo">HotelEng</span>기초 회화부터 실무 영어·TOEIC·영어면접까지</span><h1>호텔서비스 영어</h1></div>
+    <span class="hflag" aria-hidden="true"><img src="img/intro/mascot.png" width="420" height="337" alt=""></span>
+    <div class="brand"><span class="eyebrow"><span class="logo lg"><img src="icon-192.png" alt="" width="30" height="30"><span class="lt"><b>HotelEng</b></span></span> <span class="hdsub">기초 회화부터 실무 영어·TOEIC·영어면접까지</span></span><h1 class="ko">호텔서비스 영어</h1></div>
     <div class="stats" id="stats"></div>
+    <label class="search" for="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="영어나 뜻으로 검색 (예: deposit, 보증금)" autocomplete="off"></label>
   </header>
-  <label class="search" for="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="q" type="search" placeholder="영어나 뜻으로 검색 (예: deposit, 보증금)" autocomplete="off"></label>
   <div class="mine" id="mine" aria-label="내 학습"></div>
-  <div class="menubox"><nav class="groups" id="groups" aria-label="대분류"></nav><nav class="subs" id="subs" role="tablist" aria-label="소분류"></nav><div class="sinfo" id="sinfo"></div></div>
+  <div class="svbox" id="svbox"></div>
+  <div class="menubox tabbed"><nav class="groups" id="groups" aria-label="대분류"></nav><div class="tabpanel"><nav class="subs" id="subs" role="tablist" aria-label="소분류"></nav><div class="sinfo" id="sinfo"></div></div></div>
+  <div class="stick" id="stick" hidden><div class="stin"><div class="strow"><b>HotelEng</b><span id="stickT"></span><button type="button" id="stickQ" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div><nav class="groups" id="stickG" aria-label="대분류"></nav></div></div>
   <section class="sheet" id="sheet">
-    <div class="band" id="band"><div class="bandin" id="bandin">
+    <div id="lhead"><div class="band" id="band"><div class="bandin" id="bandin">
       <div class="dd" id="bsel"><button class="bsel ddb" id="bselBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="묶음 고르기"></button><div id="bselList" class="ddl" role="listbox" hidden></div></div>
     </div></div>
     <div class="controls" id="controls">
       <div class="seg" role="group" aria-label="학습 방식">
-        <button data-mode="learn" id="m-learn" type="button" aria-pressed="true"><span class="lg">문장보기</span><span class="sh">문장</span><kbd class="kc">S</kbd></button>
-        <button data-mode="cards" id="m-cards" type="button" aria-pressed="false"><span class="lg">주요단어</span><span class="sh">단어</span><kbd class="kc">W</kbd></button>
-        <button data-mode="quiz" id="m-quiz" type="button" aria-pressed="false"><span class="lg">복습퀴즈</span><span class="sh">퀴즈</span><kbd class="kc">Q</kbd></button>
+        <button data-mode="learn" id="m-learn" type="button" aria-pressed="true"><span class="ll">문장보기</span><span class="sl">문장</span><kbd class="kc">S</kbd></button>
+        <button data-mode="cards" id="m-cards" type="button" aria-pressed="false"><span class="ll">주요단어</span><span class="sl">단어</span><kbd class="kc">W</kbd></button>
+        <button data-mode="quiz" id="m-quiz" type="button" aria-pressed="false"><span class="ll">복습퀴즈</span><span class="sl">퀴즈</span><kbd class="kc">Q</kbd></button>
       </div>
-      <div class="opts"><label class="ctl"><span class="replab">반복<kbd class="kc">1~5</kbd></span><span class="repw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><select id="repSel" class="bsel" aria-label="반복"><option value="1">1회</option><option value="2">2회</option><option value="3">3회</option><option value="4">4회</option><option value="5">5회</option><option value="0">∞</option></select></span></label>
+      <div class="opts"><label class="ctl crep"><span>반복<kbd class="kc">1~5</kbd></span><svg class="rpi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><select id="repSel" class="bsel" aria-label="반복"><option value="1">1회</option><option value="2">2회</option><option value="3">3회</option><option value="4">4회</option><option value="5">5회</option><option value="0">∞</option></select></label>
       <label class="ctl"><span>배속<kbd class="kc">±</kbd></span><select id="rateSel" class="bsel" aria-label="배속"><option value="0.7">×0.7</option><option value="0.8">×0.8</option><option value="0.9">×0.9</option><option value="1">×1.0</option><option value="1.1">×1.1</option><option value="1.2">×1.2</option><option value="1.3">×1.3</option><option value="1.4">×1.4</option><option value="1.5">×1.5</option></select></label></div>
-      <div class="rowbtns ctlrep" id="ctlrep"><button class="wrep tbtn" type="button" id="playAll"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span>묶음 재생<kbd class="kc">G</kbd></button><button class="wrep tbtn" type="button" id="playCont"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span>연속 재생<kbd class="kc">C</kbd></button></div>
+      <div class="rowbtns ctlrep" id="ctlrep"><button class="wrep tbtn" type="button" id="playCont"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span>연속 재생<kbd class="kc">C</kbd></button><button class="wrep wrepB tbtn" type="button" id="playAll"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span>묶음 재생<kbd class="kc">G</kbd></button></div>
       <div class="kbinfo" id="kbinfo"><span><kbd class="kc">Space</kbd>일시정지·재개</span><span><kbd class="kc">Esc</kbd>정지</span><span><kbd class="kc">←</kbd>이전 문장</span><span><kbd class="kc">→</kbd>다음 문장</span><span><kbd class="kc">?</kbd>단축키 목록</span><button type="button" class="kbbtn" id="kbBtn" title="키보드 단축키 (?)" aria-label="키보드 단축키"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/></svg></button></div>
       <div class="class-row" id="classRow" aria-label="가리기">
         <label><input type="checkbox" id="tKo">한국어 뜻 가리기</label>
         <label><input type="checkbox" id="tEn">영어 가리기<span class="lnote"> (통역 연습)</span></label>
         <label><input type="checkbox" id="tSt">직원 대사 가리기<span class="lnote"> (역할극)</span></label></div>
-    </div>
+    </div></div>
     <div class="body" id="view"></div>
   </section>
   <div class="player" id="player" hidden><span class="t" id="pt"></span><button id="ppause" type="button"><span class="pico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></span><span class="bt">일시정지</span></button><button id="pstop" type="button"><span class="pico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg></span><span class="bt">정지</span></button></div>
-  <p class="foot" id="voiceNote">🔊 남자와 여자는 서로 다른 음성으로 들려줍니다. 녹음 파일이 없는 문장은 기기의 영어 음성으로 읽습니다.</p>
-  <div class="svbox" id="svbox"></div>
-  <div class="prefs" id="prefs"></div>
-  <p class="foot hepriv"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>학습 기록은 이 기기에만 저장돼요. 앱을 더 좋게 만들려고 이름·이메일 없이 익명 사용 횟수만 보내요.</p>
-  <a class="hmlogo-a" href="http://hotel.jj.ac.kr" target="_blank" rel="noopener">{HMLOGO}</a>
-  <p class="ver">HotelEng v{VERSION} · {VDATE} · Copyleft</p>
-  <div class="stick" id="stick" hidden><div class="stin"><div class="strow"><b>HotelEng</b><span id="stickT"></span><button type="button" id="stickQ" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div><nav class="groups" id="stickG" aria-label="대분류"></nav></div></div>
+  <div class="fbox" id="fbox">
+    <p class="foot" id="voiceNote">🔊 남자와 여자는 서로 다른 음성으로 들려줍니다. 녹음 파일이 없는 문장은 기기의 영어 음성으로 읽습니다.</p>
+    <p class="foot rec hepriv"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>학습 기록은 이 기기에만 저장돼요. 앱을 더 좋게 만들려고 이름·이메일 없이 익명 사용 횟수만 보내요.</p>
+    <div class="prefs" id="prefs"></div>
+    <a class="hmlogo-a" href="http://hotel.jj.ac.kr" target="_blank" rel="noopener">{HMLOGO}</a>
+    <p class="ver">HotelEng v{VERSION} · {VDATE} · Copyleft</p>
+  </div>
 </div>
 {body_scripts}'''
 
-VERSION = "1.81"
+VERSION = "2.0"
+# v2.0 (RYU 2026-12-05): the screen design is PhasaKAO's (kor-app src/core + src/*.css, copied to src/kao/ — the shared SpeakWorld design of
+# 2026-11-30 … 2026-12-04: tabs, sticky band, title band, lesson head card, word cards, dialogue card, type scale, hover, …). Same order as kor-app build.js;
+# HotelEng's own parts (TOEIC, drills, help, stats, intro) come before core design.css, and src/he2.css (HotelEng adjustments) last.
+KAO = lambda n: open(os.path.join(H, "kao", n), encoding="utf8").read()
+TAB_K = 1.2
+def tab_css(src):   # = kor-app build.js tabCss(): every px font-size in look.css + app.css gets an html.tab copy x1.2 (iPad)
+    s = re.sub(r"/\*[\s\S]*?\*/", "", src); out = []; i = 0
+    def pre(sel): return ",".join(re.sub(r"^(html|:root)", "html.tab", x) if re.match(r"^(html|:root)\b", x) else "html.tab " + x for x in [y.strip() for y in sel.split(",")] if x)
+    def rule(sel, decl):
+        m = re.findall(r"font-size:\s*([\d.]+)px", decl)
+        if not m: return ""
+        v = round(float(m[-1]) * TAB_K, 2); return pre(sel) + "{font-size:" + (str(int(v)) if v == int(v) else str(v)) + "px}"
+    def block():
+        nonlocal i; r = []
+        while i < len(s):
+            while i < len(s) and s[i].isspace(): i += 1
+            if i >= len(s) or s[i] == "}": i += 1; break
+            o = s.find("{", i)
+            if o < 0: i = len(s); break
+            head = s[i:o].strip(); i = o + 1
+            if head.startswith("@media"):
+                inner = block()
+                if inner: r.append(head + "{" + "".join(inner) + "}")
+            elif head.startswith("@"):
+                d = 1
+                while i < len(s) and d:
+                    if s[i] == "{": d += 1
+                    elif s[i] == "}": d -= 1
+                    i += 1
+            else:
+                c = s.find("}", i); x = rule(head, s[i:c])
+                if x: r.append(x)
+                i = c + 1
+        return r
+    while i < len(s): out += block()
+    return "\n/* tablet text (generated) */\nhtml.tab{zoom:1}\n" + "\n".join(out)
+_LOOK = KAO("look.css") + "\n" + KAO("app.css")
+KAO_CSS = KAO("edge.css") + "\n" + _LOOK + tab_css(_LOOK) + "\n" + KAO("tab.css") + "\n" + KAO("skin.css") + "\n" + KAO("playbar.css")
 SKIN_CSS = open(os.path.join(H, "skin_a.css"), encoding="utf8").read()   # design A (RYU 2026-11-24)
 # v1.68 HotelEng (RYU 2026-11-27): bottom prefs row, help boxes, stats/survey, intro page
 HMLOGO = open(os.path.join(H, "hmlogo.svg"), encoding="utf8").read().strip()   # 호텔경영학과 logo (RYU 2026-11-27)
@@ -404,151 +448,15 @@ HE_CSS = open(os.path.join(H, "he.css"), encoding="utf8").read() + open(os.path.
 # release date in Korea, shown at the bottom as 호텔서비스영어(v1.17) 2026.11.23. (RYU 2026-11-23)
 import datetime as _dt
 VDATE = (_dt.datetime.utcnow() + _dt.timedelta(hours=9)).strftime("%Y.%m.%d.")
-APP_CSS = '''
-/* repeat icon inside the 횟수 box, like lao-app */
-.repw{position:relative;display:inline-flex;flex:0 0 auto}
-.repw svg{position:absolute;left:10px;top:50%;width:14px;height:14px;transform:translateY(-50%);pointer-events:none;color:var(--ink)}
-.controls .repw .bsel{padding-left:30px}
-/* phones: roomier controls like lao-app (RYU 2026-11-23) */
-@media (max-width:560px){
-  html:not(.tab) .controls{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:14px 14px 12px;row-gap:12px;column-gap:6px}
-  html:not(.tab) .controls .seg{width:auto;grid-column:auto}
-  html:not(.tab) .controls .opts{margin-left:auto}
-  html:not(.tab) .controls .seg{padding:4px;gap:4px}
-  html:not(.tab) .controls .seg button{height:38px;font-size:15px;padding:0 13px}
-  html:not(.tab) .controls .ctl .bsel{height:38px;font-size:15px;padding-right:24px;border-radius:999px}
-  html:not(.tab) .controls .repw .bsel{padding-left:32px}
-  html:not(.tab) .repw svg{width:16px;height:16px;left:11px}
-  html:not(.tab) .controls .opts{gap:6px}
-  html:not(.tab) .controls #ctlrep .tbtn{height:38px;font-size:14.5px;padding:0 14px}
-  html:not(.tab) .controls .class-row{row-gap:8px}
-}
-@media (max-width:380px){
-  html:not(.tab) .controls{padding-left:10px;padding-right:10px}
-  html:not(.tab) .controls .seg button{padding:0 9px;font-size:14px}
-  html:not(.tab) .controls .ctl .bsel{padding-right:20px}
-  html:not(.tab) .controls .ctl .bsel{font-size:14px}
-}
-#sheet{will-change:auto}
-.dlp{text-align:center;margin:4px 0 0;font-size:13px}.dla{color:var(--accent,#2f6f8f);font-weight:600;text-decoration:none}.dls{color:var(--mut,#6b7680);margin-left:6px;font-variant-numeric:tabular-nums}
-/* bottom player: speaker, [code/n] i/n, icons in the buttons (RYU 2026-11-23, like lao-app) */
-.player .pspk{display:inline-flex;vertical-align:-3px;margin-right:6px;color:#e0a33a}.player .pspk svg{width:17px;height:17px}
-.player .pw{font-variant-numeric:tabular-nums;opacity:.85}
-.player button{display:inline-flex;align-items:center;gap:5px}.player .pico{display:inline-flex}.player .pico svg{width:12px;height:12px}
-#pstop{background:transparent;color:var(--bg);box-shadow:inset 0 0 0 1.5px var(--bg)}
-/* word cards: every row centred, the last one too (RYU 2026-11-23) */
-.wcards{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.wcards>.wcard{flex:0 0 calc((100% - 30px)/4);min-width:0}
-@media(max-width:900px){.wcards>.wcard{flex-basis:calc((100% - 20px)/3)}}
-@media(max-width:600px){.wcards{gap:8px}.wcards>.wcard{flex-basis:calc((100% - 8px)/2)}}
-.tpic{margin:8px 0 6px;max-width:440px;border-radius:12px;overflow:hidden;border:1px solid var(--line,#d8dee3)}.tpic svg{display:block;width:100%;height:auto}
-.tdescd{margin:2px 0 8px;font-size:.85em;color:var(--mut,#6b7680)}.tdescd summary{cursor:pointer}
-.gl{font-size:13.5px!important;text-align:right}
-.gl .en{font-weight:600;color:var(--ink)}
-.drill .line .gl{margin-right:-50px}
-.wrep.on{background:var(--rev);border-color:var(--accent);color:var(--ink)}
-/* speakers share one right edge; repeat buttons sit at the box's right edge (RYU 2026-11-23) */
-.wrep.hrep,.word .wrep,.wrep.drep{margin-right:0!important}
-.drill .dpat{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
-.drill .dpat .drep{margin-left:auto}
-.wrep.drep{position:static;flex:none;display:inline-flex;align-items:center;gap:6px}
-.sec .dlg .line,.sec .drill .rows .line{padding-right:14px!important}
-/* less space between the title, search, menu and bundle boxes (RYU 2026-11-24) */
-.wrap{gap:8px}
-/* search box: the same corner radius as the other boxes, text centred (RYU 2026-11-24) */
-.search input{border-radius:16px;text-align:center;padding-left:32px;padding-right:32px}
-@media (max-width:640px){.top,.search input{border-radius:12px}}
-/* 학습 목표 list: a little smaller and tighter (RYU 2026-11-24) */
-.band .tipbox{font-size:14px;line-height:1.3;gap:3px;padding:8px 12px}
-/* wrapped lines start where the text after the dot starts */
-.band .tipbox p{display:flex;gap:.45em;padding-left:0;text-indent:0}.band .tipbox p .tb{flex:none}.band .tipbox p>span:last-child{min-width:0}
-@media (max-width:560px){.band .tipbox{font-size:13.5px;padding:7px 10px}}
-/* bundle picture left of the 학습 목표 box (RYU 2026-11-24) */
-.bandrow{display:flex;gap:16px;align-items:flex-start;margin-top:8px}
-.bandpic{flex:0 0 200px;border-radius:12px;overflow:hidden;border:1px solid var(--line);line-height:0;background:var(--sheet)}
-.bandpic svg{display:block;width:100%;height:auto}
-.bandtxt{flex:1 1 0;min-width:0}.bandtxt>:first-child{margin-top:0}
-@media (max-width:600px){.bandrow{display:block}.bandrow::after{content:"";display:block;clear:both}.bandpic{float:left;width:120px;margin:2px 10px 6px 0;border-radius:10px}.bandtxt .tipbox{clear:both}}
-/* 모의 면접 (RYU 2026-11-24) */
-.mkpick{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:16px 0 0}
-.mkpt{font-weight:700;margin-bottom:8px}
-.mkareas{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 24px}
-.mkarea{display:flex;align-items:center;gap:8px;padding:6px 4px;cursor:pointer;line-height:1.3}
-.mkarea input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
-.mkarea small{color:var(--muted);margin-left:auto;white-space:nowrap}
-.mkgo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px}
-.mkrate{display:inline-flex;align-items:center;gap:8px;font-weight:600}
-.mkstart{font-weight:700;background:var(--accent);color:var(--sheet);border-color:var(--accent)}
-.mock[hidden]{display:none}
-.mock{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:16px 0}
-.mkhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--accent-soft)}
-.mkn{font-weight:700;color:var(--accent)}
-.mkpart{padding:12px 16px;border-top:1px solid var(--line)}
-.mkchk{display:inline-flex;align-items:center;gap:8px;font-weight:600;cursor:pointer}
-.mkchk input{width:18px;height:18px;margin:0}
-.mkbody{margin-top:10px}.mkbody[hidden]{display:none}
-.mkbody .k{font-size:18px;line-height:1.5}.mkbody .m{color:var(--muted);margin-top:2px}
-.mkline+.mkline{margin-top:10px}
-.mkplay{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap;flex:none}
-.mkn{min-width:0}
-@media (max-width:600px){.mkhead{padding:10px 12px}.mkn{font-size:14px;line-height:1.35}.mkplay{padding-left:10px;padding-right:10px}}.mkplay.on{background:var(--accent-soft);border-color:var(--accent)}
-.mk-a .mkplay{margin-top:10px}
-.mk-t .tip p{margin:4px 0}
-.mkfoot{padding:14px 16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
-.mkpic{flex:0 1 250px;min-width:0}.mkpic svg{display:block;width:100%;height:auto}
-@media (max-width:600px){.mkpic{flex-basis:170px}}
-.mknext{font-weight:700}
-/* one side of every dialogue (면접관·손님·A) gets a faint tint so the two speakers are easy to tell apart (RYU 2026-11-24) */
-.dlg .line.gu{background:color-mix(in srgb,var(--accent-soft) 45%,var(--sheet))}
-.dlg .line.gu.now,.dlg .line.now{background:var(--accent-soft)}
-.drill .nrows .line{grid-template-columns:24px minmax(0,1fr) 38px;column-gap:12px}.drill .nrows .line>.exn{grid-column:1;grid-row:1}.drill .nrows .line>div:not(.exn){grid-column:2;grid-row:1}.drill .nrows .line>.spk{grid-column:3;grid-row:1}
-@media (max-width:600px){.drill .nrows .line{grid-template-columns:22px minmax(0,1fr) 34px;column-gap:10px}}
-.sec .exs .line{padding-right:15px!important}
-.drill .dpat{padding-right:0}
-.drill .line>.spk{justify-self:end}
-@media (max-width:640px){
-  .sec .dlg .line,.sec .drill .rows .line{padding-right:12px!important}
-  .sec .exs .line{padding-right:13px!important}
-}
-.controls .ctl>span.repw{display:inline-flex}
-/* phone: the three 가리기 boxes on one line, without the notes in brackets (RYU 2026-11-24) */
-@media (max-width:600px){.class-row .lnote{display:none}.controls .class-row{flex-wrap:nowrap;gap:0 10px;font-size:min(12.5px,3.3vw)}.class-row label{gap:3px}.class-row input{margin:0;width:15px;height:15px}}
-@media (max-width:360px){.controls .class-row{gap:0 6px}}
-/* 연속 재생 · 묶음 재생 like lao-app: one pair, outer ends round, inner ends nearly square; key badge filled (RYU 2026-11-23) */
-.controls #ctlrep{gap:6px}
-.controls #ctlrep .wrep.tbtn{border:1.5px solid var(--accent);color:var(--accent);background:var(--sheet);font-weight:600;display:inline-flex;align-items:center;gap:6px;padding:0 14px;height:34px}
-.controls #ctlrep .wrep.tbtn:first-of-type{border-radius:999px 6px 6px 999px}
-.controls #ctlrep .wrep.tbtn:last-of-type{border-radius:6px 999px 999px 6px}
-.controls #ctlrep .wrep.tbtn .ico{color:var(--accent)}
-.controls #ctlrep .kc{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);opacity:1;margin-left:8px}
-#ctlrep[data-on="chain"] #playCont,#ctlrep[data-on="bundle"] #playAll{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+KAO_DESIGN = KAO("design.css")
+HE2_CSS = open(os.path.join(H, "he2.css"), encoding="utf8").read()   # v2.0: HotelEng adjustments on top of the shared design
+APP_CSS = open(os.path.join(H, "he_content.css"), encoding="utf8").read()   # v2.0: only HotelEng's own content parts; the screen design is src/kao/ (PhasaKAO / SpeakWorld)
 
-.opts .replab{margin-left:12px}
-#ctlrep[hidden],#kbinfo[hidden],#band[hidden],#controls[hidden],#classRow[hidden]{display:none!important}
-/* 묶음 전체 듣기 + 연속 듣기: own line, centred, both visible on phones (RYU 2026-11-23) */
-.controls #ctlrep{grid-column:1 / -1;flex:1 0 100%;width:100%;justify-content:center;flex-wrap:nowrap;gap:8px}
-.controls #ctlrep .tbtn{margin:0;min-width:0}
-@media (max-width:360px){ .controls #ctlrep .tbtn{padding-left:9px;padding-right:9px;font-size:13px} }
-.rowbtns{gap:8px;flex-wrap:wrap}
-.seg .kc{margin-left:5px}
-
-.info{line-height:1.7;font-size:15.5px}.info h2{font-size:19px;margin:18px 0 6px}.info h2:first-child{margin-top:0}.info p{margin:6px 0}.info ul{margin:4px 0;padding-left:20px}
-.quizq.qen,.choice.qen,.qblank .qen{font-family:var(--display)}
-.qblank .qen{font-size:clamp(19px,4.6vw,26px);line-height:1.45}.qblank .qlo{font-size:15px;color:var(--muted);margin-top:6px}
-.qblank .blank{display:inline-block;min-width:3em;border-bottom:2px solid var(--accent);color:var(--accent);text-align:center}
-.wcard .k{font-family:var(--display)}.wcard .ex>div:first-child{font-family:var(--display)}
-.tscr{font-size:15px!important;color:var(--ink)}
-.tqq{white-space:pre-line}
-.tip .note-ko{text-align:left}
-.tdesc{margin:0;font-size:14.5px;color:var(--ink)}
-body:not(.show-lis) .tq.p34 .tqs,body:not(.show-lis) .tq.p34 .topt .ot{filter:none!important;user-select:auto}
-.tq.p34 .tqs{font-weight:600}
-.hit .k{font-family:var(--display)}
-'''
 
 if __name__ == "__main__":
     data, unused = build()
     rd = lambda n: open(os.path.join(H, n), encoding="utf8").read()
-    js = f'const HE_VER = "v{VERSION}";\n' + rd("vol.js") + "\n" + rd("audiopack.js") + "\n" + rd("stats.js") + "\n" + rd("app.js") + "\n" + rd("intro.js") + "\n" + rd("ptr.js")   # v1.68: stats + intro (RYU 2026-11-27)
+    js = f'const HE_VER = "v{VERSION}";\n' + rd("kao/app-config.js") + "\n" + "\n".join(rd("kao/" + f) for f in ("lhead.js", "band.js", "stickmap.js", "align.js")) + "\n" + rd("vol.js") + "\n" + rd("audiopack.js") + "\n" + rd("stats.js") + "\n" + rd("app.js") + "\n" + rd("dock.js") + "\n" + rd("intro.js") + "\n" + rd("kao/ipin.js") + "\n" + rd("kao/stick.js") + "\n" + rd("kao/menu.js") + "\n" + rd("ptr.js")   # v1.68: stats + intro (RYU 2026-11-27)
     nb = sum(1 for b in data["b"].values() if not b.get("info"))
     print("bundles", nb, "class", sum(1 for b in data["b"].values() if not b.get("self")), "unused source words", len(unused))
     # 1) single file preview (artifact)
@@ -592,6 +500,9 @@ if __name__ == "__main__":
     # PWA: service worker (app files + mp3 kept for offline use) and manifest, like lao-app (RYU 2026-11-23)
     os.makedirs(os.path.join(site, "img"), exist_ok=True); shutil.copy(os.path.join(H, "qr.svg"), os.path.join(site, "img", "qr.svg")); shutil.copy(os.path.join(H, "og.jpg"), os.path.join(site, "og.jpg"))   # intro QR (v1.68)
     os.makedirs(os.path.join(site, "img", "intro"), exist_ok=True)
+    for _d in ("hero", "stick"):   # v2.0: title-band world map (Korea pin) and the sticky band side maps (kor-app tools/hero-map.mjs, stick-map.mjs with code "he")
+        os.makedirs(os.path.join(site, "img", _d), exist_ok=True)
+        for _f in os.listdir(os.path.join(H, "kao", "img", _d)): shutil.copy(os.path.join(H, "kao", "img", _d, _f), os.path.join(site, "img", _d, _f))
     for _f in os.listdir(os.path.join(H, "introimg")): shutil.copy(os.path.join(H, "introimg", _f), os.path.join(site, "img", "intro", _f))   # RYU's intro photos
     open(os.path.join(site, "sw.js"), "w", encoding="utf8").write(open(os.path.join(H, "sw.js"), encoding="utf8").read().replace("__VER__", VERSION))
     json.dump({"name": "HotelEng · 호텔서비스 영어", "short_name": "HotelEng", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#eef2f6", "theme_color": "#17507a",

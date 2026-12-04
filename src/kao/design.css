@@ -1,0 +1,1355 @@
+/* core design v1.73 (master: kor-app src/core/design.css). Shared by PhasaKAO and JeyCampus.
+   Edit only this master, raise the version, then run  node tools/core-copy.js  to copy it to the other apps.
+   SpeakWorld's screen design of 2026-11-30 (v1.6.0–v1.11.2) ported to the two Korean apps (RYU 2026-11-30: "화면 디자인 작업한 내용을 Jay 와 KAO에 그대로 적용"):
+   word card, lesson head, main top area, lower lesson sections, word-study cards, quiz, phone control row, pad menu.
+   build.js puts this file LAST (after polish.css), so these rules win over the older layers. Colours only through the apps' own variables. */
+
+#app{--dz-t:color-mix(in srgb,var(--accent) 9%,var(--sheet));--dz-t2:color-mix(in srgb,var(--accent) 5%,var(--sheet));--dz-al:color-mix(in srgb,var(--accent) 35%,var(--line));--dz-box:color-mix(in srgb,var(--raise) 55%,var(--sheet))}
+
+/* ---------- 1. main top (SpeakWorld v1.8.0): study cards = Korean label on top, number below with small grey words, thin progress line ---------- */
+#app .mine{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+#app .mine .mn{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:2px!important;padding:8px 12px 9px!important;border-radius:14px!important;background:var(--sheet)!important;border:1px solid var(--line)!important;position:relative;overflow:hidden;min-height:0!important;box-shadow:none!important}
+#app .mine .mn .ml{display:block;font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.2}
+#app .mine .mn>b{font:700 19px/1.15 var(--display)!important;color:var(--ink)!important;display:flex!important;align-items:baseline;flex-wrap:wrap;gap:1px 4px}
+#app .mine .mn>b em{font:500 11.5px/1.2 system-ui,sans-serif;font-style:normal;color:var(--muted)}
+#app .mine .mn-st>b .fire{font-size:16px;align-self:center}
+#app .mine .mn-pr{padding-bottom:15px!important}
+#app .mine .mn-pr .mbar{position:absolute!important;left:12px!important;right:12px!important;bottom:7px!important;height:4px!important;margin:0!important;border-radius:3px!important;background:var(--line)!important}
+#app .mine .mn-pr .mbar i{background:var(--accent)!important;border-radius:3px!important}
+/* next new lesson = tinted strip + accent bar, label pill, title, mascot, round → button */
+#app .mine .mn-nx{grid-column:1/-1!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;background:color-mix(in srgb,var(--accent) 12%,var(--sheet))!important;border:1px solid var(--dz-al)!important;box-shadow:inset 4px 0 0 var(--accent)!important;padding:7px 12px 7px 14px!important;min-height:0!important}
+#app .mine .mn-nx>small{display:inline-block!important;flex:none;font:600 11.5px/1.2 system-ui,sans-serif!important;color:var(--accent)!important;background:var(--sheet);border:1px solid var(--dz-al);border-radius:999px;padding:4px 9px}
+#app .mine .mn-nx>small .ko{color:inherit}
+#app .mine .mn-nx>span{display:block!important;flex:1;min-width:0;font-size:15px!important;font-weight:700!important;color:var(--ink)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:auto!important}
+#app .mine .mn-nx>i{display:inline-flex!important;flex:none;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--sheet)!important;font-size:14px;font-style:normal;order:3;margin:0!important}
+#app .mine .mn-nx .nxjey,#app .mine .mn-nx .nxele{position:static!important;order:2;height:36px!important;max-height:36px!important;width:auto;margin:-6px 0!important;display:block!important}
+#app .mine .mn-nx{padding-right:12px!important}
+/* menu card: sub chips = pale tint + border, chosen = filled (tab rule), number in a small round pill; info = title + count chips */
+#app .menubox #subs{gap:6px!important}
+#app .menubox #subs .sub,#app .menubox #subs .sub[aria-selected="true"]{flex-direction:row!important;align-items:center!important;background:var(--dz-t2)!important;border:1px solid var(--dz-al)!important;border-radius:999px!important;padding:5px 13px 5px 6px!important;gap:6px!important;color:var(--ink)!important;box-shadow:none!important;transform:none!important}
+#app .menubox #subs .sub .code{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 5px;border-radius:999px;background:var(--sheet);border:1px solid var(--dz-al);font:600 11.5px/1 var(--display)!important;color:var(--accent)!important;letter-spacing:0}
+#app .menubox #subs .sub .name{font-weight:600!important;color:var(--ink)!important}
+#app .menubox #subs .sub[aria-selected="true"]{background:var(--accent)!important;border-color:var(--accent)!important}
+#app .menubox #subs .sub[aria-selected="true"] .code{background:var(--sheet);border-color:var(--sheet);color:var(--accent)!important}
+#app .menubox #subs .sub[aria-selected="true"] .name{color:var(--sheet)!important;font-weight:700!important}
+#app .menubox #subs .sub[aria-selected="true"] .sfr{color:var(--sheet)!important;opacity:.85}
+#app .menubox #subs .sub .sprog{left:34px!important;right:14px!important;bottom:2px!important;top:auto!important;height:2px!important;background:color-mix(in srgb,var(--accent) 18%,transparent)!important}
+#app .menubox #subs .sub[aria-selected="true"] .sprog{background:color-mix(in srgb,var(--sheet) 30%,transparent)!important}
+#app .menubox #subs .sub[aria-selected="true"] .sprog::after{background:var(--sheet)!important}
+@media (hover:hover) and (pointer:fine){#app .menubox #subs .sub:not([aria-selected="true"]):hover{border-color:var(--accent)!important;background:var(--dz-t)!important}}
+#app .menubox .sinfo{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:0 4px 2px!important;margin:0!important;font-size:12px}
+#app .sinfo .si-c{display:inline-flex;align-items:baseline;gap:3px;font-size:12px;color:var(--muted);padding:1px 8px;border-radius:9px;background:var(--raise);border:1px solid var(--line)}
+#app .sinfo .si-c b{color:var(--ink);font-weight:700}
+#app .sinfo .si-t{font-size:12.5px;font-weight:700;color:var(--ink);margin-right:2px}
+@media (min-width:900px){
+ #app .mine{grid-template-columns:1fr 1fr 1fr 2fr!important}
+ #app .mine .mn-nx{grid-column:auto!important}
+ #app .mine .mn{padding:10px 16px 11px!important}
+ #app .mine .mn>b{font-size:21px!important}
+ #app .mine .mn-pr .mbar{left:16px!important;right:16px!important}
+ #app .mine .mn-nx .nxjey,#app .mine .mn-nx .nxele{height:46px!important;max-height:46px!important}
+ /* main tabs spread over the whole track; sub chips left and info chips right on one row (flex-wrap, so the pad menu also works: SpeakWorld v1.11.2) */
+ #app #groups{justify-content:space-between}
+ #app #groups .group{flex:1 1 auto!important;justify-content:center;text-align:center}
+ #app .menubox{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:16px}
+ #app .menubox>:first-child{flex:0 0 100%;min-width:0}
+ #app .menubox>#subs,#app .menubox>:nth-child(2){flex:0 1 auto;min-width:0;max-width:100%}
+ #app .menubox>.sinfo{flex:0 0 auto;flex-wrap:nowrap;white-space:nowrap;padding-right:6px!important}
+}
+@media (max-width:899px){#app .mine .mn-pr>b em{flex-basis:100%}}
+@media (max-width:600px){#app .mine .mn{padding:6px 10px 7px!important}#app .mine .mn-pr{padding-bottom:13px!important}#app .mine .mn-pr .mbar{bottom:6px!important;left:10px!important;right:10px!important}#app .mine .mn>b{font-size:17px!important}#app .mine .mn .ml{font-size:11px}#app .mine .mn>b em{font-size:11px}#app .mine .mn-nx{padding:6px 10px 6px 13px!important}#app .mine .mn-nx>i{width:26px;height:26px;font-size:13px}#app .mine .mn-nx .nxjey,#app .mine .mn-nx .nxele{height:32px!important}#app .mine .mn-nx>small .ko{display:none}}
+/* the wide left-column layout (layout.css) keeps its compact top */
+html.tab #app .mine .mn .ml{font-size:14px}html.tab #app .mine .mn>b{font-size:24px!important}html.tab #app .mine .mn>b em{font-size:14px}html.tab #app .mine .mn-nx>span{font-size:18px!important}
+html.tab #app .sinfo .si-c,html.tab #app .sinfo .si-t{font-size:15px}html.tab #app .menubox #subs .sub .code{font-size:14px!important;height:24px;min-width:26px}
+
+/* ---------- 2. lesson head (SpeakWorld v1.7.0): light title strip + accent bar, number pill, title ink + English/Lao in accent, "Other lessons ▼" pill ---------- */
+#app .band #bsel .bsel.ddb,#app .band #bsel .bsel.ddb:hover{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;background:var(--dz-t)!important;color:var(--ink)!important;border:0!important;border-radius:12px!important;box-shadow:inset 4px 0 0 var(--accent)!important;padding:9px 12px 9px 14px!important;text-align:left!important;justify-content:flex-start!important;min-height:0!important;background-image:none!important}
+#app .band #bsel .bsel.ddb::after,#app .band #bsel .bsel.ddb::before{display:none!important}
+#app .band #bsel .bsel .ddn{flex:none;margin:0!important;font:600 12px/1 var(--display)!important;color:var(--accent)!important;opacity:1!important;background:var(--sheet);border:1px solid var(--dz-al);border-radius:999px;padding:4px 9px;letter-spacing:.02em;align-self:center}
+#app .band #bsel .bsel .bh-tt{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;word-break:keep-all}
+#app .band #bsel .bsel .bh-tt .ddk{font-size:17px;font-weight:700;color:var(--ink)!important;white-space:normal;overflow:visible}
+#app .band #bsel .bsel .bh-tt .ddo{font-size:15px;font-weight:600;color:var(--accent)!important;opacity:1!important;white-space:normal;margin:0!important}
+#app .band #bsel .bsel .bh-pick{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:999px;padding:5px 10px 5px 12px;white-space:nowrap}
+#app .band #bsel .bsel .bh-pick i{font-style:normal;font-size:10px;color:var(--accent)}
+@media (max-width:600px){#app .band #bsel .bsel .bh-pick .bp-l{display:none}#app .band #bsel .bsel .bh-pick{padding:5px 9px}#app .band #bsel .bsel .bh-tt .ddk{font-size:17px}#app .band #bsel .bsel .bh-tt .ddo{font-size:16px}}
+/* tips = cards; a tip with word(meaning) at the end = label + word chips (Korean bold, meaning grey) */
+#app .band .tipbox{background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;gap:8px!important;margin-top:8px!important;box-shadow:none!important}
+#app .band .tipbox p.bl{padding:8px 12px!important;text-indent:0!important;background:var(--raise);border-radius:12px;border:1px solid var(--line);margin:0!important}
+#app .band .tipbox p.bl::before{display:none!important}
+#app .band .tipbox p.bl.ex .bk{display:block;color:var(--muted);margin-bottom:5px}
+#app .band .tipbox p.bl.ex .bk .ko{color:var(--ink);font-weight:600}
+#app .band .bch{display:flex;flex-wrap:wrap;gap:5px}
+#app .band .bch .ni{display:inline-flex;align-items:baseline;flex-wrap:wrap;column-gap:5px;max-width:100%;padding:2px 9px;border-radius:9px;background:var(--sheet);border:1px solid var(--line);font-size:12.5px;color:var(--muted);word-break:keep-all}
+#app .band .bch .ni .ko{font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap}
+#app .band .bandpic,#app .band .bandpic svg,#app .band .bandpic img{box-shadow:none!important}
+#app .band .bandpic{border:0!important}
+html.tab #app .band #bsel .bsel .bh-tt .ddk{font-size:22px}html.tab #app .band #bsel .bsel .bh-tt .ddo{font-size:19px}html.tab #app .band #bsel .bsel .ddn,html.tab #app .band #bsel .bsel .bh-pick{font-size:16px!important}
+html.tab #app .band .bch .ni{font-size:16px}html.tab #app .band .bch .ni .ko{font-size:19px}
+@media (min-width:900px){
+ #app .band .bandrow{align-items:stretch!important}
+ #app .band .bandtxt{display:flex;flex-direction:column;justify-content:center}
+ #app .band #bsel .bsel .bh-tt .ddk{font-size:19px}#app .band #bsel .bsel .bh-tt .ddo{font-size:17px}
+ #app .band .tipbox{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px!important}
+}
+
+/* ---------- 3. word card (SpeakWorld v1.6.0–v1.6.1, v1.10.0 box): big headword; reading + meaning + note chip below; accent bar the whole height;
+   example lines: speaker first, the sentence boxed (always, RYU 2026-11-30), "Example n" pill on phones, key words as chips (beside the box on PC) ---------- */
+#app .sec .word.wc{border:1px solid var(--line)!important;border-left:5px solid var(--accent)!important;border-radius:16px!important;overflow:hidden!important;background:var(--sheet)}
+#app .sec .word.wc+.word.wc{margin-top:16px!important}
+#app .sec .word.wc>.line.head{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:0 12px!important;background:var(--dz-t)!important;padding:10px 16px 12px!important;border:0!important;box-shadow:none!important}
+#app .sec .word.wc>.line.head>.spk{display:none!important}
+#app .sec .word.wc>.line.head>.whb{grid-column:1!important;grid-row:1!important;display:block!important;min-width:0}
+#app .sec .word.wc>.line.head .k{font-size:32px!important;font-weight:700!important;line-height:1.25!important;color:var(--ink)}
+#app .sec .word.wc>.line.head .ehs{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 10px;margin-top:2px;min-width:0}
+#app .sec .word.wc>.line.head .ehs .p{font-size:17px!important;font-weight:700!important;color:var(--accent)!important;margin:0!important}
+#app .sec .word.wc>.line.head .ehs .m{font-size:16px!important;color:var(--ink)!important;margin:0!important}
+#app .sec .word.wc>.line.head .ehs .hint{align-self:center;font-size:12px;padding:1px 9px;border-radius:999px;background:var(--sheet);border:1px solid var(--line);color:var(--muted);line-height:1.6}
+#app .sec .word.wc>.line.head>.wrep{grid-column:2!important;grid-row:1!important;align-self:center!important;margin:0!important;border-radius:999px!important}
+#app .sec .word.wc>.line.head.now{background:var(--now)!important}
+#app .sec .word.wc .exs{display:flex!important;flex-direction:column;gap:0!important;margin:0!important;padding:6px 0 8px}
+/* card line: [speaker][sentence box] / [chips] */
+#app .line.cl{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:0 12px!important;align-items:start!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:14px 22px 10px 20px!important;margin:0!important;position:relative;cursor:pointer}
+#app .line.cl>*{grid-column:auto;grid-row:auto}
+#app .sec .word.wc .exs .line.cl.ex{border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:14px 22px 10px 20px!important}
+#app .line.cl::before{content:"";grid-column:1/3;grid-row:1;align-self:stretch;margin:-8px -10px;border-radius:12px;background:var(--dz-box);border:1px solid var(--line);pointer-events:none}
+#app .line.cl>.lm{grid-column:1!important;grid-row:1!important;min-width:0;position:relative;z-index:1}
+#app .line.cl>.spk{grid-column:2!important;grid-row:1!important;align-self:start!important;margin:2px 0 0!important;position:relative;z-index:1}
+#app .line.cl .lm>.role{display:inline-block;padding:2px 10px;margin:0 0 5px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.02em;line-height:1.5;background:var(--accent-soft);color:var(--accent)!important;border:1px solid var(--dz-al)}
+#app .line.cl .lm>.role .ko{color:inherit}
+#app .line.cl .lm .k{font-size:21px!important;line-height:1.55!important;color:var(--ink)}
+#app .line.cl .lm .p{font-size:15px!important;color:var(--accent)!important;font-weight:600;margin-top:1px}
+#app .line.cl .lm .m{font-size:15.5px!important;color:var(--muted)!important;margin-top:2px}
+#app .line.cl .lm .gl{text-align:left;border-top:0;margin-top:4px;padding-top:0}
+#app .line.cl>.gl.chips{grid-column:1/-1!important;grid-row:2!important;display:flex;flex-wrap:wrap;gap:5px;align-content:start;text-align:left;border:0!important;margin:16px 0 0!important;padding:0!important;font-size:12.5px}
+#app .gl.chips .ni{display:inline-flex;align-items:baseline;gap:5px;padding:1px 8px;border-radius:9px;background:var(--raise);border:1px solid var(--line);font-size:12.5px;color:var(--muted);line-height:1.6}
+#app .gl.chips .ni>.ko{font-size:14px;font-weight:600;color:var(--ink)}
+#app .gl.chips .ni>b{font-weight:600;color:var(--accent)}
+#app .line.cl.now::before,#app .line.cl.playing::before{background:var(--now)!important;border-color:var(--now-bar)!important}
+#app .line.cl.now{background:none!important;box-shadow:none!important}
+@media (hover:hover) and (pointer:fine){#app .line.cl:not(.now):hover::before{border-color:var(--dz-al)}}
+html.tab #app .sec .word.wc>.line.head .k{font-size:40px!important}
+html.tab #app .line.cl .lm .k{font-size:27px!important}
+html.tab #app .line.cl .lm .p,html.tab #app .line.cl .lm .m,html.tab #app .sec .word.wc>.line.head .ehs .p,html.tab #app .sec .word.wc>.line.head .ehs .m{font-size:19px!important}
+html.tab #app .gl.chips .ni{font-size:16px}html.tab #app .gl.chips .ni>.ko{font-size:18px}html.tab #app .line.cl .lm>.role{font-size:14px}
+@media (max-width:600px){#app .line.cl,#app .sec .word.wc .exs .line.cl.ex{padding:12px 16px 8px 14px!important}#app .line.cl .lm .k{font-size:19px!important}#app .sec .word.wc>.line.head .k{font-size:27px!important}#app .line.cl>.gl.chips{margin-top:14px!important}}
+@media (min-width:900px){
+ /* speaker | sentence | notes column (42%) */
+ #app .word.wc .exs .line.cl.ex{padding:12px 18px 12px 20px!important}
+ #app .word.wc .line.cl,#app .dlg.dc .line.cl{grid-template-columns:auto minmax(0,1fr) minmax(240px,42%)!important;gap:0 18px!important;padding:12px 18px 12px 20px!important}
+ #app .line.cl{grid-template-columns:auto minmax(0,1fr)!important;gap:0 16px!important}
+ #app .line.cl>.spk{grid-column:1!important;margin:0!important}
+ #app .line.cl>.lm{grid-column:2!important}
+ #app .line.cl::before{grid-column:1/3}
+ #app .word.wc .line.cl .lm>.role{display:none}
+ #app .word.wc .line.cl>.gl.chips,#app .dlg.dc .line.cl>.gl.chips{grid-column:3!important;grid-row:1!important;margin:0!important;padding-left:8px!important}
+ #app .line.cl+.line.cl{padding-top:12px!important}
+}
+
+/* ---------- 4. lower lesson sections (SpeakWorld v1.9.0): one section head style, dialogue as card lines (speaker pill, 2nd speaker filled),
+   review questions with tinted answer buttons, related lessons as chips ---------- */
+#app .sec>h3{border-left:4px solid var(--accent);padding:0 0 6px 10px;border-bottom:1px solid var(--line);font-size:15px;letter-spacing:.02em}
+#app .sec>h3::after{display:none}
+#app .sec>h3 .hrep{margin-left:auto!important;border-radius:999px!important}
+#app .dlg.dc{display:flex!important;flex-direction:column;gap:12px!important;border:0!important;background:none!important;padding:6px 0!important}
+#app .dlg.dc .line.cl{padding-top:10px!important;padding-bottom:8px!important}
+#app .dlg.dc .line.cl.s::before{background:color-mix(in srgb,var(--accent-soft) 70%,var(--sheet))}
+#app .dlg.dc .line.cl.g .lm>.role{background:var(--sheet)}
+#app .dlg.dc .line.cl.s .lm>.role{background:var(--accent);color:var(--sheet)!important;border-color:var(--accent)}
+#app .rows.cg{gap:16px!important;padding:6px 0!important;border:0!important;background:none!important;box-shadow:none!important}
+#app .rows.cg .line.cl{padding:12px 18px 8px!important}
+#app .pairs .pair{border-radius:12px;background:color-mix(in srgb,var(--raise) 70%,var(--sheet));border-color:var(--line)}
+#app .qa{border-radius:14px!important;border-color:var(--line)!important}
+#app .qa .qr button.btn{background:var(--dz-t)!important;color:var(--accent)!important;border:1.5px solid color-mix(in srgb,var(--accent) 38%,transparent)!important;border-radius:999px!important}
+#app .relbox{border:0!important;padding:0!important;background:none!important;box-shadow:none!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:8px!important}
+#app .relbox .relhd{flex:0 0 100%;display:flex;align-items:center;gap:8px;border-left:4px solid var(--accent);border-bottom:1px solid var(--line);padding:0 0 6px 10px;margin:0 0 2px;font-size:15px;font-weight:700;color:var(--accent);background:none!important}
+#app .relbox .relrow{display:inline-flex!important;align-items:baseline;gap:6px;width:auto!important;padding:5px 12px 5px 6px!important;border-radius:999px!important;border:1px solid var(--line)!important;background:color-mix(in srgb,var(--raise) 70%,var(--sheet))!important;font-size:13.5px;text-align:left;min-height:0!important}
+#app .relbox .relrow .rc{padding:1px 7px;border-radius:999px;background:var(--accent-soft);font-size:12px;color:var(--accent)}
+#app .relbox .relrow .ddo{font-size:12px;color:var(--muted)}
+@media (hover:hover) and (pointer:fine){#app .relbox .relrow:hover{border-color:var(--dz-al)!important;background:var(--accent-soft)!important}}
+html.tab #app .relbox .relrow{font-size:17px}html.tab #app .sec>h3,html.tab #app .relbox .relhd{font-size:19px}
+
+/* ---------- 5. word-study cards (SpeakWorld v1.10.0): note line bold, ☆ = round tinted button like the speaker ---------- */
+#app .wcard{border-radius:16px!important}
+#app .wcard .fr .fp{color:var(--accent);font-weight:600}
+#app .wcard .fr .hn{font-size:14.5px;font-weight:700;color:var(--ink);margin-top:6px}
+#app .wcard .star{width:32px!important;height:32px!important;padding:0!important;display:grid!important;place-items:center;border-radius:999px!important;font-size:17px!important;line-height:1!important;opacity:1!important;background:var(--dz-t)!important;border:1.5px solid color-mix(in srgb,var(--accent) 38%,transparent)!important;color:color-mix(in srgb,var(--accent) 70%,var(--muted))!important}
+#app .wcard .star.on{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--sheet)!important}
+html.tab #app .wcard .fr .hn{font-size:18px}
+
+/* ---------- 6. quiz (SpeakWorld v1.11.0) ---------- */
+#app .qz2{display:flex;flex-direction:column;gap:12px;max-width:880px;margin:0 auto;width:100%}
+#app .qz-head{display:flex;align-items:center;gap:10px}
+#app .qz-type{flex:none;font:700 12.5px/1 system-ui,sans-serif;color:var(--accent);background:var(--dz-t);border:1px solid var(--dz-al);border-radius:999px;padding:6px 11px}
+#app .qz-bar{flex:1;display:flex;gap:3px;height:7px;min-width:60px}
+#app .qz-bar i{flex:1;border-radius:4px;background:var(--line)}
+#app .qz-bar i.ok{background:var(--good)}#app .qz-bar i.no{background:var(--bad)}#app .qz-bar i.cur{background:var(--accent)}
+#app .qz-bar.cont{background:var(--line);border-radius:4px;overflow:hidden}#app .qz-bar.cont i{flex:none}
+#app .qz-n{flex:none;font:500 13px/1 var(--display);color:var(--muted);font-variant-numeric:tabular-nums}#app .qz-n b{color:var(--ink);font-size:15px}
+#app .qz-sc{flex:none;display:inline-flex;align-items:center;gap:3px;font:700 13px/1 var(--display);color:var(--good);background:color-mix(in srgb,var(--good) 11%,var(--sheet));border-radius:999px;padding:5px 9px 5px 7px}
+#app .qz-sc .qi,#app .qz-sc svg{width:13px;height:13px;display:inline-flex}
+#app .qz-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;background:var(--dz-t);border:1px solid var(--dz-al);border-radius:18px;box-shadow:inset 5px 0 0 var(--accent);padding:16px 18px 18px 22px;min-height:150px}
+#app .qz-ask{font:600 12.5px/1.2 system-ui,sans-serif;color:var(--accent);background:var(--sheet);border:1px solid var(--dz-al);border-radius:999px;padding:5px 11px}
+#app .qz-main{margin-top:6px;display:flex;flex-direction:column;align-items:center;gap:2px}
+#app .qz-w{font:700 40px/1.25 var(--display);color:var(--ink);word-break:keep-all}
+#app .qz-w.ko{font-family:var(--ko)}
+#app .qz-w.qz-m{font-size:26px;line-height:1.35;font-weight:700}
+#app .qz-r{font-size:15px;color:var(--muted)}
+#app .qz-s{font-size:23px;line-height:1.6;color:var(--ink);word-break:keep-all}
+#app .qz-s .blank{display:inline-block;min-width:64px;margin:0 4px;padding:0 10px;border-radius:9px;border:2px dashed var(--accent);color:var(--accent);font-weight:700;line-height:1.35}
+#app .qz-s .blank.fill{border-style:solid;border-color:var(--good);background:color-mix(in srgb,var(--good) 13%,var(--sheet));color:var(--good)}
+#app .qz-spk .spk{width:46px;height:46px;border-radius:50%}
+#app .qz-play{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:104px;height:104px;border-radius:50%;background:var(--accent);color:var(--sheet);border:0;font:700 13px/1 system-ui,sans-serif;box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 16%,transparent);cursor:pointer}
+#app .qz-play .ico,#app .qz-play svg{width:34px;height:34px;display:inline-flex}
+#app .qz-play.now{background:var(--now-bar)}
+#app .k-listen{min-height:190px}
+#app .qz-opts{display:grid!important;grid-template-columns:1fr!important;gap:9px!important}
+#app .qz2 .opt{position:relative;display:flex!important;align-items:center;gap:12px;min-height:56px;width:100%;padding:10px 14px 10px 10px!important;border-radius:14px!important;border:1.5px solid var(--line)!important;background:var(--sheet)!important;color:var(--ink)!important;font-size:16.5px;font-weight:500;text-align:left;transition:border-color .15s,background .15s;box-shadow:none!important;cursor:pointer}
+#app .qz2 .opt.ko{font-size:19px}
+#app .qz2 .opt .on{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--dz-t2);border:1px solid var(--dz-al);font:700 13px/1 var(--display);color:var(--accent)}
+#app .qz2 .opt .ot{flex:1;min-width:0}
+#app .qz2 .opt .oi{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;color:var(--sheet)}
+#app .qz2 .opt .oi svg{width:16px;height:16px}
+#app .qz2 .opt:hover:not(:disabled){border-color:var(--accent)!important;background:var(--dz-t2)!important}
+#app .qz2 .opt:hover:not(:disabled) .on{background:var(--accent);color:var(--sheet);border-color:var(--accent)}
+#app .qz2 .opt.right{border-color:var(--good)!important;background:color-mix(in srgb,var(--good) 12%,var(--sheet))!important;font-weight:700;opacity:1}
+#app .qz2 .opt.right .on,#app .qz2 .opt.right .oi{background:var(--good);border-color:var(--good);color:var(--sheet)}
+#app .qz2 .opt.wrong{border-color:var(--bad)!important;background:color-mix(in srgb,var(--bad) 10%,var(--sheet))!important;opacity:1}
+#app .qz2 .opt.wrong .on,#app .qz2 .opt.wrong .oi{background:var(--bad);border-color:var(--bad);color:var(--sheet)}
+#app .qz2 .opt.wrong .ot{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--bad) 60%,transparent)}
+#app .qz2 .opt.dim{opacity:.5}
+#app .qz-fb{display:grid;grid-template-columns:1fr;gap:9px;border-radius:16px;padding:12px 14px 14px;border:1px solid;animation:dzin .25s ease-out}
+@keyframes dzin{from{opacity:0;transform:translateY(6px)}}
+#app .qz-fb.ok{background:color-mix(in srgb,var(--good) 9%,var(--sheet));border-color:color-mix(in srgb,var(--good) 40%,var(--line))}
+#app .qz-fb.no{background:color-mix(in srgb,var(--bad) 7%,var(--sheet));border-color:color-mix(in srgb,var(--bad) 35%,var(--line))}
+#app .qz-st{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#app .qz-ic{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;color:var(--sheet)}
+#app .qz-fb.ok .qz-ic{background:var(--good)}#app .qz-fb.no .qz-ic{background:var(--bad)}
+#app .qz-ic svg{width:15px;height:15px}
+#app .qz-st>b{font-size:16px}#app .qz-fb.ok .qz-st>b{color:var(--good)}#app .qz-fb.no .qz-st>b{color:var(--bad)}
+#app .qz-wd{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:8px 12px 8px 8px}
+#app .qz-wd .spk{width:36px;height:36px;border-radius:50%;flex:none}
+#app .qz-wd .qk{font-size:22px;font-weight:700;color:var(--accent)}
+#app .qz-wd .r{font-size:14px;color:var(--muted)}#app .qz-wd .m{font-size:15.5px;font-weight:700;color:var(--ink)}
+#app .qz-wd.now{border-color:var(--now-bar);background:var(--now)}
+#app .qz-ex{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:0 4px;font-size:14px}
+#app .qz-ex .qe{font-size:17px;color:var(--ink)}#app .qz-ex .qm{color:var(--muted);flex-basis:100%;padding-left:52px}
+#app .qz-ex.now .qe{color:var(--now-bar)}
+#app .qz-pill{font:600 11.5px/1 system-ui,sans-serif;color:var(--accent);border:1px solid var(--dz-al);background:var(--sheet);border-radius:999px;padding:4px 8px;transform:translateY(-2px)}
+#app .qz-next{justify-self:stretch;display:inline-flex!important;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:999px!important;font-size:16px!important}
+#app .qz-next kbd{display:none}
+#app .qz2 .rvkeep{justify-self:start;margin:0}
+#app .qwrong .qz-sh{display:flex;align-items:center;gap:8px;border-left:4px solid var(--accent);border-bottom:1px solid var(--line);padding:0 0 6px 10px;margin:0 0 10px;font-size:15px;font-weight:700;color:var(--accent)}
+#app .qwrong .qw{display:flex!important;align-items:center;gap:10px;background:var(--sheet)!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:inset 4px 0 0 var(--bad)!important;padding:8px 14px 8px 12px!important;margin-bottom:8px}
+#app .qwrong .qw .spk{width:36px;height:36px;border-radius:50%;flex:none}
+#app .qwrong .qw b{margin-left:auto}
+#app .qwrong .qw.now{background:var(--now)!important}
+@media (min-width:900px){
+ #app .qz2{gap:16px;max-width:980px}
+ #app .qz-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;align-items:stretch}
+ #app .qz-card{min-height:100%;padding:22px 24px 24px 28px}
+ #app .qz-w{font-size:46px}#app .qz-w.qz-m{font-size:30px}
+ #app .qz2 .opt{min-height:62px}
+ #app .qz-fb{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"st wd nx" "ex ex nx" "rv rv nx";align-items:center;column-gap:18px;padding:12px 14px 12px 18px}
+ #app .qz-st{grid-area:st}#app .qz-wd{grid-area:wd}#app .qz-ex{grid-area:ex}#app .qz-next{grid-area:nx;align-self:center;padding:0 22px!important}#app .qz2 .rvkeep{grid-area:rv}
+ #app .qz-next kbd{display:inline-block;font:600 11px/1 ui-monospace,monospace;background:color-mix(in srgb,var(--sheet) 22%,transparent);color:inherit;border:0;border-radius:5px;padding:3px 5px}
+ #app .qwrong{display:grid;grid-template-columns:1fr 1fr;column-gap:10px;max-width:880px;margin-left:auto;margin-right:auto}#app .qwrong .qz-sh{grid-column:1/-1}
+}
+@media (max-width:899px){#app .qz-grid{display:flex;flex-direction:column;gap:12px}#app .qz-ex .qm{padding-left:0}}
+html.tab #app .qz-ask,html.tab #app .qz-type{font-size:16px}html.tab #app .qz2 .opt{font-size:20px}html.tab #app .qz2 .opt.ko{font-size:23px}html.tab #app .qz-r,html.tab #app .qz-wd .m{font-size:19px}html.tab #app .qz-s{font-size:28px}
+
+/* 7. lesson list (SpeakWorld v1.11.5, RYU 2026-11-30): left-aligned rows = number pill, title, translated title in grey;
+   current row tinted with an accent bar; from 600px it opens under the 「Other lessons」 pill on the right, as wide as its rows need (300–560px) */
+#app #bsel #bselList{padding:5px}
+#app #bsel #bselList .ddi{display:flex!important;align-items:baseline!important;justify-content:flex-start!important;gap:10px!important;text-align:left!important;padding:.5em .8em!important;font-size:15px!important;line-height:1.35!important;white-space:nowrap;border-radius:8px;color:var(--ink)!important;background:none!important;font-weight:400!important}
+#app #bsel #bselList .ddi .ddn{flex:none;margin:0!important;font:600 12px/1 var(--display)!important;color:var(--accent)!important;opacity:1!important;border:1px solid var(--dz-al);border-radius:999px;padding:.3em .6em;transform:translateY(-.1em)}
+#app #bsel #bselList .dtt{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .5em;min-width:0}
+#app #bsel #bselList .dtt .ddk{color:var(--ink)!important;font-weight:400!important;white-space:normal}
+#app #bsel #bselList .dtt .ddo{margin:0!important;font-size:.88em;font-weight:400!important;color:var(--muted)!important;opacity:1!important;white-space:normal}
+#app #bsel #bselList .ddck{margin-left:auto;padding-left:8px;color:var(--good);font-size:.9em}
+#app #bsel #bselList .ddi[aria-selected="true"]{background:var(--dz-t)!important;box-shadow:inset 3px 0 0 var(--accent)}
+#app #bsel #bselList .ddi[aria-selected="true"] .ddn{background:var(--accent);color:var(--sheet)!important;border-color:var(--accent)}
+#app #bsel #bselList .ddi[aria-selected="true"] .ddk{font-weight:700!important}
+#app #bsel #bselList .ddi:not([aria-selected="true"]):hover{background:var(--raise)!important}
+@media (min-width:600px){#app #bsel #bselList{left:auto;right:12px;width:max-content;min-width:300px;max-width:min(560px,calc(100% - 24px))}}
+html.tab #app #bsel #bselList .ddi{font-size:18px!important}html.tab #app #bsel #bselList .ddi .ddn{font-size:14px!important}
+
+/* 8. pairs (SpeakWorld 짝 문장 비교, RYU 2026-11-30): one pair per row, each side half the width = box with a speaker, Korean bold, meaning grey; tap a box to hear it */
+#app .pairs.pc{display:flex!important;flex-direction:column;gap:12px!important}
+#app .pairs.pc .pair{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:10px;padding:0!important;border:0!important;background:none!important;border-radius:0;font-size:inherit}
+#app .pairs.pc .pv{display:flex;align-items:center;gap:14px;background:var(--dz-box);border-radius:14px;padding:14px 18px;min-width:0;cursor:pointer}
+#app .pairs.pc .pv.now{background:color-mix(in srgb,var(--accent) 12%,var(--sheet))}
+#app .pairs.pc .pv .spk{flex:none;position:static!important;margin:0!important}
+#app .pairs.pc .pt{min-width:0}
+#app .pairs.pc .pv .k{font-size:21px;font-weight:700;color:var(--ink);line-height:1.3;word-break:keep-all}
+#app .pairs.pc .pv .m{font-size:14.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+#app .pairs.pc .vs{align-self:center;font-style:normal;color:var(--accent);opacity:.75;margin:0!important;font-size:15px}
+@media (max-width:600px){#app .pairs.pc .pair{gap:6px}#app .pairs.pc .pv{gap:10px;padding:10px 12px}#app .pairs.pc .pv .k{font-size:18px}#app .pairs.pc .pv .m{font-size:13px}}
+html.tab #app .pairs.pc .pv .k{font-size:25px}html.tab #app .pairs.pc .pv .m{font-size:17px}
+
+/* 9. previous / next lesson (SpeakWorld v1.14.0, RYU 2026-11-30): pale rounded tiles, round accent arrow on the outer side, long names on up to two lines */
+#app .pnrow{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+#app .pnrow .pn,#app .pnrow .pn.pv,#app .pnrow .pn.nx{display:grid!important;grid-template-columns:minmax(0,1fr) 34px;grid-template-rows:auto auto;column-gap:12px;row-gap:1px;align-items:center;width:100%;max-width:none;background:color-mix(in srgb,var(--accent) 7%,var(--sheet))!important;border:1px solid color-mix(in srgb,var(--accent) 16%,var(--line))!important;border-radius:18px!important;padding:12px 14px 12px 18px!important;color:var(--ink);line-height:1.3}
+#app .pnrow .pn.pv{grid-template-columns:34px minmax(0,1fr);padding:12px 18px 12px 14px!important}
+#app .pnrow .pn .nba{grid-row:1/3;grid-column:2;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--sheet);display:grid;place-items:center;font-size:17px;font-weight:700;line-height:1}
+#app .pnrow .pn.pv .nba{grid-column:1}
+#app .pnrow .pn b,#app .pnrow .pn small{grid-column:1;justify-self:end;text-align:right;max-width:100%}
+#app .pnrow .pn.pv b,#app .pnrow .pn.pv small{grid-column:2;justify-self:start;text-align:left}
+#app .pnrow .pn b{font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.3}
+#app .pnrow .pn small{font-size:14.5px!important;font-weight:700;color:var(--ink)!important;white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3!important;text-overflow:clip}
+#app .pnrow .pn:hover{background:color-mix(in srgb,var(--accent) 12%,var(--sheet))!important}
+#app .pnrow>span:empty{display:block}
+@media (max-width:600px){#app .pnrow .pn,#app .pnrow .pn.pv,#app .pnrow .pn.nx{column-gap:8px;padding:10px 12px!important;grid-template-columns:minmax(0,1fr) 28px}#app .pnrow .pn.pv{grid-template-columns:28px minmax(0,1fr)}#app .pnrow .pn .nba{width:28px;height:28px;font-size:15px}#app .pnrow .pn small{font-size:13.5px!important}#app .pnrow .pn .kc{display:none}}
+html.tab #app .pnrow .pn b{font-size:15px}html.tab #app .pnrow .pn small{font-size:18px!important}
+
+/* 10. country & help pages (core design v1.3) = SpeakWorld v1.14.0–v1.14.2 (RYU 2026-11-30: one design for SpeakWorld, JeyCampus, PhasaKAO)
+   one accent colour; pale boxes; box title = ink text + short accent bar + dashed line under it; small card title = accent text;
+   no coloured header bands, no colour tops, no thick left bars; diamond bullets; phrase box a touch darker */
+#app .info .ib{background:color-mix(in srgb,var(--accent) 5%,var(--sheet))!important;border:1px solid color-mix(in srgb,var(--accent) 14%,var(--line))!important;border-top-width:1px!important;border-radius:14px;box-shadow:none!important;margin:0 0 12px}
+#app .info .ib>h3{background:none!important;margin:0 16px!important;padding:12px 0 9px!important;border-bottom:1px dashed color-mix(in srgb,var(--accent) 22%,var(--line))!important;font-size:16.5px;align-items:center}
+#app .info .ib>h3::before{display:block!important;content:""!important;width:4px!important;height:1em!important;border-radius:2px!important;background:var(--accent)!important;align-self:center}
+#app .info .ibb{padding:10px 16px 8px}
+#app .info .ibs{gap:0 12px}
+/* help: numbers in the accent colour, no colour tops */
+#app .info .hpb{--hc:var(--accent)!important;border-top:1px solid color-mix(in srgb,var(--accent) 14%,var(--line))!important}
+#app .info .hpb>h3::before{display:none!important}
+#app .info .hpb .hn{width:22px;height:22px;font-size:12px;color:var(--sheet)}
+#app .info .ib-lead{background:color-mix(in srgb,var(--accent) 8%,var(--sheet))!important;border-color:color-mix(in srgb,var(--accent) 16%,var(--line))!important}
+/* quick facts: pale rows, grey labels */
+#app .info .facts{border-collapse:separate!important;border-spacing:0 4px}
+#app .info .facts th,#app .info .facts td{border:0!important;background:color-mix(in srgb,var(--accent) 6%,var(--sheet))!important;padding:7px 12px!important;vertical-align:top}
+#app .info .facts th{color:var(--muted)!important;font-weight:600;font-size:13px;border-radius:9px 0 0 9px}
+#app .info .facts td{border-radius:0 9px 9px 0}
+#app .info .ib-f .facts tr:last-child th,#app .info .ib-f .facts tr:last-child td{border-bottom:0}
+/* phrases: a touch darker box; Korean line after a dot, meaning under it */
+#app .info .ib-s,#app .info .ib-w{background:color-mix(in srgb,var(--accent) 9%,var(--sheet))!important;border-color:color-mix(in srgb,var(--accent) 30%,var(--line))!important}
+#app .info .says{gap:0}
+#app .info .says>div{border:0!important;border-top:1px dashed color-mix(in srgb,var(--accent) 18%,var(--line))!important;border-radius:0!important;background:none!important;padding:7px 0 7px 16px!important;position:relative}
+#app .info .says>div:first-child{border-top:0!important}
+#app .info .says>div::before{content:"";position:absolute;left:2px;top:17px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+#app .info .says .ko{font-size:16px}
+#app .info .says .m{font-size:14px}
+#app .info .when th,#app .info .when td{border-bottom-color:color-mix(in srgb,var(--accent) 18%,var(--line))}
+/* "Learn more" = section title like the boxes' */
+#app .info .mgrps .ibml,#app .info .ibml{color:var(--ink);font-weight:700;font-size:17px;margin:22px 2px 10px;padding-top:14px;border-top:1px dashed var(--line)}
+#app .info .ibml::before{content:"";width:4px;height:1em;border-radius:2px;background:var(--accent);flex:none}
+#app .info .ibml::after{display:none}
+#app .info .ibml{display:flex;align-items:center;gap:8px}
+/* bullets: small accent diamonds */
+#app .info ul{list-style:none;padding-left:2px}
+#app .info ul>li{position:relative;padding-left:17px}
+#app .info ul>li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:1.5px;background:var(--accent);transform:rotate(45deg);opacity:.8}
+#app .info .terms div::before{transform:rotate(45deg);border-radius:1.5px;opacity:.8}
+@media (min-width:600px){#app .info .says>div:nth-child(2){border-top:0!important}}
+
+/* 11. lesson area text size = SpeakWorld (RYU 2026-11-30): on mouse screens SpeakWorld shows the lesson (head, play row, sentences) at zoom 1.12
+   (1.3 from 900px) while the top stays at 1.0 (1.1); here html is 1.0 (1.1 from 900px), so the lesson sheet gets the difference */
+@media (hover:hover) and (pointer:fine){#app>#sheet{zoom:1.12}}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){#app>#sheet{zoom:calc(1.3/1.1)}}
+#app .band #bsel .bsel.ddb,#app .band #bsel .bsel.ddb:hover{min-height:50px!important}
+#app .band #bsel .bsel.ddb,#app .band #bsel .bsel.ddb:hover{height:auto!important}
+#app .band .bandtxt p.intro,#app .band p.intro{font-size:14.5px!important;line-height:1.55}#app .band p.intro .sub-ko{font-size:1em}html.tab #app .band .bandtxt p.intro{font-size:17.4px!important}
+@media (max-width:600px){#app .band #bsel .bsel.ddb,#app .band #bsel .bsel.ddb:hover{min-height:48px!important}}
+
+/* 12. balance with SpeakWorld (RYU 2026-11-30): section titles and the Sentences/Words/Quiz buttons were a step bigger than the rest
+   (19.5 and 18.2 screen px on PC against SpeakWorld's 15.6); now the same as SpeakWorld */
+#app .sec>h3{font-size:13px}
+@media (hover:hover) and (pointer:fine){#app .sec>h3{font-size:12px}#app .controls .seg button{font-size:12px!important}}
+
+/* 13. Hangul two steps smaller (RYU 2026-11-30: "한글이 많이 커 보인다", then "한단계 더 줄여줘"): Hangul fills its whole square, so at the
+   same px it looks bigger than the Latin / Thai / Lao text of SpeakWorld; headword 32→25, sentence 21→17 (phone 27→23, 19→16.5; iPad 40→32, 27→22) */
+#app .sec .word.wc>.line.head .k{font-size:25px!important}
+#app .line.cl .lm .k{font-size:17px!important}
+#app .pairs.pc .pv .k{font-size:17px}
+@media (max-width:600px){#app .sec .word.wc>.line.head .k{font-size:23px!important}#app .line.cl .lm .k{font-size:16.5px!important}#app .pairs.pc .pv .k{font-size:16px}}
+html.tab #app .sec .word.wc>.line.head .k{font-size:32px!important}html.tab #app .line.cl .lm .k{font-size:22px!important}html.tab #app .pairs.pc .pv .k{font-size:21px}
+
+/* 14. phone previous / next tiles (RYU 2026-11-30): lesson name a step smaller and on one line, cut with … */
+@media (max-width:600px){#app .pnrow .pn small{font-size:12.5px!important;display:block!important;-webkit-line-clamp:unset;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis!important}#app .pnrow .pn b{font-size:11.5px}}
+
+/* 15. main menu as browser tabs (SpeakWorld v1.16.0–v1.16.1, RYU 2026-12-01): the chosen tab joins the panel below that holds the sub chips (.tabpanel);
+   the same tab bar in the bar that sticks on top while scrolling; no count line under the chips; lesson number pill filled */
+#app{--tbar:color-mix(in srgb,var(--accent) 11%,var(--bg));--tsep:color-mix(in srgb,var(--accent) 25%,var(--line))}
+#app .menubox.tabbed{display:block!important;padding:0!important;background:var(--tbar)!important;overflow:hidden;border:1px solid var(--tsep)!important;gap:0!important}
+#app .menubox.tabbed>.hs:first-child{margin:0!important}
+:is(#app .menubox.tabbed #groups,#app .stick #stickG){display:flex!important;background:transparent!important;border-radius:0!important;padding:7px 14px 0!important;gap:0!important;align-items:flex-end!important;box-shadow:none!important;overflow-y:hidden;border:0!important}
+:is(#app .menubox.tabbed #groups,#app .stick #stickG) .glide{display:none!important}
+:is(#app .menubox.tabbed #groups,#app .stick #stickG) .group{position:relative;border-radius:12px 12px 0 0!important;background:transparent!important;color:var(--muted)!important;box-shadow:none!important;padding:10px 16px 11px!important;margin:0!important;font-weight:600!important;border:0!important;z-index:1;flex:0 0 auto}
+:is(#app .menubox.tabbed #groups,#app .stick #stickG) .group::before{content:""!important;display:block!important;position:absolute!important;left:0!important;top:30%!important;height:40%!important;width:1px!important;transform:none!important;background:var(--tsep)!important;opacity:1!important;font-size:0!important;color:transparent!important;margin:0!important}
+:is(#app .menubox.tabbed #groups,#app .stick #stickG) .group:first-child::before,:is(#app .menubox.tabbed #groups,#app .stick #stickG) .group[aria-pressed="true"]+.group::before{opacity:0!important}
+:is(#app .menubox.tabbed #groups,#app .stick #stickG) .group:not([aria-pressed="true"])::after{display:none!important;content:none!important}
+@media (hover:hover){:is(#app .menubox.tabbed #groups,#app .stick #stickG) .group:not([aria-pressed="true"]):hover{color:var(--accent)!important;background:color-mix(in srgb,var(--sheet) 50%,transparent)!important}}
+:is(#app .menubox.tabbed #groups,#app .stick #stickG) .group[aria-pressed="true"]{background:var(--sheet)!important;color:var(--accent)!important;font-weight:800!important;box-shadow:inset 0 3px 0 var(--accent)!important;z-index:2}
+:is(#app .menubox.tabbed #groups,#app .stick #stickG) .group[aria-pressed="true"] :is(.gn,small,i){color:var(--accent)!important}
+:is(#app .menubox.tabbed #groups,#app .stick #stickG) .group[aria-pressed="true"]::before,:is(#app .menubox.tabbed #groups,#app .stick #stickG) .group[aria-pressed="true"]::after{content:""!important;display:block!important;position:absolute!important;bottom:0!important;top:auto!important;width:12px!important;height:12px!important;opacity:1!important;transform:none!important;border:0!important}
+:is(#app .menubox.tabbed #groups,#app .stick #stickG) .group[aria-pressed="true"]::before{left:-12px!important;background:radial-gradient(circle at 0 0,transparent 11.5px,var(--sheet) 12px)!important}
+:is(#app .menubox.tabbed #groups,#app .stick #stickG) .group[aria-pressed="true"]::after{right:-12px!important;left:auto!important;background:radial-gradient(circle at 100% 0,transparent 11.5px,var(--sheet) 12px)!important}
+:is(#app .menubox.tabbed #groups,#app .stick #stickG) .group.msep{margin-left:10px!important}
+#app .menubox.tabbed .tabpanel{background:var(--sheet);padding:10px 10px 9px;display:flex;flex-direction:column;gap:8px;position:relative;z-index:1}
+#app .menubox.tabbed .tabpanel>.hs{margin:0!important}
+#app .menubox.tabbed .sinfo{display:none!important}
+@media (min-width:900px){:is(#app .menubox.tabbed #groups,#app .stick #stickG) .group{flex:1 1 0!important;justify-content:center;text-align:center}#app .menubox.tabbed .tabpanel{padding:12px 14px 11px}}
+@media (min-width:641px) and (max-width:899px){:is(#app .menubox.tabbed #groups,#app .stick #stickG) .group{flex:1 1 auto!important;justify-content:center;padding:10px 8px 11px!important}}
+@media (max-width:640px){:is(#app .menubox.tabbed #groups,#app .stick #stickG){padding:6px 12px 0!important}:is(#app .menubox.tabbed #groups,#app .stick #stickG) .group{padding:9px 13px 10px!important}:is(#app .menubox.tabbed #groups,#app .stick #stickG) .group.msep{margin-left:6px!important}#app .menubox.tabbed .tabpanel{padding:9px 8px 8px}}
+#app .stick.stick #stickG{background:var(--tbar)!important;border-radius:14px 14px 0 0!important;padding:6px 14px 0!important;align-self:stretch!important}
+#app .band #bsel .bsel .ddn{background:var(--accent)!important;color:var(--sheet)!important;border-color:var(--accent)!important}
+
+/* 16. Phones hide the "next new lesson" line (it takes a whole row); iPad/PC keep it (RYU 2026-12-01, SpeakWorld v1.16.3) */
+@media (max-width:600px){#app .mine .mn-nx{display:none!important}}
+
+/* 17. main top (SpeakWorld v1.17.0, RYU 2026-12-01): one corner radius for every top box, a lower search box inside the title banner,
+   the study cards sit on the banner's lower edge, every banner line starts on one left edge; phone: search and the 3 cards share their
+   left and right edges, half the old gap under the search box, card text at the top, the "0 / 563" line of My progress hidden (the bar shows it). body.html has .search inside header.top */
+#app{--r:16px}
+#app header.top,#app .search input,#app .mine .mn,#app .menubox,#app .sheet{border-radius:var(--r)!important}
+#app header.top{padding:24px 28px 56px!important;gap:6px!important;box-shadow:0 10px 30px -12px color-mix(in srgb,var(--accent) 55%,transparent)!important}
+#app header.top .eyebrow{padding-left:0!important;margin-left:0!important}
+#app header.top .stats{margin-left:0!important}
+#app header.top .search{order:9;flex:0 0 auto;display:block;width:min(600px,calc(100% - 200px));margin:12px 0 0!important;padding:0!important;position:relative;z-index:3;background:none!important;border:0!important;box-shadow:none!important;align-self:flex-start}
+#app header.top .search input{height:36px!important;min-height:0!important;padding:5px 16px 5px 40px!important;border:0!important;border-radius:var(--r)!important;background:var(--sheet)!important;color:var(--ink)!important;text-align:left!important;box-shadow:0 2px 10px rgba(0,0,0,.14)!important}
+#app header.top .search>svg{left:14px!important;width:16px!important;height:16px!important;color:var(--muted)!important;z-index:1}
+#app header.top .search .langbtn{top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;height:28px!important;min-height:0!important;padding-block:0!important}
+#app header.top :is(.elehd,.jeyhd){bottom:50px!important;max-height:126px!important}
+#app header.top :is(.hart,.scene){bottom:46px!important}
+#app .mine{margin:-52px 0 0!important;position:relative;z-index:4;padding:0 28px}
+#app .mine .mn{box-shadow:0 6px 18px -6px rgba(20,30,60,.22)!important}
+:root[data-theme="dark"] #app .mine .mn{box-shadow:0 6px 18px -6px rgba(0,0,0,.6)!important}
+#app .mine .mn:not(.mn-nx){background:var(--sheet)!important;justify-content:flex-start!important}
+body{background-image:linear-gradient(to bottom,color-mix(in srgb,var(--accent) 9%,transparent),transparent 520px)!important;background-repeat:no-repeat!important}
+html.pre #app header.top .search{display:block!important;visibility:hidden}
+/* PC menu tabs as big as SpeakWorld's (RYU 2026-12-01: 15→16px) */
+@media (min-width:900px){:is(#app .menubox.tabbed #groups,#app .stick #stickG) .group{font-size:16px!important}}
+@media (max-width:600px){
+ #app{--r:14px}
+ #app header.top{padding:12px 12px 28px!important}
+ #app header.top .search{width:100%;margin-top:10px!important}
+ #app header.top .search input{height:34px!important}
+ #app header.top :is(.elehd,.jeyhd){bottom:auto!important;top:6px;max-height:70px!important;right:6px!important}
+ #app header.top :is(.hart,.scene){bottom:84px!important}
+ #app .mine{margin:-26px 0 0!important;padding:0 12px}
+ #app .mine .mn{padding:7px 10px 8px!important}
+ #app .mine .mn-pr{padding-bottom:14px!important}
+ #app .mine .mn-pr .mbar{left:10px!important;right:10px!important}
+ #app .mine .mn-pr>b em{display:none!important}
+}
+
+/* 18. PC words and sentences 20% smaller (RYU 2026-12-01, SpeakWorld v1.17.2): sentence lines, word heads, word-study cards, pairs; titles and small labels keep their size */
+@media (hover:hover) and (pointer:fine) and (min-width:900px){#view .line .lm>:is(.k,.p,.m),#view .whb>.k,#view .whb .ehs>:is(.p,.m),#view .wcard .fr>:is(.k,.fp),#view .wcard .bk>:is(.p,.m),#view .pv .pt>.k{zoom:.8}}
+/* 19. study settings bar in a pale rounded box (RYU 2026-12-01, SpeakWorld v1.18.0): it stays under the lesson head; the box makes it read as one control panel, the hairlines above and below it go */
+#app #band{border-bottom:0!important}
+#app #controls{background:color-mix(in srgb,var(--accent) 6%,var(--sheet))!important;border:1px solid color-mix(in srgb,var(--accent) 16%,var(--sheet))!important;border-radius:14px!important;margin:4px 20px 6px!important;padding:12px 14px!important}
+#app #controls>.seg,#app #controls .opts{background:color-mix(in srgb,var(--accent) 12%,var(--sheet))!important}
+#app #controls .opts{border-radius:999px!important;padding:3px!important;gap:3px!important;align-items:center!important} /* v1.16 RYU 2026-12-01: the repeat/speed pair sat in a square tinted block on PC/iPad; now a round pill like SpeakWorld */
+#app #controls #kbinfo label,#app #controls #bact .speak.all:not(.act){background:var(--sheet)!important}
+#app #view{border-top:0!important}
+@media (max-width:600px){#app #controls{margin:2px 8px 4px!important;padding:10px 8px!important;border-radius:12px!important}}
+/* 20. phone/iPad word examples match PC (RYU 2026-12-01, SpeakWorld v1.18.1): no "Example n" pill, speaker on the left of the sentence box */
+@media (max-width:899px){#app .word.wc .line.cl{grid-template-columns:auto minmax(0,1fr)!important}#app .word.wc .line.cl>.spk{grid-column:1!important;margin:2px 0 0!important}#app .word.wc .line.cl>.lm{grid-column:2!important}#app .word.wc .line.cl .lm>.role{display:none}}
+
+/* 21. lesson tips in 2 balanced columns (RYU 2026-12-01, SpeakWorld v1.20.0): app.js balTips puts the pair with the most similar length on top;
+   an odd one out (.sp2) takes both columns at the bottom. Word-chip tips a little smaller than the explanation text. */
+#app .band .tipbox p.bl.ex .bk{font-size:.93em}
+#app .band .bch .ni{font-size:11.5px}#app .band .bch .ni .ko{font-size:13.5px}
+html.tab #app .band .bch .ni{font-size:14.5px}html.tab #app .band .bch .ni .ko{font-size:17px}
+@media (min-width:900px){#app .band .tipbox.bal{grid-template-columns:repeat(2,minmax(0,1fr))}#app .band .tipbox.bal>.sp2{grid-column:1 / -1}}
+
+/* 22. picture + intro + tips in the same pale rounded box as the settings bar (RYU 2026-12-01, SpeakWorld v1.22.0); tip cards inside on the plain sheet colour */
+#app .band .bandrow{background:color-mix(in srgb,var(--accent) 6%,var(--sheet));border:1px solid color-mix(in srgb,var(--accent) 16%,var(--sheet));border-radius:14px;padding:12px 14px}
+#app .band .bandrow .tipbox p.bl{background:var(--sheet)}
+#app .band .bandrow .bandpic{background:transparent!important;align-self:flex-start}   /* no white strip under a picture shorter than the text */
+@media (max-width:600px){#app .band .bandrow{padding:10px 8px;border-radius:12px}}
+
+/* 23. page bottom = SpeakWorld (RYU 2026-12-01): one row with brightness, text size and the app's first-screen button, then one short
+   learning-record line. Audio save, version and copyleft are on the intro page; the listening guide is in Help.
+   (.dlline stays in the page, hidden: the intro's audio-save button presses its link and mirrors its progress.) Needs .fbox around the bottom. */
+#app .fbox{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 14px;padding:14px 8px 28px}
+#app .fbox>*{margin:0!important}
+#app .fbox>.dlline,#app .fbox>.dlnote,#app .fbox>.ver{display:none!important}
+#app .fbox>.prefs,#app .fbox>.introline{order:1}
+#app .fbox>.foot{order:2;flex-basis:100%;font-size:12.5px;color:var(--muted);line-height:1.55;word-break:keep-all;text-align:center}
+#app .fbox>.foot .ko{font-size:inherit;display:block}
+#app .fbox .fi{width:1.1em;height:1.1em;vertical-align:-.18em;margin-right:5px}
+#app .fbox .introline .pb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;background:var(--sheet);color:var(--ink);padding:6px 15px;font-size:13px;line-height:1.4;cursor:pointer}
+#app .fbox .introline .pb img{vertical-align:0!important}
+html.tab #app .fbox>.foot{font-size:15px}
+
+/* 24. TOPIK pages look like the lessons (RYU 2026-12-01): no second title (the lesson head has it); the guide boxes in one pale rounded box
+   like the lesson head (app.js tpBox: table boxes across, the others two by two in page order), boxes on the plain sheet colour,
+   key words as chips; "Practice questions" = the lesson section title; each question = a word card (accent bar, tinted head row). */
+#app .info.tpinfo>h2,#app .info.tpinfo>.sub2{display:none}
+#app .info.tpinfo{padding:0!important}#app #view:has(> .info.tpinfo){padding-top:0!important}
+#app .tpbox{display:grid;gap:10px;background:color-mix(in srgb,var(--accent) 6%,var(--sheet));border:1px solid color-mix(in srgb,var(--accent) 16%,var(--sheet));border-radius:14px;padding:12px 14px;margin:-8px 0 0}
+@media (min-width:900px){#app .tpbox.bal{grid-template-columns:repeat(2,minmax(0,1fr))}#app .tpbox>.sp2{grid-column:1 / -1}}
+@media (max-width:600px){#app .tpbox{padding:10px 8px;border-radius:12px}}
+#app .tpbox>.ib{margin:0!important;background:var(--sheet)!important;border:1px solid var(--line)!important;border-radius:12px}
+#app .tpbox>.ib>h3{font-size:14.5px}
+#app .tpbox>.ib>.ibb{padding-bottom:4px}
+#app .tpbox .ib-f>.ibb{padding-top:10px}
+#app .tpbox .terms{display:flex!important;flex-wrap:wrap;gap:6px;background:none!important;padding:2px 0 8px!important;margin:6px 0 0!important}
+#app .tpbox .terms div{display:inline-flex;align-items:baseline;gap:6px;border:1px solid var(--line)!important;border-radius:999px;background:var(--dz-t2);padding:3px 11px!important;font-size:13px;line-height:1.5}
+#app .tpbox .terms div::before{display:none!important}
+#app .tpbox .terms .ko{font-size:15px}
+#app .tpbox .terms .r{margin:0!important;color:var(--accent)}
+#app .tpbox .terms .m{color:var(--muted)}
+/* practice questions */
+#app .tq{margin:4px 0 6px}
+#app .tq>h3{background:none!important;color:var(--ink)!important;border-radius:0!important;border-left:4px solid var(--accent)!important;padding:0 0 6px 10px!important;border-bottom:1px solid var(--line)!important;font-size:13px!important;letter-spacing:.02em;margin:0 0 14px!important}
+#app .tq>h3 .ko{color:inherit}
+#app .tq>h3 .tqnew{border-radius:999px;font-size:12.5px;padding:3px 12px}
+@media (hover:hover) and (pointer:fine){#app .tq>h3{font-size:12px!important}}
+html.tab #app .tq>h3{font-size:19px!important}
+#app .tq .tqi{background:var(--sheet)!important;border:1px solid var(--line)!important;border-left:5px solid var(--accent)!important;border-radius:16px!important;box-shadow:none!important;padding:0 0 14px!important;overflow:hidden;margin:0 0 16px}
+#app .tq .tqi>.tqd{background:var(--dz-t);padding:12px 16px 12px 14px;margin:0 0 12px}
+#app .tq .tqi>:not(.tqd){margin-left:calc(var(--ind) + 14px);margin-right:16px}
+#app .tq .tqi>.tqo,#app .tq .tqi:has(> .tqp) > .tqo{margin-left:calc(var(--ind) + 14px)}
+#app .tq .tqo .choice{background:var(--dz-t2);box-shadow:none;border-radius:12px}
+#app .tq .tqo .choice.right{background:var(--good-soft)}#app .tq .tqo .choice.wrong{background:var(--bad-soft)}
+#app .tq .tqd .tqplay{border-radius:999px}
+#app .tqsc:empty{display:none}
+@media (max-width:600px){#app .tq .tqi>.tqd{padding:10px 12px 10px 10px}#app .tq .tqi>:not(.tqd),#app .tq .tqi>.tqo{margin-left:12px;margin-right:12px}}
+
+/* ---------- 25. 단어공부 word cards = SpeakWorld v1.10.0/v1.13.0 (RYU 2026-12-01 "단어학습 모양과 형식을 world에 맞춰"):
+   columns by the width there is (1 → 8, centred), ☆ beside the speaker at the top right (same round pale buttons),
+   cards only as tall as their words, 12px corners; a long headword goes under the buttons (fitWords .bfull) ---------- */
+#app .wcardsw{container:wcards/inline-size}
+#app .wcards{display:flex!important;flex-wrap:wrap;justify-content:center;gap:10px!important;grid-template-columns:none!important}
+#app .wcards>.wcard{flex:0 0 100%!important;min-width:0;box-sizing:border-box}
+@container wcards (min-width:350px){html:not(.tab) #app .wcards>.wcard{flex-basis:calc((100% - 10px)/2)!important}}
+@container wcards (min-width:530px){html:not(.tab) #app .wcards>.wcard{flex-basis:calc((100% - 20px)/3)!important}}
+@container wcards (min-width:710px){html:not(.tab) #app .wcards>.wcard{flex-basis:calc((100% - 30px)/4)!important}}
+@container wcards (min-width:890px){html:not(.tab) #app .wcards>.wcard{flex-basis:calc((100% - 40px)/5)!important}}
+@container wcards (min-width:1070px){html:not(.tab) #app .wcards>.wcard{flex-basis:calc((100% - 50px)/6)!important}}
+@container wcards (min-width:1250px){html:not(.tab) #app .wcards>.wcard{flex-basis:calc((100% - 60px)/7)!important}}
+@container wcards (min-width:1430px){html:not(.tab) #app .wcards>.wcard{flex-basis:calc((100% - 70px)/8)!important}}
+@container wcards (min-width:470px){html.tab #app .wcards>.wcard{flex-basis:calc((100% - 10px)/2)!important}}
+@container wcards (min-width:710px){html.tab #app .wcards>.wcard{flex-basis:calc((100% - 20px)/3)!important}}
+@container wcards (min-width:950px){html.tab #app .wcards>.wcard{flex-basis:calc((100% - 30px)/4)!important}}
+@container wcards (min-width:1190px){html.tab #app .wcards>.wcard{flex-basis:calc((100% - 40px)/5)!important}}
+#app .wcard{border-radius:12px!important;min-height:120px!important;padding:12px 14px!important;align-content:start!important;grid-template-columns:minmax(0,1fr)!important}
+#app .wcard>.fr,#app .wcard>.bk{min-width:0}
+#app .wcard>.spk,#app .wcard>.star{position:absolute!important;top:6px!important;bottom:auto!important;width:32px!important;height:32px!important;transform:none!important;margin:0!important}
+#app .wcard>.spk{right:6px!important}
+#app .wcard>.star{right:44px!important}
+#app .wcard .fr .k,#app .wcard .bk .p{margin-right:74px}
+#app .wcard .fr .k.bfull{margin-right:0!important;margin-top:30px}
+/* PC: .k and .bk .p are zoomed .8 (section 18), so their space beside the buttons is 74 / .8 */
+@media (hover:hover) and (pointer:fine) and (min-width:900px){#app .wcard .fr .k,#app .wcard .bk .p{margin-right:93px}#app .wcard .fr .k.bfull{margin-top:38px}}
+@media (max-width:560px){
+  #app .wcard>.spk,#app .wcard>.star{width:36px!important;height:36px!important}
+  #app .wcard>.star{right:48px!important}
+  #app .wcard .fr .k,#app .wcard .bk .p{margin-right:84px}
+  #app .wcard .fr .k.bfull{margin-top:36px}
+}
+
+/* ---------- 26. 문장규칙 예문보기 (RYU 2026-12-01 OK on the mockup): the rule is the head of a word-card-shaped card (pattern big,
+   rule bold, Korean rule small), the word forms are its lines; example sentences in the same card shape without a head ---------- */
+#app .rcard .rulehd{cursor:default}
+#app .rcard .rulehd .whb{display:block}
+#app .rcard .rulehd .k{font-size:25px}
+#app .rcard .rulehd .ehs .m{font-weight:600;color:var(--ink);font-size:15px;line-height:1.5}
+#app .rcard .rulehd .rko{font-size:13.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+#app .rcard.nohd>.exs{padding-top:8px}
+html.tab #app .rcard .rulehd .ehs .m{font-size:19px}
+html.tab #app .rcard .rulehd .rko{font-size:17px}
+
+/* 27. TOPIK pages as tight as the lessons (RYU 2026-12-01: "줄간격도 넓고 짜임새 있어 보이지 않아 … 다른 파트의 줄간격 등을 참고해"):
+   guide text = lesson tip text (14px, 1.55), table rows = tip rows, question head = word-card head, choices = review-question rows,
+   reading text = example sentence size; smaller gaps between boxes and cards. */
+#app .tpbox{gap:8px;padding:10px 12px}
+#app .tpbox>.ib>h3{font-size:13.5px!important;padding:8px 0 6px!important;margin:0 12px!important}
+#app .tpbox>.ib>.ibb{padding:6px 12px 6px!important;font-size:14px;line-height:1.55}
+#app .tpbox .ibb p{margin:0 0 4px!important;font-size:14px;line-height:1.55}
+#app .tpbox .ibb ul,#app .tpbox .ibb ol{margin:0 0 4px;font-size:14px;line-height:1.55}
+#app .tpbox .ibb li{margin:0 0 2px}
+#app .tpbox .ib-f>.ibb{padding-top:6px!important}
+#app .tpbox .facts{border-spacing:0 3px!important;margin:0 0 2px!important;font-size:13.5px}
+#app .tpbox .facts th,#app .tpbox .facts td{padding:4px 10px!important;line-height:1.45!important;font-size:13.5px}
+#app .tpbox .facts th{font-size:12.5px;width:28%}
+#app .tpbox .terms{gap:5px;padding:0 0 4px!important;margin:2px 0 0!important}
+#app .tpbox .terms div{padding:1px 10px!important;font-size:12.5px}
+#app .tpbox .terms .ko{font-size:14px}
+#app .tq>h3{margin:0 0 10px!important}
+#app .tq .tqi{margin:0 0 10px;padding:0 0 10px!important}
+#app .tq .tqi>.tqd{padding:8px 14px 8px 12px;margin:0 0 8px;line-height:1.45}
+#app .tq .tqd .tqn{width:24px;height:24px;font-size:13px;margin-right:8px}
+#app .tq .tqi{--ind:32px}
+#app .tq .tqd .tqdt>.ko{font-size:16px;line-height:1.45}
+#app .tq .tqdl{font-size:13.5px;line-height:1.45;margin:1px 0 0}
+#app .tq .tqd .tqplay{padding-top:4px;padding-bottom:4px;min-height:0;font-size:13px}
+#app .tq .tqo{gap:6px}
+#app .tq .tqo .choice{padding:5px 12px!important;font-size:15.5px!important;line-height:1.45!important;border-radius:10px;min-height:0!important;gap:.3em}
+#app .tq .tqp{font-size:15.5px!important;line-height:1.6!important;padding:7px 12px!important;margin-top:0!important;margin-bottom:8px!important}
+#app .tq .tqp .notice{padding:7px 12px;line-height:1.6}
+#app .tq .tqsd{margin-bottom:8px;padding:2px 12px}
+#app .tq .tqsub{padding-top:8px;margin-top:8px}
+#app .tq .tqq{font-size:15px;line-height:1.45;margin-bottom:6px}
+#app .tq .tqx{margin-top:8px;padding:8px 12px}
+#app .tq .tqx p{font-size:14px;line-height:1.55;margin:4px 0 6px}
+#app .tq .tqx .res{font-size:14.5px;margin-bottom:2px}
+#app .tqsc{margin:2px auto 8px;padding:6px 16px}
+@media (max-width:600px){#app .tq .tqi>.tqd{padding:8px 10px}#app .tq .tqo .choice{font-size:15px!important}#app .tq .tqp{font-size:15px!important}}
+html.tab #app .tpbox .ibb p,html.tab #app .tpbox>.ib>.ibb{font-size:17px}html.tab #app .tq .tqd .tqdt>.ko{font-size:19px}html.tab #app .tq .tqo .choice{font-size:18.5px!important}
+
+/* 28. lesson head + settings = one card (RYU 2026-12-03, SpeakWorld v1.35.0 B안 + v1.36.0 C안; core lhead.js builds .lhh/.lhc/.lht).
+   Framed picture left; number pill (filled) + title + "other lessons" on the picture's top edge, intro under them; tips in one bordered strip,
+   each cell as wide as its text; settings bar = card footer, key hints off (the keyboard button lists them). Phone: intro full width, tips folded. */
+#app #lhead.lh{margin:6px 20px 10px;background:var(--sheet);border:1px solid color-mix(in srgb,var(--accent) 14%,var(--line));border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px -10px color-mix(in srgb,var(--accent) 35%,transparent)}
+#app #lhead.lh #band{margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#app #lhead.lh #band .bandin{display:block!important;background:none!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important}
+#app #lhead.lh .lhh{display:flex;align-items:flex-start;gap:16px;padding:14px 16px}
+#app #lhead.lh .lhh>.bandpic{flex:0 0 132px!important;max-width:132px!important;width:132px!important;margin:0!important;background:var(--sheet)!important;border:1px solid color-mix(in srgb,var(--accent) 22%,var(--line))!important;border-radius:14px!important;padding:4px!important;box-shadow:0 1px 3px rgba(0,0,0,.06)!important;box-sizing:border-box;display:block!important;height:auto!important}
+#app #lhead.lh .lhh>.bandpic svg{display:block;width:100%!important;height:auto!important;aspect-ratio:3/2;border-radius:10px!important;max-height:none!important}
+#app #lhead.lh .lhc{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+#app #lhead.lh .lhc #bsel{margin:0!important;width:100%!important;flex:none!important;height:auto!important}
+#app #lhead.lh #bsel .bsel.ddb,#app #lhead.lh #bsel .bsel.ddb:hover{background:none!important;box-shadow:none!important;padding:0!important;min-height:34px!important;gap:10px!important;border-radius:0!important}
+#app #lhead.lh #bsel .bsel .ddn{background:var(--accent)!important;color:var(--sheet)!important;border:0!important;font:700 12.5px/1 var(--display)!important;letter-spacing:.03em;padding:5px 10px!important;border-radius:999px!important}
+#app #lhead.lh #bsel .bsel .bh-tt .ddk{font-size:20px!important;font-weight:800!important;letter-spacing:-.015em}
+#app #lhead.lh #bsel .bsel .bh-tt .ddo{font-size:16px!important;font-weight:600!important}
+#app #lhead.lh #bsel .bsel .bh-pick{margin-left:auto!important;height:34px;box-sizing:border-box;border-radius:8px!important;color:var(--muted)!important;background:none!important}
+#app #lhead.lh .lhc p.intro{margin:0!important;font-size:14.5px!important;line-height:1.55!important;color:var(--muted)!important;padding:0!important;background:none!important;border:0!important}
+#app #lhead.lh .lht{padding:0 16px 14px}
+#app #lhead.lh .lht .tipbox{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:0!important;margin:0!important;padding:0!important;border:1px solid var(--line)!important;border-radius:10px!important;background:color-mix(in srgb,var(--accent) 3%,var(--sheet))!important;grid-template-columns:none!important;overflow:hidden}
+#app #lhead.lh .lht .tipbox p.bl{position:relative;flex:var(--g,1) 1 0!important;min-width:22%!important;box-sizing:border-box;margin:0!important;background:none!important;border:0!important;border-left:1px solid var(--line)!important;border-radius:0!important;padding:10px 12px 10px 34px!important;font-size:13px!important;line-height:1.45!important;color:var(--ink)!important;grid-column:auto!important}
+#app #lhead.lh .lht .tipbox p.bl:first-child{border-left:0!important}
+#app #lhead.lh .lht .tipbox:has(>p.bl:nth-child(4):last-child)>p.bl{min-width:34%!important}
+#app #lhead.lh .lht .tipbox:has(>p.bl:nth-child(4):last-child)>p.bl:nth-child(n+3){border-top:1px solid var(--line)!important}
+#app #lhead.lh .lht .tipbox:has(>p.bl:nth-child(4):last-child)>p.bl:nth-child(3){border-left:0!important}
+#app #lhead.lh .lht .tipbox p.bl::before{content:attr(data-n)!important;display:block!important;position:absolute;left:12px;top:12px;width:15px;height:15px;border-radius:4px;background:color-mix(in srgb,var(--accent) 12%,var(--sheet))!important;color:var(--accent)!important;font:700 10px/15px var(--display,system-ui)!important;text-align:center;margin:0!important;border:0!important}
+/* tip words inline (word bold, meaning grey), no pills */
+#app #lhead.lh .tipbox p.bl.ex .bk{display:inline!important;margin:0 4px 0 0!important;color:var(--ink)!important;font-size:inherit!important}
+#app #lhead.lh .tipbox .bch{display:inline!important}
+#app #lhead.lh .tipbox .bch .ni{display:inline!important;background:none!important;border:0!important;padding:0!important;border-radius:0!important;font-size:inherit!important;color:var(--muted)!important}
+#app #lhead.lh .tipbox .bch .ni .ko{font-size:inherit!important;font-weight:700!important;color:var(--ink)!important;margin-right:3px}
+#app #lhead.lh .tipbox .bch .ni:not(:last-child)::after{content:",";margin-right:5px;color:var(--muted)}
+/* settings bar = card footer */
+#app #lhead.lh #controls{margin:0!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:color-mix(in srgb,var(--accent) 4%,var(--sheet))!important;padding:10px 14px!important;box-shadow:none!important}
+#app #lhead.lh #controls .kc{display:none!important}
+#app #lhead.lh #controls .kbinfo>span{display:none!important}
+@media (max-width:900px) and (min-width:601px){#app #lhead.lh .lht .tipbox p.bl{min-width:30%!important}}
+@media (max-width:600px){
+ #app #lhead.lh{margin:4px 8px 8px;border-radius:14px}
+ #app #lhead.lh .lhh{padding:12px;gap:12px}
+ #app #lhead.lh .lhh>.bandpic{flex-basis:72px!important;max-width:72px!important;width:72px!important;padding:3px!important;border-radius:12px!important}
+ #app #lhead.lh .lhh>.bandpic svg{aspect-ratio:1/1}
+ #app #lhead.lh #bsel .bsel.ddb{align-items:flex-start!important;min-height:30px!important}
+ #app #lhead.lh #bsel .bsel .ddn{font-size:11px!important;padding:4px 8px!important;margin-top:3px!important}
+ #app #lhead.lh #bsel .bsel .bh-tt .ddk{font-size:18px!important}#app #lhead.lh #bsel .bsel .bh-tt .ddo{font-size:14px!important}
+ #app #lhead.lh #bsel .bsel .bh-pick{height:30px}
+ #app #lhead.lh #band .bandin>p.intro{margin:0!important;padding:0 12px 10px!important;font-size:13.5px!important;line-height:1.55!important;color:var(--muted)!important;background:none!important;border:0!important}
+ #app #lhead.lh .lht{padding:0 12px 12px}
+ #app #lhead.lh .lht .tiptog{display:flex!important;width:100%!important;justify-content:flex-start!important;gap:6px;align-items:center;margin:0!important;padding:10px 0 0!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:none!important;font-size:13px!important;font-weight:600;color:var(--ink)!important;height:auto!important}
+ #app #lhead.lh .lht .tipbox{flex-direction:column!important;margin-top:8px!important}
+ #app #lhead.lh .lht .tipbox p.bl{border-left:0!important;border-top:1px solid var(--line)!important;min-width:0!important}
+ #app #lhead.lh .lht .tipbox p.bl:first-child{border-top:0!important}
+ #app #lhead.lh .kbinfo{display:none!important}
+ #app #lhead.lh .lht .tiptog i{margin-left:auto}
+ #app #lhead.lh #band:not(.tipopen) .lht .tipbox{display:none!important}
+ #app #lhead.lh #bsel .bsel .ddn{align-self:flex-start}
+ #app #lhead.lh #controls #ctlrep{flex:1 1 100%!important;width:100%!important;display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;margin:0!important;order:9!important}
+ #app #lhead.lh #controls #ctlrep>*{width:100%!important;justify-content:center!important;margin:0!important;min-width:0}
+ #app #lhead.lh #controls #ctlrep:has(>:nth-child(3)){grid-template-columns:auto 1fr 1fr}
+ #app #lhead.lh #controls #ctlrep:has(>:nth-child(3))>*{padding-left:8px!important;padding-right:8px!important;gap:5px!important;white-space:nowrap;font-size:14px!important}
+}
+html.tab #app #lhead.lh #bsel .bsel .bh-tt .ddk{font-size:22px!important}html.tab #app #lhead.lh .lhc p.intro{font-size:18px!important}html.tab #app #lhead.lh .lht .tipbox p.bl{font-size:16.5px!important}
+
+/* 29. v1.24 RYU 2026-12-03 (= SpeakWorld v1.36.10): no 이전/다음 묶음 label on the bottom prev/next tiles; the arrow says it, the title sits centred on the arrow.
+   The label stays for screen readers. */
+#app .pnrow .pn b{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}
+#app .pnrow .pn small{grid-row:1/3!important;align-self:center}
+
+/* 30. v1.25 RYU 2026-12-03 (= SpeakWorld v1.36.11): unchosen sub chips show the number as plain text, no small pill inside the pill chip
+   (it drew the eye); the chosen chip keeps its filled number circle. */
+#app .menubox #subs .sub:not([aria-selected="true"]){padding-left:13px!important}
+#app .menubox #subs .sub:not([aria-selected="true"]) .code{background:none!important;border:0!important;min-width:0!important;padding:0!important;height:auto!important;color:color-mix(in srgb,var(--accent) 70%,var(--sheet))!important;font-weight:700!important}
+#app .menubox #subs .sub:not([aria-selected="true"]) .sprog{left:13px!important}
+/* 31. v1.26 RYU 2026-12-03 (= SpeakWorld v1.36.11 head fix): when the lesson title wraps on PC, the number pill stays on the first title line
+   (not centred on both lines) and the subtitle sits right under the title. Phone already did this (§28 phone block). */
+@media (min-width:601px){
+#app #lhead.lh #bsel .bsel.ddb{align-items:flex-start!important}
+#app #lhead.lh #bsel .bsel .ddn{align-self:flex-start!important;margin-top:1px!important}
+#app #lhead.lh #bsel .bsel .bh-tt{row-gap:0!important}
+#app #lhead.lh #bsel .bsel .bh-pick{align-self:flex-start!important}
+}
+/* 32. v1.27 RYU 2026-12-03 ("KAO도 버튼 한줄에 가능한가?"): on PC the play buttons fit on the one controls row like SpeakWorld.
+   The voice checkbox shows only its first-language word (ສຽງລາວ, not + 라오스어 음성) and the keyboard button is narrower.
+   PhasaKAO at 1100px now fits one row; below ~1050px the play-row fit still drops the play buttons to a second row. */
+@media (min-width:761px){
+#app #lhead.lh #controls #loLbl .ko{display:none!important}
+#app #lhead.lh #controls .kbbtn{padding:5px 9px!important}
+}
+/* 33. v1.28 RYU 2026-12-03 (KAO 1-01-05 screenshot): one-line title sat 2px lower than the number pill after §31 -> pill and title both start
+   at the same offset from the row top, so they line up whether the title wraps or not. Controls: tighter gaps and padding, play buttons 12px,
+   keyboard button hidden at 761-1060px, so PhasaKAO keeps one controls row down to ~950px (narrow / portrait PC screens). */
+@media (min-width:601px){
+#app #lhead.lh #bsel .bsel .bh-tt{align-self:flex-start!important;margin-top:6px!important}
+#app #lhead.lh #bsel .bsel .ddn{margin-top:7px!important}
+}
+@media (min-width:761px){
+#app #lhead.lh #controls{gap:6px!important;padding-left:12px!important;padding-right:12px!important}
+#app #lhead.lh #controls .seg button{padding:0 7px!important}
+#app #lhead.lh #controls #ctlrep{gap:5px!important}
+#app #lhead.lh #controls #ctlrep button{padding:0 8px 0 7px!important;font-size:12px!important;gap:4px!important}
+#app #lhead.lh #controls .kbbtn{padding:5px 7px!important}
+#app #lhead.lh #controls #loLbl{padding-left:7px!important;padding-right:8px!important}
+#app #lhead.lh #controls #kbinfo{gap:5px!important}
+}
+@media (min-width:761px) and (max-width:1060px){#app #lhead.lh #controls .kbbtn{display:none!important}}
+/* 34. v1.29 RYU 2026-12-03 (= SpeakWorld v1.38.0, mockup A): example key words in a bordered box with square bullets, not pills.
+   PC: box beside the sentence box, stretched to its height (top and bottom line up); words flow in rows (no cut-off). Phone/iPad: box under the sentence box, same width. */
+#app .line.cl>.gl.chips{display:flex!important;flex-wrap:wrap;gap:5px 16px!important;align-content:start;margin:14px -10px 0!important;padding:9px 14px!important;border:1px solid var(--line)!important;border-radius:12px;background:var(--dz-box)}
+#app .line.cl>.gl.chips .ni{position:relative;display:flex;align-items:baseline;flex-wrap:nowrap;white-space:nowrap;gap:0 5px;min-width:0;max-width:100%;padding:0 0 0 14px;border:0;border-radius:0;background:none;font-size:13.5px;line-height:1.45}
+#app .line.cl>.gl.chips .ni::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:1px;background:var(--accent)}
+#app .line.cl>.gl.chips .ni>.ko{font-size:15px;font-weight:700}
+#app .line.cl>.gl.chips .ni>.gm{overflow:hidden;text-overflow:ellipsis;min-width:0}
+#app .line.cl.now>.gl.chips,#app .line.cl.playing>.gl.chips{border-color:var(--now-bar)!important}
+html.tab #app .line.cl>.gl.chips .ni{font-size:16px}html.tab #app .line.cl>.gl.chips .ni>.ko{font-size:18px}html.tab #app .line.cl>.gl.chips .ni::before{width:7px;height:7px}
+@media (min-width:900px){#app .word.wc .line.cl>.gl.chips,#app .dlg.dc .line.cl>.gl.chips{gap:5px 18px!important;align-self:stretch!important;margin:-8px 0!important;padding:10px 16px!important}}
+/* 35. v1.29 RYU 2026-12-03 (= SpeakWorld v1.38.1, option 1): word card head note without a pill: plain grey text after a pale vertical line
+   (phone: on its own line, no line) */
+#app .sec .word.wc>.line.head .ehs .hint{padding:0 0 0 12px!important;border:0!important;border-left:2px solid var(--line)!important;border-radius:0!important;background:none!important;font-size:13px;line-height:1.45}
+@media (max-width:600px){#app .sec .word.wc>.line.head .ehs .hint{border-left:0!important;padding-left:0!important}}
+/* 36. v1.30 RYU 2026-12-03 (= SpeakWorld v1.38.2): PC notes column wider (48%), key words smaller than the sentence, smaller square */
+@media (min-width:900px){#app .word.wc .line.cl,#app .dlg.dc .line.cl{grid-template-columns:auto minmax(0,1fr) minmax(240px,48%)!important}#app .word.wc .line.cl>.gl.chips,#app .dlg.dc .line.cl>.gl.chips{gap:4px 16px!important;padding:9px 14px!important}}
+#app .line.cl>.gl.chips .ni{font-size:12.5px;padding-left:11px}#app .line.cl>.gl.chips .ni>.ko{font-size:14px}
+#app .line.cl>.gl.chips .ni::before{width:5px;height:5px;top:.66em}
+html.tab #app .line.cl>.gl.chips .ni{font-size:15px}html.tab #app .line.cl>.gl.chips .ni>.ko{font-size:16.5px}
+/* 37. v1.31 RYU 2026-12-03 (= SpeakWorld v1.38.3, "설명할 단어가 없는 경우에도 묶음 테두리는 표시"): on PC a sentence with no key words still shows the empty box */
+@media (min-width:900px){#app :is(.word.wc,.dlg.dc) .line.cl:not(:has(>.gl.chips))::after{content:"";grid-column:3;grid-row:1;align-self:stretch;margin:-8px 0;border-radius:12px;border:1px solid var(--line);background:var(--dz-box);pointer-events:none}
+#app :is(.word.wc,.dlg.dc) .line.cl:is(.now,.playing):not(:has(>.gl.chips))::after{border-color:var(--now-bar)}}
+/* 38. v1.32 RYU 2026-12-03 (= SpeakWorld v1.39.0): sentence + key words in ONE box per row; PC = pale vertical line between them,
+   phone = pale horizontal line, words indented a little (RYU); the line stops short of the box edges */
+@media (min-width:900px){
+#app :is(.word.wc,.dlg.dc) .line.cl::before{grid-column:1/-1!important}
+#app .word.wc .line.cl>.gl.chips,#app .dlg.dc .line.cl>.gl.chips{border:0!important;background:linear-gradient(var(--line),var(--line)) no-repeat 0 50%/1px calc(100% - 28px)!important;border-radius:0!important;margin:-8px 0!important;padding:10px 6px 10px 20px!important;position:relative;z-index:1}
+#app :is(.word.wc,.dlg.dc) .line.cl:not(:has(>.gl.chips))::after{border:0!important;background:linear-gradient(var(--line),var(--line)) no-repeat 0 50%/1px calc(100% - 28px)!important;border-radius:0!important;z-index:1}
+}
+@media (max-width:899px){
+#app .line.cl:has(>.gl.chips)::before{grid-row:1/3!important;grid-column:1/-1!important}
+#app .line.cl>.gl.chips{border:0!important;background:linear-gradient(var(--line),var(--line)) no-repeat 50% 0/calc(100% - 28px) 1px!important;border-radius:0!important;margin:16px 0 0!important;padding:10px 4px 2px 20px!important;position:relative;z-index:1}
+}
+/* 39. v1.33 RYU 2026-12-03 (= SpeakWorld v1.39.1, "여기도 가운데 선을 위아래 닿지 않게"): lines between the lesson tips stop short of the box edges */
+html #app #lhead.lh .lht .tipbox>p.bl{border-left-color:transparent!important;border-top-color:transparent!important}
+@media (min-width:601px){
+html #app #lhead.lh .lht .tipbox>p.bl{background:linear-gradient(var(--line),var(--line)) no-repeat 0 50%/1px calc(100% - 20px)!important}
+html #app #lhead.lh .lht .tipbox>p.bl:first-child{background:none!important}
+html #app #lhead.lh .lht .tipbox:has(>p.bl:nth-child(4):last-child)>p.bl:nth-child(3){background:linear-gradient(var(--line),var(--line)) no-repeat 50% 0/calc(100% - 24px) 1px!important}
+html #app #lhead.lh .lht .tipbox:has(>p.bl:nth-child(4):last-child)>p.bl:nth-child(4){background:linear-gradient(var(--line),var(--line)) no-repeat 0 50%/1px calc(100% - 20px),linear-gradient(var(--line),var(--line)) no-repeat 50% 0/calc(100% - 24px) 1px!important}
+}
+@media (max-width:600px){html #app #lhead.lh .lht .tipbox>p.bl{background:linear-gradient(var(--line),var(--line)) no-repeat 50% 0/calc(100% - 24px) 1px!important}html #app #lhead.lh .lht .tipbox>p.bl:first-child{background:none!important}}
+/* 40. v1.34 RYU 2026-12-03 (= SpeakWorld v1.41.0, mockup A): filled = chosen, so the chosen main tab is filled accent too (like the chosen sub chip);
+   browser-tab shape and feet kept, joined to the sub-chip panel by a 3px accent line. */
+:is(#app .menubox.tabbed #groups,#app .stick #stickG) .group[aria-pressed="true"]{background:var(--accent)!important;color:var(--sheet)!important;box-shadow:none!important}
+:is(#app .menubox.tabbed #groups,#app .stick #stickG) .group[aria-pressed="true"] :is(.gn,small,i){color:var(--sheet)!important}
+:is(#app .menubox.tabbed #groups,#app .stick #stickG) .group[aria-pressed="true"]::before{background:radial-gradient(circle at 0 0,transparent 11.5px,var(--accent) 12px)!important}
+:is(#app .menubox.tabbed #groups,#app .stick #stickG) .group[aria-pressed="true"]::after{background:radial-gradient(circle at 100% 0,transparent 11.5px,var(--accent) 12px)!important}
+#app .menubox.tabbed .tabpanel{box-shadow:inset 0 3px 0 var(--accent);padding-top:13px!important}
+/* sticky bar (= SpeakWorld v1.41.1, RYU "메뉴 아래 왼쪽끝에서 오른쪽 끝까지"): 3px accent line along the whole bottom of the menu row, under the filled tab;
+   on the .hs wrapper so the nav's right-edge fade does not cut it */
+#app #stick .hs:has(>#stickG)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--accent);z-index:3;pointer-events:none}
+/* §41 word parts in the head note (= SpeakWorld v1.42.0, RYU "형태소 분리가 가능한 것들은 | 표시 다음에 형태소(뜻) + ..."): bold Korean piece + grey meaning, joined by + */
+#app .sec .word.wc>.line.head .ehs .hint .hp{white-space:nowrap}
+#app .sec .word.wc>.line.head .ehs .hint .hp b{font-weight:700;color:var(--ink)}
+#app .sec .word.wc>.line.head .ehs .hint .pl{margin:0 7px;font-weight:600}
+#app .sec .word.wc>.line.head .ehs .hint .hd{margin:0 2px}
+/* 42. v1.36 RYU 2026-12-03 (= SpeakWorld v1.42.1, "크기가 살짝 작아지는데 원래와 같은 크기로"): the tabs in the sticky bar keep the same size as the page tabs
+   (same padding, text size and top room) */
+html #app #stick #stickG{padding-top:7px!important;padding-bottom:3px!important}/* v1.37 RYU ("고정메뉴는 여전히 작아짐"): room under the tabs so the 3px line is below them, as on the page */
+html #app #stick #stickG .group{padding-top:10px!important;padding-bottom:11px!important}
+@media (max-width:640px){html #app #stick #stickG{padding-top:6px!important;padding-bottom:3px!important}html #app #stick #stickG .group{padding-top:9px!important;padding-bottom:10px!important;font-size:14px!important}}
+/* 43. v1.38 RYU 2026-12-03 (= SpeakWorld v1.43.1, "고정 메뉴로 갈 때는 양 옆에 흰색 바탕이 생기는 데 … 사이즈에 영향"): the sticky bar kept wider side room (30px)
+   than the page (#app 16px, phones 6px), so its menu box was ~30px narrower and the tabs shrank. Same side room as the page now;
+   touch screens (no .hs wrapper around #stickG) get the 3px line on the nav itself. */
+html #stick .stin{padding-left:16px!important;padding-right:16px!important}
+@media (max-width:640px){html #stick .stin{padding-left:6px!important;padding-right:6px!important}}
+html #app #stick .stin>#stickG#stickG{box-shadow:inset 0 -3px 0 var(--accent)!important}
+
+/* 44. v1.39 RYU 2026-12-03 (= SpeakWorld v1.49–v1.50.2, "jey & KAO 에 옮겨줘. 시작하기 버튼 포함 모두"): intro top = one full-width band
+   (.tband, frosted glass in the deep colour, white text, no lines) — PC: logo | menus centred | pill + start; iPad: logo | pill + start;
+   phone: logo | pill. Start buttons = the phone's pill (play dot). No badge/greeting above the title. Phone: first card rises onto the photo.
+   PC band 20% larger than phone/iPad. 설치 방법 (secondary) button gets an edge. */
+#intro .hero{padding-top:0!important}
+#intro .tband{position:relative;z-index:5;box-sizing:border-box;margin:0 -64px 16px;padding:7px 64px;background:color-mix(in srgb,var(--deep) 55%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid rgba(255,255,255,.14)}
+#intro.T .tband{margin:0 -36px 14px;padding:6px 36px}
+#intro.P .tband{margin:0 -18px 10px;padding:calc(5px + env(safe-area-inset-top,0px)) 18px 5px}
+#intro .tband .top{display:flex;align-items:center;justify-content:space-between;margin:0!important;gap:10px}
+#intro .tband .brand,#intro .tband .brand *{color:#fff!important}
+#intro .tband .brand{gap:8px}
+#intro .tband .brand img{width:30px;height:30px;border-radius:8px}
+#intro .tband .brand b{font-size:16px;line-height:17px;display:block}
+#intro .tband .brand span{font-size:10px;line-height:12px;margin-top:1px;opacity:.78}
+#intro.P .tband .brand img{width:28px;height:28px}
+#intro.P .tband .brand b{font-size:14.5px;line-height:15px}
+#intro.P .tband .brand span{font-size:9px;line-height:11px}
+#intro .tband .langpill,#intro .tband .freepill{height:30px;box-sizing:border-box;padding:0 12px;font-size:13px;color:#fff;border-color:rgba(255,255,255,.45);background:none;-webkit-backdrop-filter:none;backdrop-filter:none;white-space:nowrap}
+#intro.P .tband .langpill,#intro.P .tband .freepill{height:28px;padding:0 11px;font-size:12.5px}
+#intro .tband .nr{display:flex;align-items:center;gap:10px;margin-left:auto}
+#intro.D .tband .nav{display:flex;align-items:center;gap:20px;min-height:0}
+#intro.D .tband .nav .nm{flex:1;min-width:0;display:flex;justify-content:center;align-items:center;margin:0;column-gap:0}
+#intro.D .tband .nav .nm a{color:#fff;opacity:1;padding:3px 18px;font-weight:600;border-left:1px solid rgba(255,255,255,.22);white-space:nowrap}
+#intro.D .tband .nav .nm a:first-child{border-left:0}
+#intro.D .tband .nav .lpwrap,#intro.D .tband .nav .langpill{margin-left:0}
+/* start pill: round ends, dark play dot left, yellow kept */
+#intro .btn.pill{border-radius:999px!important;display:inline-flex;align-items:center;gap:10px;white-space:nowrap;padding:0 22px 0 6px;min-height:48px}
+#intro .btn.pill .bp{width:34px;height:34px;border-radius:50%;background:#1A1400;color:#F2B200;display:grid;place-items:center;padding-left:2px;box-sizing:border-box;flex:none}
+#intro .btn.pill .bp svg{width:13px;height:13px}
+#intro .tband .btn.pill{height:30px;min-height:0;padding:0 14px 0 4px;gap:7px;font-size:.84em;box-shadow:none}
+#intro .tband .btn.pill .bp{width:22px;height:22px}
+#intro .tband .btn.pill .bp svg{width:9px;height:9px}
+#intro .hero .cta .btn,#intro .ctarow .btn,#intro .passcta .btn{border-radius:999px!important}
+/* PC band 20% larger */
+#intro.D .tband .brand{gap:10px}
+#intro.D .tband .brand img{width:36px;height:36px;border-radius:10px}
+#intro.D .tband .brand b{font-size:19px;line-height:20px}
+#intro.D .tband .brand span{font-size:12px;line-height:14px}
+#intro.D .tband .nav .nm a{font-size:1em;line-height:29px;padding:3px 22px}
+#intro.D .tband .langpill,#intro.D .tband .freepill{height:36px;padding:0 14px;font-size:15.5px}
+#intro.D .tband .btn.pill{height:36px;padding:0 17px 0 5px;gap:8px;font-size:1em}
+#intro.D .tband .btn.pill .bp{width:26px;height:26px}
+#intro.D .tband .btn.pill .bp svg{width:11px;height:11px}
+@media (max-width:1359px){#intro.D .tband .nav .nm a{padding:3px 13px;font-size:.92em}}
+@media (max-width:1219px){#intro.D .tband .nav .nm a{padding:3px 10px;font-size:.88em}#intro.D .tband .nr{gap:8px}}
+/* phone: the first card rises onto the bottom of the photo */
+#intro.P .hero{padding-bottom:52px!important}
+#intro.P .hero+.sec{margin-top:-40px!important;position:relative;z-index:2}
+/* 설치 방법 (secondary) button with an edge */
+#intro .btn.sec{border:1.5px solid color-mix(in srgb,var(--blue) 42%,transparent)!important}
+/* PC band: menus that do not fit drop out (one row only); phone: the first section is a pale sheet with round top corners, so its heading is not on the photo */
+#intro.D .tband .nav .nm{flex-wrap:wrap;height:35px;line-height:35px;overflow:hidden}
+#intro.P .hero+.sec{background:var(--mb);border-radius:22px 22px 0 0;padding-top:18px}
+/* 44. v1.40 RYU 2026-12-03 (= SpeakWorld v1.50.4–v1.50.5; iPad keeps the 내 진도 count on the % line): "세분류의 아래쪽에 선 긋는 부분은 지저분하고 복잡해 보이니까 삭제" → no progress line under the sub chips;
+   "내진도에서도 밑줄을 지우고, 높이를 살짝 줄이자" → no bar in 내 진도, the study cards a little lower */
+html #app #subs .sub .sprog{display:none!important}
+html #app .mine .mn-pr .mbar{display:none!important}
+html #app .mine .mn{padding-top:7px!important;padding-bottom:8px!important}
+@media (min-width:900px){html #app .mine .mn{padding-top:8px!important;padding-bottom:9px!important}}
+@media (max-width:899px){html #app .mine .mn{padding-top:6px!important;padding-bottom:6px!important}}
+@media (min-width:601px) and (max-width:899px){html #app .mine .mn-pr>b{flex-wrap:nowrap!important}html #app .mine .mn-pr>b em{flex-basis:auto!important}}
+/* core design v1.41 (RYU 2026-12-03, = SpeakWorld v1.51.2): the speaker sits on the LEFT in every sentence line, like the word examples.
+   Phone dialogue cards (.dlg.dc) had it top right; 듣기 본문 lines (.dlg.lis) had it on the right on every screen. Order now: speaker, number, text. */
+@media (max-width:899px){#app .dlg.dc .line.cl{grid-template-columns:auto minmax(0,1fr)!important}#app .dlg.dc .line.cl>.spk{grid-column:1!important;margin:2px 0 0!important}#app .dlg.dc .line.cl>.lm{grid-column:2!important}
+ #app .dlg.dc .line.cl:has(.lm>.role)>.spk{margin-top:30px!important}}
+#app .dlg.lis .line{grid-template-columns:36px 19px minmax(0,1fr)!important}
+#app .dlg.lis .line>.spk{grid-column:1!important;grid-row:1!important;align-self:start}
+#app .dlg.lis .line>.exn{grid-column:2!important;grid-row:1!important}
+#app .dlg.lis .line>div:not(.exn){grid-column:3!important;grid-row:1!important}
+#app .dlg.lis .line .gl{margin-right:0!important}
+@media (max-width:759px){#app .dlg.lis .line{grid-template-columns:30px 14px minmax(0,1fr)!important}}
+/* core design v1.42 (RYU 2026-12-04, = SpeakWorld v1.52.0): A+ and A++ tighten line spacing and card padding one step each,
+   so bigger text still shows more sentences per screen. Lesson view only (#view, #band); A and A− unchanged. data-fz is set by core prefs. */
+html[data-fz="2"] #view .line.cl .lm .k{line-height:1.42!important}
+html[data-fz="2"] #view .line.cl .lm :is(.p,.m){line-height:1.38!important;margin-top:0!important}
+html[data-fz="2"] #view .line.cl{padding-top:9px!important;padding-bottom:7px!important}
+html[data-fz="2"] #view .line.cl>.gl.chips{margin-top:9px!important;padding-top:6px!important;padding-bottom:6px!important}
+html[data-fz="2"] #view :is(p,li),html[data-fz="2"] #band .box p{line-height:1.42!important}
+html[data-fz="3"] #view .line.cl .lm .k{line-height:1.38!important}
+html[data-fz="3"] #view .line.cl .lm :is(.p,.m){line-height:1.32!important;margin-top:0!important}
+html[data-fz="3"] #view .line.cl{padding-top:7px!important;padding-bottom:6px!important}
+html[data-fz="3"] #view .line.cl>.gl.chips{margin-top:8px!important;padding-top:5px!important;padding-bottom:5px!important}
+html[data-fz="3"] #view :is(p,li),html[data-fz="3"] #band .box p{line-height:1.36!important}
+/* core design v1.43 (RYU 2026-12-04, = SpeakWorld v1.52.2) §47: A+ / A++ also tighten the word head and the word notes;
+   phones (<600px): the word repeat button (.wrep) = a narrow tab (icon above, label below) stuck to the head's right edge, vertically centred.
+   iPad/PC: core align.js lines its top up with the headword's letters. Phones/iPads: align.js lines the note text up with the sentence text. */
+html[data-fz="2"] #view .word.wc>.line.head .k{line-height:1.16!important}
+html[data-fz="2"] #view .word.wc>.line.head .ehs{row-gap:1px!important;margin-top:1px!important}
+html[data-fz="2"] #view .word.wc>.line.head .ehs>*{line-height:1.38!important}
+html[data-fz="2"] #view .word.wc>.line.head{padding-top:8px!important;padding-bottom:9px!important}
+html[data-fz="2"] #view .line.cl>.gl.chips{row-gap:3px!important}
+html[data-fz="2"] #view .line.cl>.gl.chips .ni{line-height:1.36!important}
+html[data-fz="3"] #view .word.wc>.line.head .k{line-height:1.1!important}
+html[data-fz="3"] #view .word.wc>.line.head .ehs{row-gap:0!important;margin-top:0!important}
+html[data-fz="3"] #view .word.wc>.line.head .ehs>*{line-height:1.3!important}
+html[data-fz="3"] #view .word.wc>.line.head{padding-top:6px!important;padding-bottom:7px!important}
+html[data-fz="3"] #view .line.cl>.gl.chips{row-gap:2px!important}
+html[data-fz="3"] #view .line.cl>.gl.chips .ni{line-height:1.3!important}
+@media (max-width:599px){#app .sec .word.wc>.line.head{padding-right:0!important}
+ #app .sec .word.wc>.line.head>.wrep{position:static!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center;gap:3px!important;height:auto!important;width:auto!important;max-width:64px;white-space:normal!important;text-align:center;line-height:1.2!important;font-size:12.5px!important;word-break:keep-all;
+  border-radius:14px 0 0 14px!important;border-right:0!important;padding:12px 9px 12px 10px!important;margin:0!important;align-self:center!important;min-width:0!important}
+ /* v1.45 (RYU 2026-12-04): KAO/Jey labels run across, so the tab keeps the side room as small as it can */
+ #app .sec .word.wc>.line.head>.wrep{padding:11px 5px 11px 6px!important}
+ #app .sec .word.wc>.line.head>.wrep>svg{width:20px!important;height:20px!important;flex:none}
+ /* v1.44 (RYU 2026-12-04, = SpeakWorld v1.52.3): the tab's top and bottom lines run on as a right edge line up to the head's top and down to its bottom; the tab's own spot stays open (ㄷ, not ㅁ) */
+ #app .sec .word.wc>.line.head{overflow:clip}
+ #app .sec .word.wc>.line.head>.wrep{position:relative!important;inset:auto!important;overflow:visible!important}
+ #app .sec .word.wc>.line.head>.wrep::before,#app .sec .word.wc>.line.head>.wrep::after{content:"";position:absolute;right:0;width:0;height:600px;border-left-style:solid;border-left-color:inherit;border-left-width:inherit;pointer-events:none}
+ #app .sec .word.wc>.line.head>.wrep::before{bottom:100%}
+ #app .sec .word.wc>.line.head>.wrep::after{top:100%}}
+
+/* 48. core design v1.46 (RYU 2026-12-04, = SpeakWorld v1.54.0): on iPad and PC the word repeat button stays one line but sits on the head's
+   right edge (no right border, left corners round) and the edge line runs up and down from it, like the phone tab of §47. */
+@media (min-width:600px){
+ #app .sec .word.wc>.line.head{padding-right:0!important;overflow:clip}
+ #app .sec .word.wc>.line.head>.wrep{position:relative!important;inset:auto!important;overflow:visible!important;margin-right:0!important;border-radius:14px 0 0 14px!important;border-right:0!important;white-space:nowrap!important}
+ #app .sec .word.wc>.line.head>.wrep::before,#app .sec .word.wc>.line.head>.wrep::after{content:"";position:absolute;right:0;width:0;height:600px;border-left-style:solid;border-left-color:inherit;border-left-width:inherit;pointer-events:none}
+ #app .sec .word.wc>.line.head>.wrep::before{bottom:100%}
+ #app .sec .word.wc>.line.head>.wrep::after{top:100%}}
+/* 49. core design v1.47 (RYU 2026-12-04, = SpeakWorld v1.55.0): on iPad and PC the word repeat edge line is the word box's whole right edge,
+   curving into its top-right and bottom-right rounded corners (down to the end of the example sentences). The button covers the line. v1.48 (RYU 2026-12-04): phones (portrait too) the same. */
+@media all{
+ /* v1.49 (RYU 2026-12-04 "단어별로 위와 아래까지 선으로 연결해서 각각이 하나의 낱말카드처럼", = SpeakWorld v1.56.0): top, right and bottom edges all the repeat line */
+ #app .sec .word.wc:has(>.line.head>.wrep){position:relative;border-top:1px solid transparent!important;border-right:1px solid transparent!important;border-bottom:1px solid transparent!important}
+ /* v1.50 (RYU "단어반복 버튼 우측은 열린상태로 둬", = SpeakWorld v1.56.1): the outline is drawn inside (::after) under the button, so the right edge stays open where the button sits */
+ #app .sec .word.wc:has(>.line.head>.wrep)::after{content:"";position:absolute;inset:0;box-sizing:border-box;border:1px solid var(--line2);border-left:0;border-radius:11px 15px 15px 11px/15px;pointer-events:none;z-index:2}
+ #app .sec .word.wc>.line.head>.wrep{z-index:3!important}
+ #app .sec .word.wc>.line.head>.wrep::before,#app .sec .word.wc>.line.head>.wrep::after{display:none!important}}
+/* v1.84.0 JeyCampus / v3.74.0 PhasaKAO RYU 2026-12-04 ("버튼 모양 통일", same as SpeakWorld v1.57.0): 담는 것 = 둥근 사각형, 누르는 것 = 알약, 아이콘만 = 원.
+   ① 다른 묶음 = 단어 반복과 같은 벽 탭(연한 바탕·강조색 테두리), 카드 오른쪽 벽에 붙임  ② 가로 화면 설정줄 = 탭 | 반복·속도 · 키보드·음성 | 재생 (SpeakWorld 순서)
+   ③ 폰 설정줄 3줄 가운데: 탭 / 반복·속도·음성 / 재생 둘  ④ 이전·다음 묶음 = 알약  ⑤ 아래 고정 막대 = 가운데 떠 있는 알약, 재생은 동그라미 ▶ (인트로 시작 버튼 모양). */
+/* 다른 묶음 = 단어 반복과 같은 벽 탭 */
+html body #app #lhead.lh .lhh{padding-right:0!important}
+html body #app #lhead.lh #bsel .bsel{overflow:visible!important}
+html body #app #lhead.lh #bsel .bsel .bh-pick{margin-right:1px!important;background:color-mix(in srgb,var(--accent) 8%,var(--sheet,#fff))!important;border:1px solid color-mix(in srgb,var(--accent) 38%,transparent)!important;border-right:0!important;color:var(--accent)!important;font-weight:600!important;border-radius:14px 0 0 14px!important}
+html body #app #lhead.lh #bsel .bsel .bh-pick svg,html body #app #lhead.lh #bsel .bsel .bh-pick i{color:var(--accent)!important}
+/* 가로 화면: 탭 | (오른쪽으로) 반복·속도 · 키보드·음성 | 구분선 | 재생 버튼 — SpeakWorld와 같은 순서 */
+@media (min-width:601px){
+html body #app #lhead.lh #controls>.seg{order:1!important}
+html body #app #lhead.lh #controls>.opts{order:2!important;margin-left:auto!important}
+html body #app #lhead.lh #controls>#kbinfo{order:3!important}
+html body #app #lhead.lh #controls>#ctlrep{order:4!important;margin-left:6px!important;padding-left:12px!important;border-left:1px solid var(--line,#dde3ea)!important}
+}
+/* 폰 설정줄 3줄: 1) 탭  2) 반복·속도·음성 체크  3) 재생 버튼 둘 — 모두 가운데 */
+@media (max-width:600px){
+html body #app #lhead.lh #controls{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;column-gap:6px!important;row-gap:8px!important}
+html body #app #lhead.lh #controls>.seg{order:1!important;flex:0 0 100%!important;margin:0!important}
+html body #app #lhead.lh #controls>.opts{order:2!important;flex:0 0 auto!important;margin:0!important}
+html body #app #lhead.lh #controls>#bact,html body #app #lhead.lh #controls>#ctlrep{display:contents!important}
+html body #app #lhead.lh #controls #bact>.kok,html body #app #lhead.lh #controls #ctlrep>#loLbl{order:3!important;flex:0 0 auto!important;width:auto!important;margin:0!important}
+html body #app #lhead.lh #controls #bact>button,html body #app #lhead.lh #controls #ctlrep>button{order:6!important;flex:1 1 40%!important;max-width:200px!important;width:auto!important;min-width:0!important;margin:0!important;justify-content:center!important}
+html body #app #lhead.lh #controls #bact>button:last-child,html body #app #lhead.lh #controls #ctlrep>button:last-child{order:5!important}
+}
+/* 이전·다음 묶음 = 알약 */
+html body #app .nextrow .nextbun,html body #app .nextrow .nextbun.prevbun{border-radius:999px!important;padding-left:14px!important;padding-right:14px!important}
+html body #app .pnrow .pn.pn,html body #app .pnrow .pn.pv.pv,html body #app .pnrow .pn.nx.nx{border-radius:999px!important}
+/* 시안 A: 떠 있는 알약 막대 (가운데, 내용 너비만큼) */
+html body #dock .dkbar{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:auto!important;max-width:calc(100vw - 24px)!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;border-radius:999px!important;padding:6px!important;gap:6px!important;border:1px solid var(--line,#e5e0d8)!important;box-shadow:0 8px 28px rgba(10,30,60,.18)!important;box-sizing:border-box}
+html body #dock .dkbar>button{border-radius:999px!important;height:40px!important;border:1px solid var(--line,#e5e0d8)!important;margin:0!important}
+html body #dock .dkbar>.dkhome,html body #dock .dkbar>.dkback,html body #dock .dkbar>.dkmin{width:40px!important;min-width:40px!important;padding:0!important;justify-content:center!important;border-radius:50%!important}
+html body #dock .dkbar>.dkmin{border-color:transparent!important;background:transparent!important}
+html body #dock .dkbar>.dksp{flex:0 0 0!important;width:0!important}
+html body #dock .dkbar>.dksep{height:24px!important;margin:0 2px!important}
+html body #dock .dkbar>.dkgo{border-color:transparent!important;padding:0 18px!important;min-width:0!important}
+/* 재생 버튼 = 인트로 '공부 시작하기'처럼 알약 안 왼쪽에 동그라미 ▶ */
+html body #dock .dkbar>.dkgo{padding:0 18px 0 5px!important;gap:9px!important}
+html body #dock .dkbar>.dkgo>.ico{width:30px!important;height:30px!important;min-width:30px;border-radius:50%!important;background:var(--sheet,#fff)!important;color:var(--accent)!important;display:grid!important;place-items:center!important;margin:0!important}
+html body #dock .dkbar>.dkgo>.ico svg{width:14px!important;height:14px!important;margin-left:2px}
+@media (max-width:600px){html body #dock .dkbar>.dkgo{padding:0 5px!important;min-width:72px!important;justify-content:center!important}}
+/* 재생 중(#dock.play): 일시정지 = 재생과 같은 알약 + 동그라미, 정지 = 원, 제목은 남는 폭만큼 */
+html body #dock .dkbar>.dkpa{border-radius:999px!important;height:40px!important;border-color:transparent!important;padding:0 16px 0 5px!important;gap:9px!important;margin:0!important}
+html body #dock .dkbar>.dkpa>.ico{width:30px!important;height:30px!important;min-width:30px;border-radius:50%!important;background:var(--sheet,#fff)!important;color:var(--accent)!important;display:grid!important;place-items:center!important;margin:0!important}
+html body #dock .dkbar>.dkpa>.ico svg{width:14px!important;height:14px!important}
+html body #dock .dkbar>.dkst{width:40px!important;min-width:40px!important;height:40px!important;padding:0!important;justify-content:center!important;border-radius:50%!important;margin:0!important}
+html body #dock.play .dkbar>.dkt{max-width:220px}
+@media (max-width:600px){html body #dock .dkbar>.dkpa{padding:0 5px!important;min-width:56px!important;justify-content:center!important}html body #dock.play .dkbar>.dkt{display:none!important}html body #dock .dkbar{gap:4px!important;padding:5px!important}html body #dock .dkbar>.dkmin{width:30px!important;min-width:30px!important}html body #dock .dkbar>.dkrep,html body #dock .dkbar>.dkrate{padding:0 9px!important}html body #dock .dkbar>.dksep{margin:0!important}}
+/* 폰: 막대 안 버튼을 36px로 — 재생 중(일시정지·정지)에도 작은 폰(340px)에서 한 줄에 */
+@media (max-width:600px){
+html body #dock .dkbar>button{height:36px!important}
+html body #dock .dkbar>.dkhome,html body #dock .dkbar>.dkback,html body #dock .dkbar>.dkst{width:36px!important;min-width:36px!important;height:36px!important}
+html body #dock .dkbar>.dkgo,html body #dock .dkbar>.dkpa{min-width:52px!important;padding:0 4px!important}
+html body #dock .dkbar>.dkgo>.ico,html body #dock .dkbar>.dkpa>.ico{width:28px!important;height:28px!important;min-width:28px}
+html body #dock .dkbar>.dkrep,html body #dock .dkbar>.dkrate{padding:0 8px!important}
+}
+@media (max-width:380px){
+html body #dock .dkbar{gap:3px!important;padding:4px!important}
+html body #dock .dkbar>.dksep{display:none!important}
+html body #dock .dkbar>.dkrep,html body #dock .dkbar>.dkrate{padding:0 6px!important}
+html body #dock .dkbar>.dkhome,html body #dock .dkbar>.dkback,html body #dock .dkbar>.dkst{width:34px!important;min-width:34px!important}
+}
+
+/* 아래 고정 막대 바탕 = 인트로 노랑을 연하게 (JeyCampus v1.85.0 / PhasaKAO v3.75.0, RYU 2026-12-04 시안 C; same as SpeakWorld v1.59.0): 흰 본문과 구분되지만 튀지 않게. 재생 버튼은 앱 색 그대로 */
+html body #dock .dkbar{background:#FFF6D6!important;border-color:#F2D57A!important;box-shadow:0 8px 26px rgba(150,110,0,.22)!important}
+html body #dock .dkbar>button:not(.dkgo):not(.dkpa):not(.dkmin){background:#fff!important;border-color:#F0DFA6!important}
+html body #dock .dkbar>.dkmin{background:transparent!important;border-color:transparent!important}
+html body #dock .dkbar>.dksep{background:#EAD48C!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body #dock .dkbar{background:#3A3116!important;border-color:#6E5C22!important;box-shadow:0 8px 26px rgba(0,0,0,.45)!important}
+:root:not([data-theme="light"]) body #dock .dkbar>button:not(.dkgo):not(.dkpa):not(.dkmin){background:#2A2412!important;border-color:#5C4D1E!important}
+:root:not([data-theme="light"]) body #dock .dkbar>.dksep{background:#6E5C22!important}}
+:root[data-theme="dark"] body #dock .dkbar{background:#3A3116!important;border-color:#6E5C22!important;box-shadow:0 8px 26px rgba(0,0,0,.45)!important}
+:root[data-theme="dark"] body #dock .dkbar>button:not(.dkgo):not(.dkpa):not(.dkmin){background:#2A2412!important;border-color:#5C4D1E!important}
+:root[data-theme="dark"] body #dock .dkbar>.dksep{background:#6E5C22!important}
+
+/* core design v1.51 (RYU 2026-12-04, = SpeakWorld v1.61.0) §52: every mouse-clickable item shows that the mouse is on it — mouse only
+   (hover:hover + pointer:fine), phones untouched. Filled = "selected" only (RYU 2026-12-03), so hover is a light accent tint and an
+   accent edge, never a fill; already-filled buttons (play, start) get a soft ring.
+   v1.52 (RYU 2026-12-04 check, = SpeakWorld v1.62.1): a chosen (filled) item gets a ring, not the tint (its white text vanished);
+   My progress / Today cards and the title (home) have no hover; 다른 묶음 stronger; "첫 화면" line button, device tabs, Copy added.
+   The NEXT card label: "다음 새 묶음" → NEXT (app.js). Intro rules use the intro's own --blue / --ms. */
+@media (hover:hover) and (pointer:fine){
+html:root body :is(#app,#side,.side) :is(#subs .sub,.subs .sub,.speak.all,#prefs .pb,.introline .pb,.langline .pb,.footbar .pb,.bsel,label#loLbl,#kbinfo label,.kbbtn,.nextbun,.pn,.rjump,.tiptog,.mine .mn-nx,.hsb,#view .btn,.choice,.opt,.qopt):not([aria-pressed="true"]):not([aria-selected="true"]):not([aria-checked="true"]):not(.on):not(.act):not(.sel):not(:disabled):hover{background-color:color-mix(in srgb,var(--accent) 13%,var(--sheet,#fff))!important;border-color:color-mix(in srgb,var(--accent) 70%,var(--line,#ccc))!important;transition:background-color .12s,border-color .12s}
+html:root body #app #lhead #bsel .bsel:hover .bh-pick,html:root body #app #lhead #bsel .bh-pick:hover,html:root body #app :is(.bsel.ddb,#bselBtn):hover .bh-pick,html:root body #app .bh-pick:hover{background-color:color-mix(in srgb,var(--accent) 20%,var(--sheet,#fff))!important;border-color:var(--accent)!important}
+html:root body #app .mine .mn-nx:hover{outline:2px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:0}
+html:root body :is(#app,#side,.side) :is(#subs .sub,.subs .sub,#prefs .pb,.groups .group,#controls .seg>button):is([aria-pressed="true"],[aria-selected="true"],.on):hover{outline:2px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px;filter:brightness(1.1)}
+html:root body #app :is(#controls,.controls) .seg>button:not([aria-pressed="true"]):not([aria-selected="true"]):not([aria-checked="true"]):not(.on):not(.act):not(.sel):not(:disabled):hover{background:color-mix(in srgb,var(--accent) 11%,transparent)!important;color:var(--accent)!important}
+html:root body #app :is(.wcard,.card .face,button.face):hover{background-color:color-mix(in srgb,var(--accent) 7%,var(--sheet,#fff))!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 40%,transparent)!important}
+html:root body #app :is(.line.head,.entry-head):hover{background-color:color-mix(in srgb,var(--accent) 9%,var(--accent-soft,var(--sheet,#fff)))!important;outline:2px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:-2px}
+html:root body #app .pairs .pv:not(.playing):hover{background:color-mix(in srgb,var(--accent) 10%,var(--dz-box,var(--sheet,#fff)))!important;outline:1.5px solid color-mix(in srgb,var(--accent) 40%,transparent);outline-offset:-1.5px}
+html:root body #app .star:hover{background-color:color-mix(in srgb,var(--accent) 16%,var(--sheet,#fff))!important;border-color:color-mix(in srgb,var(--accent) 55%,var(--line,#ccc))!important;transform:scale(1.08)}
+html:root body #app :is(#lhead,.lh) #controls :is(.repw:hover>.bsel,.bsel:hover,.opts>*:hover>.bsel){background-color:color-mix(in srgb,var(--accent) 13%,var(--sheet,#fff))!important;border-color:color-mix(in srgb,var(--accent) 70%,var(--line,#ccc))!important}
+html:root body #dock .dkbar>button:not(.dkgo):not(.dkpa):not(:disabled):not(.on):hover{background-color:color-mix(in srgb,var(--accent) 13%,var(--sheet,#fff))!important;border-color:color-mix(in srgb,var(--accent) 70%,var(--line,#ccc))!important}
+html:root body #dock .dkbar>:is(.dkgo,.dkpa):hover{outline:3px solid color-mix(in srgb,var(--accent) 30%,transparent);outline-offset:1px;filter:brightness(1.08)}
+#intro :is(.lrow,.lopt,.mt,.seg button,.opts button,.fz button,.rate button,.cnt button):not(.on):not([aria-checked="true"]):not([aria-pressed="true"]):not([aria-selected="true"]):not(:disabled):hover{background-color:color-mix(in srgb,var(--blue) 10%,var(--ms,#fff))!important;border-color:color-mix(in srgb,var(--blue) 50%,transparent)!important;transition:background-color .12s,border-color .12s}
+#intro :is(.seg,.opts,.fz,.rate,.cnt) button.on:hover,#intro :is(.lrow,.lopt).on:hover,#intro button.sw.on:hover{outline:2px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:2px}
+#intro .mt:not(.on):hover{box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 40%,transparent)!important}
+#intro :is(.lpill,.langpill,.vbtn,.hero .sbtn):hover{background-color:rgba(255,255,255,.3)!important;border-color:#fff!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 40%,rgba(255,255,255,.7))!important}
+/* RYU 2026-12-04 ("설치 방법 마우스 올림 안 됨"): the how-to button sits on a light box in some apps and on a dark photo in others, so its hover follows its own text colour */
+#intro .btn.ghost:hover{background-color:color-mix(in srgb,currentColor 18%,transparent)!important;border-color:currentColor!important;box-shadow:0 0 0 2px color-mix(in srgb,currentColor 30%,transparent)!important}
+#intro .otabs button:not(.on):hover{background-color:color-mix(in srgb,currentColor 14%,transparent)!important;border-color:currentColor!important}
+#intro .otabs button.on:hover{box-shadow:0 0 0 2px color-mix(in srgb,currentColor 35%,transparent)}
+#intro .addr button:hover{filter:brightness(.92);outline:3px solid color-mix(in srgb,var(--blue) 35%,rgba(255,255,255,.5));outline-offset:1px}
+#intro :is(.btn.pri,.go:not(.ok),.play,.btn.pill):hover{filter:brightness(1.06);outline:3px solid color-mix(in srgb,var(--blue) 28%,transparent);outline-offset:1px}
+#intro a[href]:not(.go):not(.btn):hover,#intro .nav .nm a:hover{text-decoration:underline;text-underline-offset:3px}
+#intro input[type=range]:hover{filter:brightness(1.1)}
+}
+#app .mine .mn-nx small.nxt{letter-spacing:.08em;font-weight:700
+}
+/* §52 (found in the hover check): dark theme, the chosen Auto / A buttons had light text on the light accent (contrast 1.9) */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #app #prefs .pb.on{color:var(--sheet,#17212C)!important}}:root[data-theme="dark"] #app #prefs .pb.on{color:var(--sheet,#17212C)!important}
+/* §53 v1.54 RYU 2026-12-04 (= SpeakWorld v1.65.0 option B, "메뉴 아래 선을 양쪽 끝까지 … 디지털 세계지도"): on a computer the sticky menu bar is one band
+   from screen edge to screen edge, the 3px line runs along its whole bottom, and on wide screens the side room shows a small dotted world map with Korea's pin (left)
+   and the dashed route from the learner's country to Korea (right). Maps img/stick/ (tools/stick-map.mjs); core stickmap sets --sbw/--sbr/--side and .sbmap */
+/* every screen (RYU 2026-12-04 "패드에서는 가로 선이 펼쳐지지 않음": iPad / phones too): band + line edge to edge; touch screens drop the line on the nav itself */
+ html #app #stick#stick{background:var(--tbar)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 8px 20px var(--stick-shade,rgba(0,0,0,.10))!important;overflow:hidden}
+ html #app #stick::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--accent);z-index:3;pointer-events:none}
+ html #app #stick .hs:has(>#stickG)::after{display:none}
+ html #app #stick #stickG{background:transparent!important;border-radius:0!important}
+ html #stick .stin{padding-top:0!important;padding-bottom:3px!important;position:relative}
+ html #app #stick .stin>#stickG#stickG{box-shadow:none!important}
+ /* RYU 2026-12-04 ("선이 메뉴에서 떨어졌다. 붙여야 해"): the tabs sit right on the line (the 3px room under them moved below the menu row, where the line is) */
+ html #app #stick #stickG#stickG{padding-bottom:0!important}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){
+ html #stick.sbmap .stin::before,html #stick.sbmap .stin::after{content:"";position:absolute;top:5px;bottom:7px;width:calc(var(--side,0px) - 36px);pointer-events:none}
+ html #stick.sbmap .stin::before{right:calc(100% + 18px);background:var(--sbw) right center/contain no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%);mask-image:linear-gradient(90deg,transparent,#000 12%)}
+ html #stick.sbmap .stin::after{left:calc(100% + 18px);background:var(--sbr) left center/contain no-repeat;-webkit-mask-image:linear-gradient(270deg,transparent,#000 12%);mask-image:linear-gradient(270deg,transparent,#000 12%)}
+ /* RYU 2026-12-04: when the side maps show, a thin | before the first tab and after the last one, so the menu reads as its own block */
+ html #app #stick.sbmap .hs:has(>#stickG)::before,html #app #stick.sbmap .hs:has(>#stickG)::after{content:""!important;display:block!important;position:absolute!important;top:calc(7px + 30%)!important;height:40%!important;width:1px!important;bottom:auto!important;background:var(--tsep)!important;z-index:3!important;pointer-events:none}
+ html #app #stick.sbmap .hs:has(>#stickG)::before{left:0!important;right:auto!important}
+ html #app #stick.sbmap .hs:has(>#stickG)::after{right:0!important;left:auto!important}
+}
+/* §50 core design v1.55 (RYU 2026-12-04, SpeakWorld v1.66.0): a playing word (head) is marked like the example sentences under it:
+   a rounded box inside the head with the playing colour and its border line (was a very pale wash only) */
+#app .sec .word.wc>.line.head.now{background:var(--dz-t)!important;box-shadow:none!important;position:relative;isolation:isolate}
+#app .sec .word.wc>.line.head.now::before{content:""!important;display:block!important;position:absolute!important;inset:3px 8px 3px 5px!important;margin:0!important;border-radius:12px!important;background:var(--now)!important;border:1px solid var(--now-bar)!important;z-index:-1!important;pointer-events:none}
+/* §54 core design v1.56 (RYU 2026-12-04 "좋아 일단 1~5 실시" = SpeakWorld v1.67.0, professional-look review items 1, 2, 5; item 3 = Plex KR 700 in build.js fonts):
+   1 accent colour only where it means something (selected, playing, the word being learned): speaker buttons, role tags, note bullets and note readings go neutral; reading lines a deeper, calmer accent.
+   2 word cards: example sentences are rows split by a hairline, not boxes inside the card (the card border itself stays).
+   5 numbers in Plex with tabular figures (main-top stats, sub-chip numbers). Dark theme (item 4) is already a neutral navy here, unchanged. */
+#app .line.cl .lm>.role,#app .line.cl.r .lm>.role{background:transparent!important;color:var(--muted)!important;border-color:var(--line)!important}
+#app .line.cl:not(.playing):not(.now) .spk{background:transparent!important;border-color:var(--line)!important}
+#app .line.cl:not(.playing):not(.now) .spk .ico{color:var(--muted)!important}
+#app .line.cl .lm>.p{color:color-mix(in srgb,var(--accent) 62%,var(--ink))!important;font-weight:500!important}
+#app .line.cl>.gl.chips .ni b{color:var(--muted)!important;font-weight:500!important}
+#app .line.cl>.gl.chips .ni::before{background:var(--line)!important}
+html body #app .word .line.cl:not(.playing):not(.now)::before{border-color:transparent!important;background:transparent!important;box-shadow:none!important}
+html body #app#app#app .word .exs .line.cl~.line.cl{border-top:1px solid var(--line)!important;padding-top:16px!important;margin-top:8px!important}
+#app #stats b,#app .mn b,#app .sub .code{font-family:"IBM Plex Sans KR",system-ui,sans-serif!important;font-variant-numeric:tabular-nums}
+/* §54 fix (RYU 2026-12-04, = SpeakWorld v1.67.1): the second speaker's name pill keeps an accent outline and accent text (the clear pill + white text hid it); 짝 문장 boxes get a sheet + line */
+html body #app#app .dlg .line.s .role{background:transparent!important;color:var(--accent)!important;border-color:color-mix(in srgb,var(--accent) 50%,transparent)!important}
+html body #app#app .dlg .line.s .role *{color:inherit!important}
+html body #app .pair .line.cl:not(.playing):not(.now){background:var(--sheet)!important;border:1px solid var(--line)!important}
+/* §55 core design v1.57 (RYU 2026-12-04 "지금 작업한 내용을 KAO와 Jey에 세심히 넣어주도록 해" = SpeakWorld v1.68.0–v1.69.2, mapped to the Korean apps' own classes):
+   a  one type scale: every lesson text uses one of these steps, as the size seen on screen (computed px x every zoom above it).
+      Korean steps keep RYU's 2026-12-01 Hangul sizes (section 13: headword 25 / sentence 17 CSS px on PC = 26 / 17.7 seen; phone 23 / 16.5; iPad 32 / 22),
+      the other steps are SpeakWorld's, except the meaning / reading step, which stays under the Korean sentence (Hangul looks bigger at the same px).
+        step        phone  iPad  PC     used for
+        --ts-cap    12.5   15    13     counters, name pills, chip numbers, the hidden "next" label
+        --ts-sm     14     17    15     hints, word notes, small buttons (단어 반복, 다른 묶음, 정답 보기), tip lines
+        --ts-ui     15     18    16     section heads, lesson intro, summary, related-lesson head, prev/next lesson name
+        --ts-body   15.5   19    16.5   meaning and reading lines, review questions, help / country text
+        --ts-ttl    20     24    21     lesson title, help / country page title
+        --ts-sen    16.5   22    17.7   Korean sentence (examples, dialogue, pairs)
+        --ts-hw     23     32    26     Korean headword
+        --ts-qw     40     44    48     quiz word (Korean)
+      Lesson text (#view, #band) is ~10% bigger by default (SpeakWorld v1.69.0, RYU): the #view/#band values below are these x1.1, text only, spacing unchanged.
+      Zoom here: mouse screens #sheet 1.12, PC (900px+) html 1.1 x #sheet 1.3/1.1 = 1.3 (--tzn); sentence lines and word heads also .8 on PC (section 18) = 1.04 (--tzr).
+      The text-size setting (--fz, zoom on #view/#band) still scales all of it.
+   b  dialogue = one card (SpeakWorld v1.68.0 card B): rows split by a hairline, the second speaker's rows lightly tinted, the playing row in the playing colour.
+   c  previous / next lesson (v1.68.1): smaller circle, lower box, name one step up; arrows are outlines (filled = selected only, v1.69.0 #6), also the NEXT tile arrow.
+   d  three corner sizes --r-s 8 / --r-c 14 / --r-p 999, two shadow levels: flat in the page, --sh-lift only for what floats (v1.69.0 #8 #10).
+   e  phone: the word card's 단어 반복 button is the repeat icon only (label kept as aria-label, v1.69.0 12-A); 다른 묶음 text = 단어 반복 text size everywhere (v1.69.1).
+   f  main-top logo = app icon + name like the intro's top band, no arrow, main-tile numbers really in Plex tabular (v1.69.2); phones: one header line (v1.69.3).
+   g  601–899px (iPad, narrow windows): the NEXT tile stays on the stats row, 4 columns, progress numbers under the %, mascot hidden (v1.69.4). Dark theme stays navy. */
+html{--ts-cap:12.5px;--ts-sm:14px;--ts-ui:15px;--ts-body:15.5px;--ts-ttl:20px;--ts-sen:16.5px;--ts-hw:23px;--ts-qw:40px;--tzn:1;--tzr:1;
+  --r-s:8px;--r-c:14px;--r-p:999px;--sh-lift:0 6px 20px rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.06);--nb-c:30px;--nb-py:7px}
+html.tab{--ts-cap:15px;--ts-sm:17px;--ts-ui:18px;--ts-body:19px;--ts-ttl:24px;--ts-sen:22px;--ts-hw:32px;--ts-qw:44px}
+@media (hover:hover) and (pointer:fine){html{--tzn:1.12;--tzr:1.12}}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){html{--ts-cap:13px;--ts-sm:15px;--ts-ui:16px;--ts-body:16.5px;--ts-ttl:21px;--ts-sen:17.68px;--ts-hw:26px;--ts-qw:48px;--tzn:1.3;--tzr:1.04}}
+#view,#band{--ts-cap:14px;--ts-sm:15.5px;--ts-ui:16.5px;--ts-body:17px;--ts-ttl:22px;--ts-sen:18px;--ts-hw:25.5px;--ts-qw:44px}
+html.tab #view,html.tab #band{--ts-cap:16.5px;--ts-sm:18.5px;--ts-ui:20px;--ts-body:21px;--ts-ttl:26.5px;--ts-sen:24px;--ts-hw:35px;--ts-qw:48.5px}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){#view,#band{--ts-cap:14.5px;--ts-sm:16.5px;--ts-ui:17.5px;--ts-body:18px;--ts-ttl:23px;--ts-sen:19.5px;--ts-hw:28.5px;--ts-qw:53px}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sh-lift:0 6px 20px rgba(0,0,0,.45)}}
+:root[data-theme="dark"]{--sh-lift:0 6px 20px rgba(0,0,0,.45)}
+@media (max-width:600px){html{--nb-c:26px;--nb-py:6px}}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){html{--nb-c:26px;--nb-py:6px}}
+
+/* a  Korean (zoom .8 on PC: ÷ --tzr) */
+html body #app#app#app #view .whb>.k{font-size:calc(var(--ts-hw) / var(--tzr))!important}
+html body #app#app#app #view .line .lm>.k,html body #app#app#app #view .pv .pt>.k{font-size:calc(var(--ts-sen) / var(--tzr))!important}
+html body #app#app#app #view .line .lm>:is(.p,.m),html body #app#app#app #view .whb .ehs>:is(.p,.m){font-size:calc(var(--ts-body) / var(--tzr))!important}
+/* a  everything else (÷ --tzn) */
+html body #app#app#app #view .whb .ehs>.hint,html body #app#app#app #view .whb .ehs>.hint *{font-size:calc(var(--ts-sm) / var(--tzn))!important}
+html body #app#app#app #view .line.cl .lm>.role,html body #app#app#app #view .line.cl .lm>.role *{font-size:calc(var(--ts-cap) / var(--tzn))!important}
+html body #app#app#app #view .gl.chips .ni>.ko{font-size:calc((var(--ts-sm) + 1px) / var(--tzn))!important}
+html body #app#app#app #view .gl.chips .ni,html body #app#app#app #view .gl.chips .ni>:not(.ko){font-size:calc(var(--ts-sm) / var(--tzn))!important}
+html body #app#app#app #view .sec>h3{font-size:calc(var(--ts-ui) / var(--tzn))!important;font-weight:700!important}
+html body #app#app#app #view .sec>h3>.wrep.hrep,html body #app#app#app #view .word.wc>.line.head>.wrep,html body #app#app#app #view .word.wc>.line.head>.wrep *,
+html body #app#app#app #band .bh-pick,html body #app#app#app #band .bh-pick *{font-size:calc(var(--ts-sm) / var(--tzn))!important}
+html body #app#app#app #view .tip>p,html body #app#app#app #view .tip>p *{font-size:calc(var(--ts-ui) / var(--tzn))!important}
+html body #app#app#app #view .qa .qq>.ko,html body #app#app#app #view .qa .qq>.ko *,html body #app#app#app #view .qa .qq>:not(.exn){font-size:calc(var(--ts-body) / var(--tzn))!important}
+html body #app#app#app #view .qa .qr .btn{font-size:calc(var(--ts-sm) / var(--tzn))!important}
+html body #app#app#app #view .relbox>.relhd,html body #app#app#app #view .relbox>.relhd *{font-size:calc(var(--ts-ui) / var(--tzn))!important}
+html body #app#app#app #view .relbox .relrow>.ko{font-size:calc(var(--ts-sm) / var(--tzn))!important}
+html body #app#app#app #view .relbox .relrow>:not(.ko),html body #app#app#app #view .relbox .relrow .rc *{font-size:calc(var(--ts-cap) / var(--tzn))!important}
+html body #app#app#app #band .bh-tt .ddk{font-size:calc(var(--ts-ttl) / var(--tzn))!important}
+html body #app#app#app #band .bh-tt .ddo{font-size:calc(var(--ts-body) / var(--tzn))!important}
+html body #app#app#app #band .ddn,html body #app#app#app #band .ddn *{font-size:calc(var(--ts-cap) / var(--tzn))!important}
+html body #app#app#app #band p.intro,html body #app#app#app #band p.intro *{font-size:calc(var(--ts-ui) / var(--tzn))!important}
+html body #app#app#app #band .tipbox p.bl,html body #app#app#app #band .tipbox p.bl *,html body #app#app#app #band .tiptog,html body #app#app#app #band .tiptog *{font-size:calc(var(--ts-sm) / var(--tzn))!important}
+/* 단어 view (word-study cards) and 퀴즈 view */
+html body #app#app#app #view .wcard .fr>.k{font-size:calc(var(--ts-ttl) / var(--tzr))!important}
+html body #app#app#app #view .wcard .fr>.fp,html body #app#app#app #view .wcard .bk>.p{font-size:calc(var(--ts-sm) / var(--tzr))!important}
+html body #app#app#app #view .wcard .bk>.m{font-size:calc(var(--ts-body) / var(--tzr))!important}
+html body #app#app#app #view .wcard .fr>.hn,html body #app#app#app #view .wcard .bk>.exk,html body #app#app#app #view .wcard .bk>.exm{font-size:calc(var(--ts-sm) / var(--tzn))!important}
+html body #app#app#app #view .wcard .fr>.fp,html body #app#app#app #view .wcard .bk>.p{color:color-mix(in srgb,var(--accent) 62%,var(--ink))!important;font-weight:500!important}   /* card reading = the example-line reading (§54; = SpeakWorld v1.70.1) */
+html body #app#app#app #view .qz2 .qz-w{font-size:calc(var(--ts-qw) / var(--tzn))!important}
+html body #app#app#app #view .qz2 .qz-r,html body #app#app#app #view .qz2 .opt>.ot{font-size:calc(var(--ts-body) / var(--tzn))!important}
+html body #app#app#app #view .qz2 :is(.qz-ask,.qz-type,.qz-n,.qz-sc,.opt>.on){font-size:calc(var(--ts-sm) / var(--tzn))!important}
+html body #app#app#app #view .qz2 .qz-n>b{font-size:calc(var(--ts-ui) / var(--tzn))!important}
+/* help and country pages */
+html body #app#app#app #view .info>h2{font-size:calc(var(--ts-ttl) / var(--tzn))!important}
+html body #app#app#app #view .info>.sub2,html body #app#app#app #view .info .ib>h3>small,html body #app#app#app #view .info table th{font-size:calc(var(--ts-sm) / var(--tzn))!important}
+html body #app#app#app #view .info .ib>h3,html body #app#app#app #view .info .ib>h3>span,html body #app#app#app #view .info .ibb p,html body #app#app#app #view .info .ibb p *,html body #app#app#app #view .info .ibb li,
+html body #app#app#app #view .info .terms .m,html body #app#app#app #view .info .says .m,html body #app#app#app #view .info table td,html body #app#app#app #view .info table td>.ko,html body #app#app#app #view .info table td div.ko{font-size:calc(var(--ts-body) / var(--tzn))!important}
+html body #app#app#app #view .info .terms .ko,html body #app#app#app #view .info .says .ko{font-size:calc(var(--ts-sen) / var(--tzn))!important}
+html body #app#app#app #view .info table td div.m,html body #app#app#app #view .info .terms .r,html body #app#app#app #view .info td>.r,html body #app#app#app #view .info .ibb p .r{font-size:calc(var(--ts-sm) / var(--tzn))!important}
+html body #app#app#app #view .info .ibml,html body #app#app#app #view .info .ibml>:not(.ko){font-size:calc(var(--ts-ui) / var(--tzn))!important}
+html body #app#app#app #view .info .ibml>.ko{font-size:calc(var(--ts-sm) / var(--tzn))!important}
+html body #app#app#app #view .info figcaption,html body #app#app#app #view .info figcaption *{font-size:calc(var(--ts-cap) / var(--tzn))!important}
+
+/* b  dialogue = one card (the rows drew their own box with ::before; the card is now the rows themselves) */
+html body #app#app .dlg.dc{gap:0!important}
+html body #app#app .dlg.dc>.line.cl{margin:0!important;border-radius:0!important;box-shadow:none!important;background:var(--sheet)!important;border:solid var(--line2)!important;border-width:0 1px!important;padding-top:16px!important;padding-bottom:14px!important}
+html body #app#app .dlg.dc>.line.cl::before{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+html body #app#app .dlg.dc>.line.cl.s{background:color-mix(in srgb,var(--accent-soft) 45%,var(--sheet))!important}
+html body #app#app .dlg.dc>.line.cl+.line.cl{border-top:1px solid var(--line)!important}
+html body #app#app .dlg.dc>.line.cl:first-child{border-top-width:1px!important;border-top-color:var(--line2)!important;border-radius:var(--r-c) var(--r-c) 0 0!important}
+html body #app#app .dlg.dc>.line.cl:last-child{border-bottom-width:1px!important;border-radius:0 0 var(--r-c) var(--r-c)!important}
+html body #app#app .dlg.dc>.line.cl:only-child{border-radius:var(--r-c)!important}
+html body #app#app .dlg.dc>.line.cl:is(.now,.playing){background:var(--now)!important}
+
+/* c  previous / next lesson, NEXT tile arrow */
+html body #app#app#app .pnrow .pn,html body #app#app#app .pnrow .pn.nx{padding-top:var(--nb-py)!important;padding-bottom:var(--nb-py)!important;min-height:0!important;grid-template-columns:minmax(0,1fr) var(--nb-c)!important;border-radius:var(--r-c)!important}
+html body #app#app#app .pnrow .pn.pv{padding-top:var(--nb-py)!important;padding-bottom:var(--nb-py)!important;grid-template-columns:var(--nb-c) minmax(0,1fr)!important;border-radius:var(--r-c)!important}
+html body #app#app#app .pnrow .pn>.nba{width:var(--nb-c)!important;height:var(--nb-c)!important;font-size:calc(var(--nb-c) * .56)!important}
+html body #app#app#app .pnrow .pn>small,html body #app#app#app .pnrow .pn>small *{font-size:calc(var(--ts-ui) / var(--tzn))!important}
+html body #app#app#app .pnrow .pn>b,html body #app#app#app .pnrow .pn>b *{font-size:calc(var(--ts-cap) / var(--tzn))!important}
+html body #app#app#app .pnrow .pn>.nba,html body #app#app#app .mine .mn-nx>i{background:transparent!important;border:1.5px solid var(--accent)!important;color:var(--accent)!important;box-sizing:border-box!important;transition:background-color .15s}
+html body #app#app#app .pnrow .pn:hover>.nba,html body #app#app#app .mine .mn-nx:hover>i{background:var(--accent-soft)!important}
+
+/* d  corners */
+html body #app#app#app header.top,html body #app#app#app .menubox,html body #app#app#app #sheet.sheet,html body #app#app#app #mine .mn,html body #app#app#app header .search input,html body #app#app#app #lhead.lh,
+html body #app#app#app .word.wc,html body #app#app#app .word.wc>.line.head,html body #app#app#app .line.cl::before,html body #app#app#app .pair>.pv,html body #app#app#app .qa,html body #app#app#app .tipbox,
+html body #app#app#app .band .bandpic,html body #app#app#app .band .bandpic svg,html body #app#app#app .info .ib,html body #app#app#app .info figure.shot img,html body .ddl{border-radius:var(--r-c)!important}
+html body #app#app#app :is(#groups,#stickG) .group{border-radius:var(--r-c) var(--r-c) 0 0!important}
+html body #app#app#app .gl.chips .ni,html body #app#app#app header .eyebrow .logo,html body .ddl .ddi,html body #app#app#app .info figure.ph img,html body #app#app#app .info figure svg{border-radius:var(--r-s)!important}
+/* d  shadows: flat in the page */
+html body #app#app#app header.top,html body #app#app#app .menubox,html body #app#app#app #sheet.sheet,html body #app#app#app #mine .mn,html body #app#app#app header .search input,html body #app#app#app #lhead.lh,
+html body #app#app#app .band .bandpic,html body #app#app#app #controls .seg button,html body #app#app#app .word.wc,html body #app#app#app .info .ib{box-shadow:none!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body #app#app#app :is(.menubox,#sheet.sheet,header.top){box-shadow:0 0 0 1px var(--line)!important}}
+:root[data-theme="dark"] body #app#app#app :is(.menubox,#sheet.sheet,header.top){box-shadow:0 0 0 1px var(--line)!important}
+/* d  floating */
+html body #dock#dock .dkbar,html body #app#app .hsb,html body .ddl{box-shadow:var(--sh-lift)!important}
+
+/* e  phone: 단어 반복 = icon only (app.js puts the label in .wl and the name in aria-label) */
+@media (max-width:599px){html body #app#app#app #view .word.wc>.line.head>.wrep>.wl{display:none!important}
+ html body #app#app#app #view .word.wc>.line.head>.wrep{gap:0!important;padding:14px 9px 14px 10px!important}
+ html body #app#app#app #view .word.wc>.line.head>.wrep :is(svg){width:22px!important;height:22px!important}}
+
+/* f  main-top logo = app icon + name (SpeakWorld v1.69.2 logo A; no arrow) */
+html body #app#app#app header .eyebrow{display:flex!important;align-items:center!important;flex-wrap:wrap;gap:6px 12px!important;opacity:1!important}
+html body #app#app#app header .eyebrow .hdsub{color:rgba(255,255,255,.85)}
+html body #app#app#app header .eyebrow .logo.lg{background:transparent!important;border:0!important;box-shadow:none!important;padding:0 4px 0 0!important;display:inline-flex!important;align-items:center!important;gap:8px!important;color:#fff!important;height:auto!important;min-height:0!important}
+html body #app#app#app #mine .mn b{font-family:"IBM Plex Sans KR",system-ui,sans-serif!important;font-variant-numeric:tabular-nums!important;letter-spacing:0!important}   /* main-tile numbers in Plex like the header stats (§54 lost to section 1's font shorthand) */
+html body #app#app#app header .eyebrow .logo.lg img{width:30px;height:30px;border-radius:var(--r-s);display:block;flex:none}
+html body #app#app#app header .eyebrow .logo.lg svg{display:none}
+html body #app#app#app header .eyebrow .logo.lg .lt b{font:700 17px "Space Grotesk","IBM Plex Sans KR",sans-serif;color:#fff;letter-spacing:.01em}
+html body #app#app#app header .eyebrow .hdsub{padding-left:12px;border-left:1px solid rgba(255,255,255,.35)}
+/* phones (= SpeakWorld v1.69.3): one line "[icon] AppName | subtitle", room on the right for the flag badge; the subtitle (no comma part to drop here) ends in … if it is too long */
+@media (max-width:599px){html body #app#app#app header .eyebrow{flex-wrap:nowrap!important;padding-right:70px;gap:10px!important;min-width:0;max-width:100%;box-sizing:border-box;margin-bottom:4px!important}
+ html body #app#app#app header .eyebrow .logo.lg{flex:none}
+ html body #app#app#app header .eyebrow .hdsub{padding-left:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}}
+
+/* g  601–899px: NEXT stays on the stats row (= SpeakWorld v1.69.4; phones hide NEXT, section 16) */
+@media (min-width:601px) and (max-width:899px){html body #app#app#app .mine .mn-pr>b{flex-wrap:wrap!important;row-gap:1px}html body #app#app#app .mine .mn-pr>b em{flex-basis:100%!important;margin-left:0!important}
+ html body #app#app .mine{grid-template-columns:1fr 1fr 1fr 1.7fr!important;align-items:stretch}
+ html body #app#app .mine .mn-nx{grid-column:auto!important;padding:6px 8px 6px 10px!important;gap:6px!important;min-width:0}
+ html body #app#app .mine .mn-nx :is(.nxele,.nxjey){display:none!important}
+ html body #app#app .mine .mn-nx>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+/* §56 (RYU 2026-12-04, = SpeakWorld v1.70.2 + phone header follow-up) */
+/* a) phone header: only [icon] AppName — the cut-short subtitle ("K…", "ຮຽນ…") and its divider are hidden on ≤599px; PC / iPad unchanged */
+@media (max-width:599px){html body #app#app#app header .eyebrow .hdsub{display:none!important}}
+/* b) word card: front Korean note not bold; back on the type scale — reading ui, meaning body 600, example body, its translation sm muted;
+   the back starts below the ☆/speaker buttons (app.js backPad sets .bk padding-top), so the reading needs no room beside them */
+html body #app#app#app #view .wcard .fr>.hn{font-weight:500!important}
+html body #app#app#app #view .wcard .bk>.p{font-size:calc(var(--ts-ui) / var(--tzr))!important;line-height:1.35!important;height:auto!important;white-space:normal!important;margin-right:0!important}
+html body #app#app#app #view .wcard .bk>.m{font-size:calc(var(--ts-body) / var(--tzr))!important;font-weight:600!important;line-height:1.35!important;color:var(--ink)}
+html body #app#app#app #view .wcard .bk>.exk{font-size:calc(var(--ts-body) / var(--tzn))!important;line-height:1.5!important;margin-top:8px}
+html body #app#app#app #view .wcard .bk>.exm{font-size:calc(var(--ts-sm) / var(--tzn))!important;line-height:1.45!important;color:var(--muted)!important;margin-top:2px}
+/* §57 (RYU 2026-12-04, = SpeakWorld v1.70.3): header subtitle text bottom lines up with the app name's text bottom (PC / iPad; phone hides the subtitle).
+   app.js measures both and sets --hd-dy on .hdsub */
+html body #app#app#app header .eyebrow .hdsub{position:relative;top:var(--hd-dy,0px)}
+/* §58 (RYU 2026-12-04, = SpeakWorld v1.70.4 + owner report): mouse-over on every sentence row again. The dialogue one-card rows (§55 b fixed
+   row background), the word examples (§54 hairline rows, no ::before box) and the listening lines lost the old ::before hover (line 129).
+   Pair compare boxes (.pairs.pc .pv) and word heads keep their own §52 hover. Not while the row is playing. */
+@media (hover:hover) and (pointer:fine){html body #app#app#app #view :is(.dlg.dc .line.cl,.word .exs .line.cl,.dlg.lis .line):not(.playing):not(.now):hover{background-color:color-mix(in srgb,var(--accent) 9%,var(--sheet))!important;box-shadow:inset 3px 0 0 color-mix(in srgb,var(--accent) 60%,transparent)!important;cursor:pointer}}
+@media (hover:hover) and (pointer:fine){html body #app#app#app #view .dlg.lis.lis .line.line:not(.playing):not(.now):hover{box-shadow:inset 3px 0 0 color-mix(in srgb,var(--accent) 60%,transparent),inset 0 0 0 1px var(--line)!important}}   /* listening lines keep their 1px ring */
+/* §59 (RYU 2026-12-04: "줄 간격이 SpeakWorld보다 커 보임"): line heights and sentence-row padding = SpeakWorld, by role.
+   Sizes are not changed here (the 2026-12-01 Korean sizes stay; a size patch to SpeakWorld's role sizes is waiting for RYU). */
+html body #app#app#app #view .whb>.k{line-height:1.5!important}
+html body #app#app#app #view .whb .ehs>:is(.p,.m){line-height:1.6!important}
+html body #app#app#app #view :is(.line .lm,.pv .pt)>.k{line-height:1.6!important}
+html body #app#app#app #view :is(.line .lm,.pv .pt)>:is(.p,.m){line-height:1.45!important}
+html body #app#app#app #view .tip>p{line-height:1.45!important}
+html body #app#app#app #view :is(.dlg.dc,.word .exs)>.line.cl{padding-top:14px!important;padding-bottom:14px!important}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){html body #app#app#app #view :is(.dlg.dc,.word .exs)>.line.cl{padding-top:12px!important;padding-bottom:12px!important}}
+/* §60 (RYU 2026-12-04, chose "mockup B"): sizes matched to SpeakWorld by ROLE. Reading / translation (--ts-body), notes and tips = SpeakWorld.
+   The Korean target headword / sentence / card word are ~15% under SpeakWorld's Lao sizes, because Hangul fills the em box
+   (headword 30 / 37.5 / 32, sentence 22 / 26.5 / 23, card word 23.8 / 35.7 / 24.75 rendered px on phone / iPad / PC). Line heights: §59. */
+#view,#band{--ts-body:18.5px;--ts-sen:22px;--ts-hw:30px}
+html.tab #view,html.tab #band{--ts-body:22.5px;--ts-sen:26.5px;--ts-hw:37.5px}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){#view,#band{--ts-body:20px;--ts-sen:23px;--ts-hw:32px}}
+html body #app#app#app #view .tip>p{font-size:calc(var(--ts-sm) / var(--tzn))!important}
+html body #app#app#app #view .wcard .fr>.k{font-size:23.8px!important;line-height:1.45!important;height:auto!important}
+html.tab body #app#app#app #view .wcard .fr>.k{font-size:35.7px!important}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){html body #app#app#app #view .wcard .fr>.k{font-size:calc(24.75px / var(--tzr))!important}}
+html body #app#app#app #view .wcard .fr>.fp{font-size:calc(var(--ts-ui) / var(--tzr))!important;line-height:1.35!important}
+html body #app#app#app #view .wcard .fr>.hn{font-size:calc(var(--ts-body) / var(--tzn))!important;line-height:1.35!important}
+html body #app#app#app #view :is(.line .lm,.pv .pt,.whb)>.k{word-break:keep-all;overflow-wrap:anywhere}   /* larger Korean lines wrap between words (반갑습니|다 → whole word); a word longer than the line still breaks */
+/* §61 (RYU 2026-12-04: "수업 조작 줄의 높이와 묶음이 SpeakWorld와 조금 다름"): the lesson controls row = SpeakWorld's metrics, own colours.
+   Tabs pill 36 high (buttons 30, 3 padding, 2 gap, unselected 500); repeat + speed are two separate pills (no tinted group) 32 high with
+   SpeakWorld's solid ▾; play buttons 32 high with a 1px accent outline; keyboard 32 round; meaning-voice box 32 pill. CSS px (PC zoom 1.3 on top). */
+html{--ctl-fs:14px}html.tab{--ctl-fs:17px}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){html{--ctl-fs:11.54px}}
+html body #app#app#app #controls{padding:10px 14px!important;gap:8px!important}
+@media (max-width:599px){html body #app#app#app #controls{padding:10px!important;gap:8px 6px!important}}
+html body #app#app#app #controls>.seg{padding:3px!important;gap:2px!important;height:36px!important;box-sizing:border-box!important;align-items:center!important}
+html body #app#app#app #controls>.seg>button{height:30px!important;min-height:0!important;padding:0 10px!important;border:0!important;box-sizing:border-box!important}
+html.tab body #app#app#app #controls>.seg>button{padding:0 9px!important}
+html body #app#app#app #controls>.seg>button :is(.ll,.sl){font-size:var(--ctl-fs)!important;line-height:1!important}
+html body #app#app#app #controls>.seg>button:not(.on):not([aria-pressed="true"]):not([aria-selected="true"]),html body #app#app#app #controls>.seg>button:not(.on):not([aria-pressed="true"]):not([aria-selected="true"]) :is(.ll,.sl){font-weight:500!important}
+html body #app#app#app #controls .opts{background:none!important;padding:0!important;gap:6px!important;height:auto!important;box-shadow:none!important}
+@media (max-width:899px){html body #app#app#app #controls .opts{gap:4px!important}}
+html body #app#app#app #controls .opts .ctl{height:auto!important;background:none!important}
+html body #app#app#app #controls :is(#repSel,#rateSel){-webkit-appearance:none!important;appearance:none!important;height:32px!important;min-height:0!important;box-sizing:border-box!important;padding-right:24px!important;border:1px solid var(--line)!important;border-radius:999px!important;background-color:var(--sheet)!important;font-size:13px!important;font-weight:600!important;line-height:30px!important;
+ background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%)!important;background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%!important;background-size:5px 5px,5px 5px!important;background-repeat:no-repeat!important}
+html body #app#app#app #controls #rateSel{padding-left:11px!important}
+@media (max-width:599px){html body #app#app#app #controls #rateSel{padding-left:9px!important}}
+html body #app#app#app #controls #ctlrep>.tbtn{height:32px!important;min-height:0!important;padding:0 11px!important;gap:5px!important;border:1px solid var(--accent)!important;border-radius:999px!important;font-size:var(--ctl-fs)!important;font-weight:600!important;box-sizing:border-box!important}
+html body #app#app#app #controls .kbbtn{width:32px!important;height:32px!important;min-height:0!important;padding:0!important;border:1px solid var(--line)!important;border-radius:50%!important;box-sizing:border-box!important;justify-content:center!important}
+html body #app#app#app #controls #loLbl{height:32px!important;min-height:0!important;padding:0 9px!important;border:1px solid var(--line)!important;border-radius:999px!important;font-size:var(--ctl-fs)!important;font-weight:400!important;box-sizing:border-box!important;align-items:center!important}
+
+/* §62 (RYU 2026-12-04: "재생 버튼 줄의 마우스 효과가 안 들어간 게 있음", "단어 부분의 디자인과 마우스는 SpeakWorld를 따름").
+   §61 gave the controls row #app#app#app borders, which beat the §52 hover tint for 횟수 / 속도 / voice label: hover again at that weight.
+   Headword band = SpeakWorld .entry-head: square, flush with the card, hairline under it; hover = deeper tint + inset accent outline. */
+@media (hover:hover) and (pointer:fine){
+html body #app#app#app #controls :is(label.ctl:hover>.bsel,.bsel:hover,#loLbl:not(.on):hover,.kbbtn:hover){background-color:color-mix(in srgb,var(--accent) 13%,var(--sheet,#fff))!important;border-color:color-mix(in srgb,var(--accent) 70%,var(--line,#ccc))!important;cursor:pointer}
+html body #app#app#app .sec .word.wc>.line.head:not(.now):hover{background-color:color-mix(in srgb,var(--accent) 9%,var(--dz-t,var(--sheet,#fff)))!important;outline:2px solid color-mix(in srgb,var(--accent) 45%,transparent)!important;outline-offset:-2px!important}
+}
+html body #app#app#app .sec .word.wc>.line.head{border-radius:0!important;border-bottom:1px solid var(--line)!important}
+
+/* §63 (RYU 2026-12-04: "pairs를 SW의 짝 문장 비교 스타일로 테두리 주고, 마우스 업 처리"): pair boxes = SpeakWorld .pairs .line:
+   white sheet, 1px line border, 14px corners; hover = the sentence-row rule (§62): 9% accent tint + 3px inset accent edge, no outline. */
+html body #app#app#app .pairs.pc .pv:not(.now):not(.playing){background:var(--sheet,#fff)!important;border:1px solid var(--line)!important;border-radius:14px!important}
+@media (hover:hover) and (pointer:fine){
+html body #app#app#app .pairs.pc .pv:not(.now):not(.playing):hover{background:color-mix(in srgb,var(--accent) 9%,var(--sheet,#fff))!important;box-shadow:inset 3px 0 0 color-mix(in srgb,var(--accent) 60%,transparent)!important;outline:0!important;cursor:pointer}
+}
+html body #app#app#app .pairs.pc .pv:is(.now,.playing){border:1px solid transparent!important}
+
+/* §64 (RYU 2026-12-04: "단어와 문장 세트에서 문장 쪽 세로 줄 폭을 단어 쪽에 적용"): headword hover = sentence rows:
+   deeper tint + 3px inset left accent edge, no outline box (replaces the §62 outline). */
+@media (hover:hover) and (pointer:fine){
+html body #app#app#app .sec .word.wc>.line.head:not(.now):hover{outline:0!important;box-shadow:inset 3px 0 0 color-mix(in srgb,var(--accent) 60%,transparent)!important}
+}
+
+/* §65 = SpeakWorld v1.71.0. */
+/* Header C (RYU 2026-12-04 "제목 부분 C로 세 앱 적용"): one compact header in SpeakWorld, JeyCampus and PhasaKAO.
+   Every number = rendered px. Inside the header the zoom is 1 (touch, narrow mouse) or 1.1 (mouse >= 900px) in all
+   three apps, so values divide by --hz. Tablet values are the default, then phone (<=600) and PC (mouse >= 900). */
+:root{--hz:1}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){:root{--hz:1.1}}
+html body #app#app#app{--hc-pt:14px;--hc-logo:26px;--hc-name:16px;--hc-sub:13.5px;--hc-t:38px;--hc-tk:32.3px;--hc-lh:44px;--hc-sn:13px;--hc-sb:15px;--hc-sh:36px;--hc-sf:14.5px;--hc-sm:10px;--hc-h:230px;--hc-sw:560px;
+  --hc-ch:56px;--hc-cp:8px;--hc-cl:13px;--hc-cn:21px;--hc-cu:12.5px;--hc-cf:17px;--hc-nl:12px;--hc-nt:16px;--hc-na:34px}
+@media (max-width:600px){html body #app#app#app{--hc-pt:10px;--hc-logo:24px;--hc-name:15px;--hc-sub:12.5px;--hc-t:32px;--hc-tk:27.2px;--hc-lh:37px;--hc-sn:12px;--hc-sb:14px;--hc-sh:34px;--hc-sf:14px;--hc-sm:8px;--hc-h:180px;
+  --hc-ch:52px;--hc-cp:6px;--hc-cl:12px;--hc-cn:19px;--hc-cu:11.5px;--hc-cf:15px}}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){html body #app#app#app{--hc-pt:14px;--hc-logo:28px;--hc-name:17px;--hc-sub:14px;--hc-t:42px;--hc-tk:35.7px;--hc-lh:49px;--hc-sn:13px;--hc-sb:15px;--hc-sh:36px;--hc-sf:14.5px;--hc-sm:10px;--hc-h:242px;--hc-sw:640px;
+  --hc-ch:58px;--hc-cp:8px;--hc-cl:13px;--hc-cn:22px;--hc-cu:12.5px;--hc-cf:18px;--hc-nl:12px;--hc-nt:17px;--hc-na:36px}}
+html body #app#app#app :is(header.top,#app>header){box-sizing:border-box!important;min-height:calc(var(--hc-h)/var(--hz))!important;height:auto!important;padding-top:calc(var(--hc-pt)/var(--hz))!important;flex-wrap:nowrap!important}
+html body #app#app#app header .eyebrow{align-items:center!important;min-height:0!important}
+html body #app#app#app header .logo img{width:calc(var(--hc-logo)/var(--hz))!important;height:calc(var(--hc-logo)/var(--hz))!important;box-shadow:0 0 0 1.5px rgba(255,255,255,.6),0 2px 6px rgba(0,0,0,.28)!important}
+html body #app#app#app header .logo .lt b{font-size:calc(var(--hc-name)/var(--hz))!important}
+html body #app#app#app header :is(#hdsub,.hdsub),html body #app#app#app header :is(#hdsub,.hdsub) *{font-size:calc(var(--hc-sub)/var(--hz))!important}
+html body #app#app#app header h1,html body #app#app#app header h1 .lo{font-size:calc(var(--hc-t)/var(--hz))!important;line-height:calc(var(--hc-lh)/var(--hz))!important}
+html body #app#app#app header h1.ko{font-size:calc(var(--hc-tk)/var(--hz))!important}
+html body #app#app#app header h1{margin:calc(2px/var(--hz)) 0 0!important;height:calc(var(--hc-lh)/var(--hz))!important;overflow:visible!important}
+html body #app#app#app header .tagline{display:none!important}
+html body #app#app#app #stats{margin-top:calc(2px/var(--hz))!important}
+html body #app#app#app #stats>span{height:calc(20px/var(--hz))!important;align-items:center!important;font-size:calc(var(--hc-sn)/var(--hz))!important;line-height:1.3!important;padding-top:0!important;padding-bottom:0!important}
+html body #app#app#app #stats b{font-size:calc(var(--hc-sb)/var(--hz))!important;line-height:1.3!important}
+html body #app#app#app header .search{margin-top:calc(var(--hc-sm)/var(--hz))!important;height:calc(var(--hc-sh)/var(--hz))!important}
+html body #app#app#app header #q{height:calc(var(--hc-sh)/var(--hz))!important;font-size:calc(var(--hc-sf)/var(--hz))!important}
+@media (min-width:601px){html body #app#app#app header .search{width:calc(var(--hc-sw)/var(--hz))!important;max-width:calc(100% - 140px)!important}}
+html body #app#app#app .mine .mn{box-sizing:border-box!important;height:calc(var(--hc-ch)/var(--hz))!important;min-height:0!important;padding-top:calc(var(--hc-cp)/var(--hz))!important;padding-bottom:calc(var(--hc-cp)/var(--hz))!important}
+html body #app#app#app .mine .mn:not(.mn-nx){display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;justify-content:center!important;gap:calc(2px/var(--hz))!important}
+html body #app#app#app .mine .mn:not(.mn-nx) .ml{font-size:calc(var(--hc-cl)/var(--hz))!important;line-height:1.25!important;margin:0!important;white-space:nowrap!important;order:0!important;position:static!important;float:none!important}
+html body #app#app#app .mine .mn:not(.mn-nx)>b{font-size:calc(var(--hc-cn)/var(--hz))!important;line-height:1.2!important;white-space:nowrap!important;position:static!important;order:0!important;float:none!important;display:flex!important;align-items:baseline!important;gap:calc(5px/var(--hz))!important;margin:0!important;max-width:100%!important;overflow:hidden!important}
+html body #app#app#app .mine .mn:not(.mn-nx)>b em{font-size:calc(var(--hc-cu)/var(--hz))!important;margin:0!important;font-weight:500!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body #app#app#app .mine .mn .fire{font-size:calc(var(--hc-cf)/var(--hz))!important;align-self:center!important}
+html body #app#app#app .mine .mn .mbar{display:none!important}
+html body #app#app#app .mine .mn-nx{align-items:center!important;gap:calc(12px/var(--hz))!important}
+html body #app#app#app .mine .mn-nx small{font-size:calc(var(--hc-nl)/var(--hz))!important}
+html body #app#app#app .mine .mn-nx>span{font-size:calc(var(--hc-nt)/var(--hz))!important}
+html body #app#app#app .mine .mn-nx img{height:calc((var(--hc-ch) - 10px)/var(--hz))!important;width:auto!important;margin-top:0!important;margin-bottom:0!important}
+html body #app#app#app .mine .mn-nx>i{width:calc(var(--hc-na)/var(--hz))!important;height:calc(var(--hc-na)/var(--hz))!important}
+/* page top = 4 phone / 6 tablet / 6 PC rendered (RYU C) */
+html body #app#app#app{padding-top:6px!important}
+@media (max-width:600px){html body #app#app#app{padding-top:4px!important}}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){html body #app#app#app{padding-top:calc(6px/1.1)!important}}
+
+/* §66 = SpeakWorld v1.71.1. */
+/* Header C fix (RYU 2026-12-04 iPad): progress cards a little taller so the number line never shrinks/clips; iPad page top room 16px (top of the header was under Safari's bar blur). */
+html body #app#app#app{--hc-ch:60px}
+@media (max-width:600px){html body #app#app#app{--hc-ch:54px}}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){html body #app#app#app{--hc-ch:62px}}
+html body #app#app#app .mine .mn:not(.mn-nx)>*{flex-shrink:0!important}
+@media (pointer:coarse) and (min-width:601px){html body #app#app#app{padding-top:16px!important}}
+
+/* §67 = SpeakWorld v1.71.2. */
+/* tablet chip name = JeyCampus 16.5px (RYU 2026-12-04 menu sizes the same in all 3 apps) */
+html.tab body #app#app#app :is(#subs,.subs) .sub .name{font-size:16.5px!important}
+
+/* §68 = SpeakWorld v1.70.0 (card parts list; JS hnParts/cardLine in each app.js). */
+/* word-card parts list = SpeakWorld v1.70.0 (RYU 2026-12-04): parts of the word under one hairline, listed with dots, at the same height in every card of a row (JS cardLine) */
+html body #app#app#app #view .wcard .fr>.hcs{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:0;margin-top:8px;padding-top:6px;border-top:1px solid var(--line);width:100%;text-align:left}
+html body #app#app#app #view .wcard .fr>.hcs>.hc{display:block;position:relative;padding:0 0 0 12px;line-height:1.35;font-size:calc(var(--ts-sm) / var(--tzn));color:var(--ink);white-space:normal;text-align:left}
+html body #app#app#app #view .wcard .fr>.hcs>.hc::before{content:"";position:absolute;left:2px;top:.62em;width:4px;height:4px;border-radius:50%;background:var(--muted);opacity:.7}
+html body #app#app#app #view .wcard .fr>.hcs>.hc>span+span{margin-left:5px}
+html body #app#app#app #view .wcard .fr>.hcs>.hc>.hcm{color:var(--muted)}
+html body #app#app#app #view .wcard .fr>.hcs>.hc{line-height:1.3}
+html body #app#app#app #view .wcard .fr>.hcs>.hc>span:first-child{font-weight:600}
+html body #app#app#app #view .wcard .fr>.hn2{font-size:calc(var(--ts-cap) / var(--tzn));line-height:1.35;color:var(--muted);margin-top:2px;font-weight:400}
+
+/* §69 = SpeakWorld v1.71.4. */
+/* tablet main tabs a step above the chips (RYU 2026-12-04 "패드에서도 주메뉴가 소분류보다 조금 더 크게", like PC): tabs 18 landscape / 17 portrait, chips 16.5; small tablets (<800px, iPad mini portrait) tabs 16 / chips 15.5 so all tabs still fit */
+html.tab body #app#app#app#app :is(.menubox #groups,#stickG) .group{font-size:17px!important}
+@media (min-width:900px){html.tab body #app#app#app#app :is(.menubox #groups,#stickG) .group{font-size:18px!important}}
+@media (max-width:799px){html.tab body #app#app#app#app :is(.menubox #groups,#stickG) .group{font-size:16px!important;letter-spacing:-.02em}html.tab body #app#app#app#app :is(#subs,.subs) .sub .name{font-size:15.5px!important}html.tab body #app#app#app#app :is(#subs,.subs) .sub .code{font-size:13px!important}}
+
+/* §70 = SpeakWorld v1.72.0 (RYU 2026-12-04 chose option B): the title (hero) is a plain rectangle band from screen edge to screen edge, from the very top; title, search, cards stay put.
+   Band colour = the header's own gradient drawn by ::after; ::before = the hero map widened (img/hero/band-<code>.svg, tools/band-map.mjs). core band v1.0 sets --bs/--bt/--bh/--bx and html.hband / html.hbw. */
+html.hband #app#app .top{border-radius:0!important;overflow:visible!important;isolation:isolate;background-size:0 0!important}
+html.hband #app#app .top::after{content:""!important;display:block!important;position:absolute!important;inset:calc(-1*var(--bt,0px)) calc(-1*var(--bs,0px)) 0!important;width:auto!important;height:auto!important;margin:0!important;background-image:inherit!important;background-color:inherit!important;background-size:100% 100%!important;background-position:0 0!important;background-repeat:no-repeat!important;border-radius:0!important;opacity:1!important;filter:none!important;transform:none!important;animation:none!important;box-shadow:none!important;-webkit-mask-image:none!important;mask-image:none!important;z-index:-2!important;pointer-events:none}
+html.hband #app#app .top::before{inset:calc(-1*var(--bt,0px)) calc(-1*var(--bs,0px)) 0!important;z-index:-1!important;border-radius:0!important;-webkit-mask-image:none!important;mask-image:none!important;background-size:auto var(--bh)!important;background-position:right calc(var(--bs,0px) - var(--bx,0px)) top var(--bt,0px)!important;background-repeat:no-repeat!important}
+html.hband.hbw #app#app .top::before{background-image:var(--bimg)!important}
+
+/* §71 = SpeakWorld v1.74.0 (RYU 2026-12-04): intro top band fixed at the top while the intro scrolls (JS core ipin: .pin, moved into an empty div.hero.tbhost before the hero, spacer .tbsp in its place) */
+#intro .hero.tbhost{display:block!important;position:static!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:visible!important;isolation:auto!important;background:none!important;box-shadow:none!important;filter:none!important}
+#intro .hero.tbhost::before,#intro .hero.tbhost::after{display:none!important}
+#intro .hero.tbhost>.tband.pin{position:fixed!important;top:0!important;left:0!important;right:var(--isb,0px)!important;width:auto!important;margin:0!important;z-index:60!important}
+#intro .hero.tbhost>.tband.pin.sc{background:color-mix(in srgb,var(--deep) 90%,transparent)!important;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+#intro .hero .tbsp{flex:none}
