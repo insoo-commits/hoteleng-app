@@ -1,0 +1,45 @@
+/* HotelEng v2.0 adjustments on top of the shared PhasaKAO / SpeakWorld design (src/kao/) */
+/* title band: dotted world map with Korea's pin (kor-app tools/hero-map.mjs, code "he"); the round badge holds the department character */
+:root{--hmap:url(img/hero/map-he.svg);--hmapp:url(img/hero/mapp-he.svg)}
+#app .top .hflag img{object-fit:contain;padding:9px 6px 3px;box-sizing:border-box;background:#fff}
+/* example pairs (손님 / 직원, A / B): the speaker name small and grey before each line, the lines start at one edge */
+#app .line.cl .lm>.turn{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:baseline}
+#app .line.cl .lm>.turn>.role{grid-row:1/3;align-self:start;margin:0;padding:0;border:0;background:none;color:var(--muted);font-size:var(--ts-cap,13px);font-weight:700;line-height:inherit;min-width:1.2em}
+#app .line.cl .lm>.turn>.k,#app .line.cl .lm>.turn>.m{grid-column:2}
+#app .line.cl .lm>.turn+.turn{margin-top:10px}
+#ctlrep[hidden],#kbinfo[hidden],#band[hidden],#controls[hidden],#classRow[hidden]{display:none!important}
+/* 가리기 row (HotelEng's own): under the settings row, centred, small and grey */
+#app #controls .class-row{order:20;flex:1 0 100%;width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;font-size:var(--ts-sm,14px);color:var(--muted)}
+/* word card front: the level (초급 · 중급 · 실무) small and grey under the pronunciation */
+#app .wcard .fr>.hn{color:var(--muted);font-weight:500;font-size:var(--ts-cap,13px)}
+/* intro (= PhasaKAO / SpeakWorld): start and install buttons one yellow #F2B200 with dark text (RYU 2026-12-02); phone start = floating pill (RYU chose C) */
+#intro .btn.pri{background:#F2B200;color:#1A1400;box-shadow:0 6px 18px rgba(242,178,0,.35)}
+#intro .dl .go.y{background:#F2B200;color:#1A1400;border:1px solid #F2B200}
+#intro.P .sticky{background:none;pointer-events:none;display:flex;justify-content:center;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+#intro.P .sticky .btn{pointer-events:auto;width:auto;max-width:100%;min-height:54px;padding:8px 26px 8px 8px;border-radius:999px;font-size:1em;gap:12px;text-align:left;box-shadow:0 12px 30px -6px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.4)}
+#intro.P .sticky .btn .bp{width:38px;height:38px;border-radius:50%;background:#1A1400;color:#F2B200;display:grid;place-items:center;padding-left:2px;box-sizing:border-box;flex:none}
+#intro.P .sticky .btn .bp svg{width:14px;height:14px}
+/* the old badge above the title goes: the band already shows the name (PhasaKAO v3.67.0) */
+#intro .hero .badge{display:none}
+/* phone controls: 횟수 · 속도 on the first row, the two play buttons side by side on the second (as PhasaKAO) */
+/* phone: the three 가리기 boxes on one line, without the notes in brackets */
+@media (max-width:600px){#app #controls .class-row{flex-wrap:nowrap;gap:0 10px;font-size:min(12.5px,3.3vw)}#app .class-row .lnote{display:none}#app .class-row label{gap:3px;display:inline-flex;align-items:center}#app .class-row input{margin:0;width:15px;height:15px}}
+/* word cards: an English phrase wraps at its spaces before the text gets smaller */
+#app .wcard .fr .k{white-space:normal;overflow-wrap:normal;word-break:normal}
+/* lesson title: long Korean names wrap inside the title box instead of running under 다른 묶음 */
+html body #app#app #band .bsel .bh-tt>.ddk,html body #app#app #band .bsel .bh-tt>.ddo{flex:0 1 auto;min-width:0;max-width:100%}
+body{margin:0}
+/* phone controls = PhasaKAO: 횟수 · 속도 centred on the first row, 묶음 재생 · 연속 재생 two equal buttons below */
+@media (max-width:560px){
+  html:not(.tab) body #app#app#app #controls>.opts{flex:1 0 100%!important;justify-content:center!important}
+  html:not(.tab) body #app#app#app #controls #ctlrep>.tbtn{flex:1 1 calc(50% - 6px)!important;width:auto!important;justify-content:center}
+}
+/* mouse-over on the rest of hoteleng's own clickable items (= SpeakWorld v1.61.0 rule: tint + accent edge, never a fill) */
+@media (hover:hover) and (pointer:fine){
+  html body #app#app #controls #ctlrep>.tbtn:not(:active):hover{background:color-mix(in srgb,var(--accent) 13%,var(--sheet,#fff))}
+  html body #app#app #controls #ctlrep[data-on="chain"]>#playCont:hover,html body #app#app #controls #ctlrep[data-on="bundle"]>#playAll:hover{outline:2px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
+  #app .class-row label:hover,#app label.tshow:hover{color:var(--accent);cursor:pointer}
+  #app #view .dlg .line.cl.s:hover{background-color:color-mix(in srgb,var(--accent) 15%,var(--sheet,#fff))!important}
+  #fbox a.dla:hover{text-decoration:underline}
+  #fbox a.hmlogo-a:hover{opacity:.8}
+}
