@@ -2488,6 +2488,19 @@ html.introon,html.introon body{overflow:hidden}
 #intro .inst .addr button{background:var(--ms)!important;color:var(--blue)!important;border:1px solid var(--ml)!important}
 #intro .inst kbd,#intro .inst .kb{color:inherit}
 
+/* RYU 2026-12-05 "글자표 체계 / 앱간 차이 → 가장 적절한 것": one size table for the intro cards in all four apps (= SpeakWorld v1.85.1):
+     card title | item (language name, 반복/Speed…, value) | card small line + options | detail (Korean name·learners, small lines under items, scale numbers)
+   phone 19.5 | 16 | 15 | 14     iPad 20.5 | 17 | 16 | 15     PC 20.5 | 18.5 | 17 | 15   (× text size) */
+#intro{--c-t:calc(20.5px / 1.1 * var(--fz,1));--c-i:calc(18.5px / 1.1 * var(--fz,1));--c-s:calc(17px / 1.1 * var(--fz,1));--c-d:calc(15px / 1.1 * var(--fz,1))}
+#intro.T{--c-t:calc(20.5px * var(--fz,1));--c-i:calc(17px * var(--fz,1));--c-s:calc(16px * var(--fz,1));--c-d:calc(15px * var(--fz,1))}
+#intro.P{--c-t:calc(19.5px * var(--fz,1));--c-i:calc(16px * var(--fz,1));--c-s:calc(15px * var(--fz,1));--c-d:calc(14px * var(--fz,1))}
+html body #intro#intro :is(.passhead .pn,.lcl>.lhd h2,.lcard.lcl>.lhd.sh h2){font-size:var(--c-t)!important}
+html body #intro#intro :is(.passhead .pn small,.lcl>.lhd small){font-size:var(--c-s)!important}
+html body #intro#intro :is(.pass .row .lab,.pass .rate output,.pass output,.lopt .nm){font-size:var(--c-i)!important}
+html body #intro#intro .pass .seg button{font-size:var(--c-s)!important}
+html body #intro#intro :is(.pass .row .lab small,.pass .ticks span,.lopt .nm small,.lcnt){font-size:var(--c-d)!important}
+html body #intro#intro .lopt .nm small .lcnt{font-size:1em!important}
+
 /* ===== v1.79 (RYU 2026-11-30): SpeakWorld / JeyCampus improvements brought over. Loaded last. ===== */
 
 /* ---- play row, A안 (RYU 2026-11-29, same in SpeakWorld·JeyCampus·PhasaKAO):
@@ -4069,7 +4082,7 @@ body{margin:0}
     <p class="foot rec hepriv"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>학습 기록은 이 기기에만 저장돼요. 앱을 더 좋게 만들려고 이름·이메일 없이 익명 사용 횟수만 보내요.</p>
     <div class="prefs" id="prefs"></div>
     <a class="hmlogo-a" href="http://hotel.jj.ac.kr" target="_blank" rel="noopener"><svg class="hmlogo" viewBox="0 0 800 211" role="img" aria-label="전주대학교 호텔경영학과 Dept. of Hotel Management, Jeonju University"><g class="b"><rect x="0" y="32" width="44" height="161"/><rect x="291" y="32" width="43" height="161"/></g><rect class="o" x="128" y="32" width="42" height="161"/><g class="l" fill="none" stroke-width="3"><path d="M44 113.5H128"/><path d="M170 33L230 110L291 33"/></g><g class="t"><text x="364" y="93" font-size="70" font-weight="700" letter-spacing="5">호텔경영학과</text><text x="366" y="136" font-size="23">Dept. of Hotel Management</text><text x="366" y="163" font-size="23">Jeonju University</text><text x="366" y="190" font-size="23">http://hotel.jj.ac.kr</text></g></svg></a>
-    <p class="ver">HotelEng v2.1.0 · 2026.12.05. · Copyleft</p>
+    <p class="ver">HotelEng v2.1.1 · 2026.12.05. · Copyleft</p>
   </div>
 </div>
-<script src="data.js?v=2.1.0"></script><script src="app.js?v=2.1.0"></script></body></html>
+<script src="data.js?v=2.1.1"></script><script src="app.js?v=2.1.1"></script></body></html>
