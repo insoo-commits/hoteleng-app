@@ -1,4 +1,4 @@
-const HE_VER = "v2.2.1";
+const HE_VER = "v2.2.2";
 /* app-config (HotelEng v2.0): the values the shared PhasaKAO parts in src/kao/ read (stick, menu) */
 window.APPCFG = {
   app: "HotelEng",
@@ -1570,6 +1570,8 @@ function getLearners(){ if (LRNF) return; LRNF = true; try { if (typeof STATS_UR
     if (d.totals.devices){ LRN = +d.totals.devices; document.querySelectorAll("#intro [data-learners]").forEach(b => { b.textContent = lfmt(LRN); }); } }).catch(() => {}); } catch (e) {} }
 function brand(){ return `<div class="brand"><img src="icon-192.png" alt=""><div><b>HotelEng</b><span>Hotel Service English · 호텔서비스 영어</span></div></div>`; }
 function free(long){ return `<span class="freepill"><i></i>${x.free}${long ? " · " + esc(x.hello) : ""}</span>`; }
+/* RYU 2026-12-05 "제목 아이콘 & 기호": on iPad the 공부 방법 card beside the settings card gets the same pale band + icon box */
+const BOOK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5A1.5 1.5 0 0 1 3.5 4H9a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5h-6A1.5 1.5 0 0 1 2 16z"/><path d="M22 5.5A1.5 1.5 0 0 0 20.5 4H15a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5h6a1.5 1.5 0 0 0 1.5-1.5z"/></svg>';
 function step(n, k, note){ return `<div class="sh">${n ? `<span class="n">${n}</span>` : ""}<div><h2>${esc(x[k])}</h2>${note ? `<p>${esc(x[note])}</p>` : ""}</div></div>`; }
 function seg(name, opts, cur, cls){ return `<div class="seg${cls ? " " + cls : ""}" role="group">${opts.map(([v, l]) => `<button type="button" data-${name}="${v}" class="${String(v) === String(cur) ? "on" : ""}" aria-pressed="${String(v) === String(cur)}">${esc(l)}</button>`).join("")}</div>`; }
 function pass(withCta){
@@ -1584,7 +1586,7 @@ function pass(withCta){
    <div class="row"><div class="lab">${esc(x.theme)}<small>${esc(x.themeN)}</small></div>${seg("theme", [["auto", x.th[0]], ["light", x.th[1]], ["dark", x.th[2]]], theme(), "txt")}</div>
    <div class="row"><div class="lab">${esc(x.fz)}<small>${esc(x.fzN)}</small></div>${seg("fz", [[0.9, "A−"], [1, "A"], [1.15, "A+"], [1.3, "A++"]], fz())}</div>
   </div>
-  ${withCta ? `<div class="passcta">${cta()}</div>` : ""}
+  ${"" /* RYU 2026-12-05 grouping: no third 시작하기 inside the card on PC (top band + hero already have it) */}
  </div>`; }
 /* department character (RYU 2026-11-27) with a short greeting */
 function mascot(){ return `<div class="mascot"><img src="img/intro/mascot.png" alt="호텔경영학과 캐릭터" width="420" height="337"><div class="bub"><b>Welcome to HotelEng!</b><span>호텔 현장 영어, 오늘 한 묶음부터 같이 시작해요.</span></div></div>`; }
@@ -1634,7 +1636,7 @@ function pad(){ return `
   <div class="copy">${heroCopy()}</div></div>
  <div class="wrap">
   <div class="duo">
-   <div class="lcard">${step(0, "s2", "s2n")}${how3()}${mascot()}</div>
+   <section class="ig hcard2"><div class="igh"><span class="igi">${BOOK}</span><div><h3>${esc(x.s2)}</h3><p>${esc(x.s2n)}</p></div></div><div class="igb">${how3()}${mascot()}</div></section>
    ${pass(false)}
   </div>
   <div class="ctarow" style="margin-top:-8px">${howBtn("sec")}${cta()}</div>
