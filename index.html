@@ -2604,6 +2604,19 @@ html body #intro#intro#intro .igh p{font-size:var(--c-s)!important}   /* card sm
 #intro.D .hblk .hstep .hico{grid-row:span 2;width:52px;height:52px;margin:0}
 #intro.D .hblk .hstep .k{left:auto;right:8px;top:8px}
 #intro.D .hblk .hstep+.hstep::before{left:-7px;top:50%;transform:translateY(-50%) rotate(45deg)}
+/* RYU 2026-12-05 "나라이름과 인원수 크기 등 영역별 글자 크기 확인" (Jey iPad landscape): the PC sizes here are divided by the PC page zoom 1.1,
+   but a touch screen wide enough for the PC layout (iPad landscape) has no zoom, so every card text came out ~9% small (Korean name 13.6).
+   Touch screens use the iPad row of the size table instead */
+@media (hover:none),(pointer:coarse){
+ #intro.D{--c-t:calc(20.5px * var(--fz,1));--c-i:calc(17px * var(--fz,1));--c-s:calc(16px * var(--fz,1));--c-d:calc(15px * var(--fz,1));--s-h:calc(25px * var(--fz,1));--s-k:calc(18.5px * var(--fz,1))}
+}
+/* RYU 2026-12-05 "아이콘 크기 차이가 큼": every card icon box the same size as the settings gear box (50×56, icon 26) */
+html body #intro#intro .igi{width:50px;height:56px;border-radius:12px}
+html body #intro#intro .igi svg{width:26px;height:26px}
+/* RYU 2026-12-05 iPad: 공부 방법 card wide enough for its one-line note (settings card keeps room for its pills) */
+#intro.T .duo{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
+#intro.T .duo>.hcard2 .igh p{white-space:nowrap}
+#intro.T .pass .seg button{white-space:nowrap;padding-inline:5px!important;min-width:0}
 
 /* ===== v1.79 (RYU 2026-11-30): SpeakWorld / JeyCampus improvements brought over. Loaded last. ===== */
 
@@ -4257,7 +4270,7 @@ body{margin:0}
     <p class="foot rec hepriv"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>학습 기록은 이 기기에만 저장돼요. 앱을 더 좋게 만들려고 이름·이메일 없이 익명 사용 횟수만 보내요.</p>
     <div class="prefs" id="prefs"></div>
     <a class="hmlogo-a" href="http://hotel.jj.ac.kr" target="_blank" rel="noopener"><svg class="hmlogo" viewBox="0 0 800 211" role="img" aria-label="전주대학교 호텔경영학과 Dept. of Hotel Management, Jeonju University"><g class="b"><rect x="0" y="32" width="44" height="161"/><rect x="291" y="32" width="43" height="161"/></g><rect class="o" x="128" y="32" width="42" height="161"/><g class="l" fill="none" stroke-width="3"><path d="M44 113.5H128"/><path d="M170 33L230 110L291 33"/></g><g class="t"><text x="364" y="93" font-size="70" font-weight="700" letter-spacing="5">호텔경영학과</text><text x="366" y="136" font-size="23">Dept. of Hotel Management</text><text x="366" y="163" font-size="23">Jeonju University</text><text x="366" y="190" font-size="23">http://hotel.jj.ac.kr</text></g></svg></a>
-    <p class="ver">HotelEng v2.3.0 · 2026.12.05. · Copyleft</p>
+    <p class="ver">HotelEng v2.3.1 · 2026.12.05. · Copyleft</p>
   </div>
 </div>
-<script src="data.js?v=2.3.0"></script><script src="app.js?v=2.3.0"></script></body></html>
+<script src="data.js?v=2.3.1"></script><script src="app.js?v=2.3.1"></script></body></html>
