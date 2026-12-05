@@ -402,7 +402,7 @@ def shell(head_extra, body_scripts, n_b):
 </div>
 {body_scripts}'''
 
-VERSION = "2.4.1"
+VERSION = "2.4.2"
 # v2.0 (RYU 2026-12-05): the screen design is PhasaKAO's (kor-app src/core + src/*.css, copied to src/kao/ — the shared SpeakWorld design of
 # 2026-11-30 … 2026-12-04: tabs, sticky band, title band, lesson head card, word cards, dialogue card, type scale, hover, …). Same order as kor-app build.js;
 # HotelEng's own parts (TOEIC, drills, help, stats, intro) come before core design.css, and src/he2.css (HotelEng adjustments) last.
@@ -492,7 +492,7 @@ if __name__ == "__main__":
     aud2 = audio_map(data, False)
     open(os.path.join(site, "data.js"), "w", encoding="utf8").write("const DATA=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\nconst AUD=" + json.dumps(aud2) + ";\n")
     open(os.path.join(site, "app.js"), "w", encoding="utf8").write(js)
-    idx = ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><script>/* RYU 2026-12-05: a link opened inside KakaoTalk\'s in-app browser reopens the same address (path, query, #hash) in Safari/Chrome via KakaoTalk\'s kakaotalk://web/openExternal (same as SpeakWorld v1.88.0). The outside browser has no KAKAOTALK in its user agent, so it never loops; kt-ext (per in-app window) stops a second try after reloads */(function(){try{if(/KAKAOTALK/i.test(navigator.userAgent)&&!sessionStorage.getItem("kt-ext")){sessionStorage.setItem("kt-ext","1");location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href)}}catch(e){}})()</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+    idx = ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><script>/* RYU 2026-12-05: a link opened inside KakaoTalk\'s in-app browser reopens the same address (path, query, #hash) in Safari/Chrome via KakaoTalk\'s kakaotalk://web/openExternal (same as SpeakWorld v1.88.0). The outside browser has no KAKAOTALK in its user agent, so it never loops; kt-ext (per in-app window) stops a second try after reloads  The KakaoTalk preview reader (UA "...kakaotalk-scrap...") must never be sent away, or the link loses its thumbnail: match upper-case KAKAOTALK only and skip scrap/bot UAs (RYU 2026-12-05).*/(function(){try{var u=navigator.userAgent;if(/KAKAOTALK/.test(u)&&!/scrap|bot|externalhit|preview/i.test(u)&&!sessionStorage.getItem("kt-ext")){sessionStorage.setItem("kt-ext","1");location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href)}}catch(e){}})()</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
            + shell(OG_TAGS, f'<script src="data.js?v={VERSION}"></script><script src="app.js?v={VERSION}"></script>', nb).replace("<title>", "<title>", 1) + "</body></html>")
     idx = idx.replace('<meta name="claude:viewport-fit-sides" content="cover">', '<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">'
                       '<meta name="theme-color" content="#17507a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="HotelEng">')
