@@ -30,7 +30,7 @@ const LEARN = 6;
 const x = {
  hello: "Welcome! 어서 오세요!", sub: "호텔 현장에서 바로 쓰는 영어, 주제별로 쉽게",
  lead: "기초 회화부터 프런트·객실·식음료·고객 응대 실무 영어, TOEIC, 영어면접까지. 원어민 음성과 한국어 뜻, 주요 단어 메모로 공부해요.",
- st: ["묶음", "단어", "문장", "학습자"], free: "무료",
+ st: ["묶음", "단어", "문장", "학습자"], free: "Global Hotelier",
  s1: "재생 설정", s1n: "공부하면서 언제든 바꿀 수 있어요. 이 기기에 저장됩니다.",
  pass: "내 학습 설정", rep: "반복", repN: "몇 번 들을지", spd: "배속", spdN: "느리게 · 빠르게", vol: "음량", volN: "작게 · 크게", theme: "화면", themeN: "밝기", th: ["자동", "밝게", "어둡게"], fz: "글자 크기", fzN: "읽기 편하게", listen: "들어 보기",
  start: "시작하기", how: "사용법",
@@ -97,6 +97,7 @@ function getLearners(){ if (LRNF) return; LRNF = true; try { if (typeof STATS_UR
   fetch(STATS_URL + "?stats=1", {cache: "no-store"}).then(r => r.json()).then(d => { if (!d || !d.totals) return; try { localStorage.setItem("hoteleng-statspage", JSON.stringify(d)); } catch (e) {}
     if (d.totals.devices){ LRN = +d.totals.devices; document.querySelectorAll("#intro [data-learners]").forEach(b => { b.textContent = lfmt(LRN); }); } }).catch(() => {}); } catch (e) {} }
 function brand(){ return `<div class="brand"><img src="icon-192.png" alt=""><div><b>HotelEng</b><span>Hotel Service English · 호텔서비스 영어</span></div></div>`; }
+/* RYU 2026-12-05: the top pill says "Global Hotelier" (was 무료) */
 function free(long){ return `<span class="freepill"><i></i>${x.free}${long ? " · " + esc(x.hello) : ""}</span>`; }
 /* RYU 2026-12-05 "제목 아이콘 & 기호": on iPad the 공부 방법 card beside the settings card gets the same pale band + icon box */
 const BOOK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5A1.5 1.5 0 0 1 3.5 4H9a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5h-6A1.5 1.5 0 0 1 2 16z"/><path d="M22 5.5A1.5 1.5 0 0 0 20.5 4H15a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5h6a1.5 1.5 0 0 0 1.5-1.5z"/></svg>';
@@ -140,7 +141,7 @@ function instBox(dev){ const pc = dev === "pc";
   return `<div class="inst igrid">${igrp("igs", ICON.inst, "홈 화면에 설치", "앱 스토어 없이, 앱처럼 전체 화면으로 열려요.", detectChip(dev) + osTabs(dev) + steps(dev))}${pc ? igrp("igq", ICON.phone, esc(x.qr), esc(x.qrd), `<div class="qrbox"><img src="img/qr.svg" alt="QR ${URL_APP}"></div>${addr()}`) : ""}${igrp("igd", ICON.audio, esc(x.dlt), ["앱", document.querySelector(".dla") && "음성", !pc && "주소"].filter(Boolean).join(" · "), downloads(dev) + (pc ? "" : addr()))}</div>`; }
 function addr(){ return `<div class="addr"><span class="au">${URL_APP}</span><button type="button" data-act="copy">${esc(x.copy)}</button></div>`; }
 function foot(){ return `<div class="foot"><div><b>HotelEng</b> · 호텔서비스 영어<div>${esc(x.foot)}</div><div>${URL_APP} · ${esc(HE.ver)} · Copyleft</div></div>${HE.logo || ""}</div>`; }
-function cta(){ return `<button type="button" class="btn pri" data-act="start">${esc(x.start)} ${ICON.arrow}</button>`; }
+function cta(){ return `<button type="button" class="btn pri pill" data-act="start"><span class="bp">${ICON.play}</span><span>${esc(x.start)}</span></button>`; }   /* RYU 2026-12-05: top-right start = the other apps' pill with the dark play dot */
 /* v2.0 (= PhasaKAO v3.66 / SpeakWorld v1.47.0, RYU chose C): phone start button = floating yellow pill with a dark play dot */
 function ctaP(){ return `<button type="button" class="btn pri" data-act="start"><span class="bp">${ICON.play}</span><span>${esc(x.start)}</span></button>`; }
 /* v2.3.0 RYU 2026-12-05 "HotelEng 도 다른 앱과 일관성 있게 (캡슐…)": 설치 방법 + 시작하기 pinned to the bottom as one floating capsule
