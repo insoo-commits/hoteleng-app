@@ -1,4 +1,4 @@
-const HE_VER = "v2.0.1";
+const HE_VER = "v2.1.0";
 /* app-config (HotelEng v2.0): the values the shared PhasaKAO parts in src/kao/ read (stick, menu) */
 window.APPCFG = {
   app: "HotelEng",
@@ -1574,7 +1574,7 @@ function step(n, k, note){ return `<div class="sh">${n ? `<span class="n">${n}</
 function seg(name, opts, cur, cls){ return `<div class="seg${cls ? " " + cls : ""}" role="group">${opts.map(([v, l]) => `<button type="button" data-${name}="${v}" class="${String(v) === String(cur) ? "on" : ""}" aria-pressed="${String(v) === String(cur)}">${esc(l)}</button>`).join("")}</div>`; }
 function pass(withCta){
   return `<div class="pass">
-  <div class="passhead"><span class="ph pico">${ICON.bell}</span><div><div class="pt">HOTELENG PASS</div><div class="pn">${esc(x.pass)}<small>Study settings</small></div></div><div class="pid">ENGLISH · 영어<br>${new Date().getFullYear()}</div></div>
+  <div class="passhead"><span class="ph pico pgear" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><div><div class="pn">${esc(x.pass)}<small>Study settings</small></div></div><div class="pid">ENGLISH · 영어<br>${new Date().getFullYear()}</div></div>
   <div class="tear" aria-hidden="true"></div>
   <div class="passbody">
    <div class="row"><div class="lab">${esc(x.rep)}<small>${esc(x.repN)}</small></div>${seg("rep", [1, 2, 3, 4, 5, 0].map(n => [n, n ? n + "회" : "∞"]), rep())}</div>
@@ -1585,7 +1585,6 @@ function pass(withCta){
    <div class="row"><div class="lab">${esc(x.fz)}<small>${esc(x.fzN)}</small></div>${seg("fz", [[0.9, "A−"], [1, "A"], [1.15, "A+"], [1.3, "A++"]], fz())}</div>
   </div>
   ${withCta ? `<div class="passcta">${cta()}</div>` : ""}
-  <div class="passfoot">${esc(x.s1n)}</div>
  </div>`; }
 /* department character (RYU 2026-11-27) with a short greeting */
 function mascot(){ return `<div class="mascot"><img src="img/intro/mascot.png" alt="호텔경영학과 캐릭터" width="420" height="337"><div class="bub"><b>Welcome to HotelEng!</b><span>호텔 현장 영어, 오늘 한 묶음부터 같이 시작해요.</span></div></div>`; }
@@ -1616,9 +1615,10 @@ function phone(){ return `
  <div class="hero">${img("hero", "", "bg")}
   <div class="tband"><div class="top">${brand()}${free(false)}</div></div>
   <div class="copy">${heroCopy()}</div></div>
- <div class="sec">${step(1, "s1")}${pass(false)}</div>
- <div class="sec">${step(2, "s2", "s2n")}${how3()}${mascot()}</div>
+ <div class="sec">${pass(false)}</div>
+ <div class="sec">${step(0, "s2", "s2n")}${how3()}${mascot()}</div>
  <div class="sec"><div class="sh"><div><h2>${esc(x.inside)}</h2></div></div>${menus()}</div>
+ <div class="sec ihd"><div class="sh"><div><h2>설치 방법 <span class="kosub">앱 설치 · 음성 저장</span></h2></div></div></div>
  <div class="inst">${img("inst", "", "bg")}
   ${detectChip("phone")}<h2>${esc(x.it)}</h2><p style="margin:0;opacity:.85;font-size:.88em">${esc(x.itn)}</p>
   ${osTabs("phone")}${steps("phone")}${downloads("phone")}${addr()}</div>
@@ -1634,8 +1634,9 @@ function pad(){ return `
    ${pass(false)}
   </div>
   <div class="ctarow" style="margin-top:-8px">${howBtn("sec")}${cta()}</div>
-  <div style="display:grid;gap:12px"><h2 style="font-size:1.25em">${esc(x.inside)}</h2>${menus()}</div>
+  <div style="display:grid;gap:12px"><h2 class="bh" style="font-size:1.25em">${esc(x.inside)}</h2>${menus()}</div>
  </div>
+ <div class="sec ihd"><div class="sh"><div><h2>설치 방법 <span class="kosub">앱 설치 · 음성 저장</span></h2></div></div></div>
  <div class="inst">${img("inst", "", "bg")}
   <div style="display:grid;gap:14px;align-content:start">${detectChip("pad")}<h2 style="font-size:1.4em">${esc(x.it)}</h2><p style="margin:0;opacity:.85;font-size:.9em">${esc(x.itn)}</p>${osTabs("pad")}${steps("pad")}</div>
   <div style="display:grid;gap:12px;align-content:start"><h3 style="font-size:1em;opacity:.9">${esc(x.dlt)}</h3>${downloads("pad")}${addr()}</div>
@@ -1649,9 +1650,10 @@ function pc(){ return `
    <div class="passwrap">${pass(true)}</div>
   </div></div>
  <div class="band">
-  <div style="display:grid;gap:14px;align-content:start"><h2>${esc(x.s2)}</h2><p style="margin:0;color:var(--mm);font-size:.92em">${esc(x.s2n)} ${esc(x.s1n)}</p>${how3()}${mascot()}</div>
-  <div><h2 style="margin-bottom:12px">${esc(x.inside)}</h2>${menus()}<div class="gal">${img("g1", "와인 서비스 실습")}${img("g2", "콘래드 싱가포르 특강")}${img("g3", "호텔 인사담당자 모의 면접")}${img("g4", "프런트 PMS 실습")}${img("g5", "연회 테이블 세팅")}${img("g6", "코트야드 메리어트 잡섀도잉")}</div></div>
+  <div style="display:grid;gap:14px;align-content:start"><h2 class="bh">${esc(x.s2)}</h2><p style="margin:0;color:var(--mm);font-size:.92em">${esc(x.s2n)} ${esc(x.s1n)}</p>${how3()}${mascot()}</div>
+  <div><h2 class="bh" style="margin-bottom:12px">${esc(x.inside)}</h2>${menus()}<div class="gal">${img("g1", "와인 서비스 실습")}${img("g2", "콘래드 싱가포르 특강")}${img("g3", "호텔 인사담당자 모의 면접")}${img("g4", "프런트 PMS 실습")}${img("g5", "연회 테이블 세팅")}${img("g6", "코트야드 메리어트 잡섀도잉")}</div></div>
  </div>
+ <div class="sec ihd"><div class="sh"><div><h2>설치 방법 <span class="kosub">앱 설치 · 음성 저장</span></h2></div></div></div>
  <div class="inst">${img("inst", "", "bg")}
   <div style="display:grid;gap:14px;align-content:start">${detectChip("pc")}<h2 style="font-size:1.5em">${esc(x.it)}</h2><p style="margin:0;opacity:.85;font-size:.92em">${esc(x.itn)}</p>${osTabs("pc")}${steps("pc")}</div>
   <div style="display:grid;gap:12px;align-content:start;justify-items:start"><h3 style="font-size:1em">${esc(x.qr)}</h3><div class="qrbox"><img src="img/qr.svg" alt="QR ${URL_APP}"></div><p style="margin:0;opacity:.85;font-size:.85em">${esc(x.qrd)}</p>${addr()}</div>

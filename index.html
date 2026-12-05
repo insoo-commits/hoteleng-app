@@ -2446,6 +2446,48 @@ html.introon,html.introon body{overflow:hidden}
 #intro.P .row>.seg{gap:2px;padding:3px}
 #intro.P .row>.seg button{padding:7px 2px;font-size:.82em}
 
+/* v2.1.0 RYU 2026-12-05 intro unify (= SpeakWorld v1.85.0, PhasaKAO v3.91.0, JeyCampus v1.103.0):
+   settings top = pale band with a gear (no HOTELENG PASS line, no bottom note); options one step below the labels, not bold (chosen 600, filled);
+   phone + iPad: Speed/Volume slider full width under its label; every section starts with the left "| title" (설치 방법 added); install box pale */
+#intro .passhead{background:var(--tint)!important;color:var(--mi)!important;box-shadow:inset 0 -1px 0 var(--ml)}
+#intro .passhead::before,#intro .passhead::after{display:none!important}
+#intro .passhead .ph{background:var(--ms)!important;border:1px solid var(--ml);color:var(--blue2)!important;display:grid;place-items:center}
+#intro .passhead .ph.pgear svg{width:26px;height:26px}
+#intro .passhead .pid{color:var(--mm)!important;opacity:1}
+#intro .passhead .pn small{color:var(--mm);opacity:1}
+#intro .pass>.tear,#intro .pass>.scarf{display:none}
+#intro .pass .seg button{font-size:.8em!important;font-weight:500!important}
+#intro .pass .seg button:is(.on,[aria-pressed="true"]){font-weight:600!important;background:var(--blue)!important;color:#fff!important;border-color:var(--blue)!important;box-shadow:none!important}
+#intro.m.dk .pass .seg button:is(.on,[aria-pressed="true"]){color:#0F1720!important}
+#intro .pass .rate output{font-size:.95em!important}
+#intro .pass .ticks span{font-weight:400}
+#intro:is(.P,.T) .pass .rate{display:grid;grid-template-columns:1fr auto;grid-template-areas:"lab out" "trk trk";column-gap:10px;row-gap:6px;align-items:end}
+#intro:is(.P,.T) .pass .rate .lab{grid-area:lab;flex:none;width:auto}
+#intro:is(.P,.T) .pass .rate .lab small{display:inline;margin-left:.45em}
+#intro:is(.P,.T) .pass .rate output{grid-area:out;min-width:0;padding-top:0;width:auto}
+#intro:is(.P,.T) .pass .rate .rtrack{grid-area:trk}
+#intro :is(.sec,.vsec)>.sh h2,#intro h2.bh{display:inline-flex;align-items:center;gap:10px}
+#intro :is(.sec,.vsec)>.sh h2::before,#intro h2.bh::before{content:"";width:4px;height:1em;border-radius:2px;background:var(--blue2);flex:none}
+#intro :is(.sec,.vsec)>.sh .n{display:none}
+#intro .sec.ihd{padding:0}
+#intro .sec.ihd h2{margin:0}
+#intro.P .sec.ihd{margin:40px 16px 0}
+#intro.T .sec.ihd{margin:48px 30px 0}
+#intro.D .sec.ihd{margin:56px max(64px,calc((100% - 1320px) / 2)) 0}
+#intro .sec.ihd+.inst{margin-top:12px!important}
+#intro .inst{background:var(--tint);color:var(--mi);border:1px solid var(--ml)}
+#intro .inst>img.bg,#intro .inst::before,#intro .inst::after{display:none}
+#intro .inst p,#intro .inst h3{opacity:1!important;color:var(--mm)}
+#intro .inst h2,#intro .inst h3{color:var(--mi)}
+#intro .inst .detect{background:var(--ms);border-color:var(--ml);color:var(--mi)}
+#intro .inst .otabs button{border-color:var(--ml);color:var(--mm);background:var(--ms)}
+#intro .inst .otabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+#intro .inst .steps li::before{border-color:var(--blue);color:var(--blue)}
+#intro .inst .dl,#intro .inst .qrbox{border:1px solid var(--ml)}
+#intro .inst .addr{background:var(--ms);border-color:var(--ml);color:var(--mi)}
+#intro .inst .addr button{background:var(--ms)!important;color:var(--blue)!important;border:1px solid var(--ml)!important}
+#intro .inst kbd,#intro .inst .kb{color:inherit}
+
 /* ===== v1.79 (RYU 2026-11-30): SpeakWorld / JeyCampus improvements brought over. Loaded last. ===== */
 
 /* ---- play row, A안 (RYU 2026-11-29, same in SpeakWorld·JeyCampus·PhasaKAO):
@@ -4027,7 +4069,7 @@ body{margin:0}
     <p class="foot rec hepriv"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>학습 기록은 이 기기에만 저장돼요. 앱을 더 좋게 만들려고 이름·이메일 없이 익명 사용 횟수만 보내요.</p>
     <div class="prefs" id="prefs"></div>
     <a class="hmlogo-a" href="http://hotel.jj.ac.kr" target="_blank" rel="noopener"><svg class="hmlogo" viewBox="0 0 800 211" role="img" aria-label="전주대학교 호텔경영학과 Dept. of Hotel Management, Jeonju University"><g class="b"><rect x="0" y="32" width="44" height="161"/><rect x="291" y="32" width="43" height="161"/></g><rect class="o" x="128" y="32" width="42" height="161"/><g class="l" fill="none" stroke-width="3"><path d="M44 113.5H128"/><path d="M170 33L230 110L291 33"/></g><g class="t"><text x="364" y="93" font-size="70" font-weight="700" letter-spacing="5">호텔경영학과</text><text x="366" y="136" font-size="23">Dept. of Hotel Management</text><text x="366" y="163" font-size="23">Jeonju University</text><text x="366" y="190" font-size="23">http://hotel.jj.ac.kr</text></g></svg></a>
-    <p class="ver">HotelEng v2.0.1 · 2026.12.05. · Copyleft</p>
+    <p class="ver">HotelEng v2.1.0 · 2026.12.05. · Copyleft</p>
   </div>
 </div>
-<script src="data.js?v=2.0.1"></script><script src="app.js?v=2.0.1"></script></body></html>
+<script src="data.js?v=2.1.0"></script><script src="app.js?v=2.1.0"></script></body></html>
