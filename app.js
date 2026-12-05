@@ -1,4 +1,4 @@
-const HE_VER = "v2.1.2";
+const HE_VER = "v2.2.0";
 /* app-config (HotelEng v2.0): the values the shared PhasaKAO parts in src/kao/ read (stick, menu) */
 window.APPCFG = {
   app: "HotelEng",
@@ -1599,10 +1599,16 @@ function detectChip(dev){ const name = {phone: {ios: "iPhone · Safari", android
 function downloads(dev){ const ios = (dev === "phone" && os.phone === "ios") || (dev === "pad" && os.pad === "ipad") || (dev === "pc" && os.pc === "safari");
   const hasAudio = !!document.querySelector(".dla");
   return `<div class="dls">
-   <div class="dl"><span class="ic"><img src="icon-192.png" alt=""></span><span class="tx"><b>${esc(x.dla)}</b><small>${esc(x.dlad)}</small></span>${standalone ? '<span class="go y">✓</span>' : `<button type="button" class="go y" data-act="${ios ? "how" : "install"}">${esc(ios ? x.seehow : x.inst)}</button>`}</div>
+   <div class="dl"><span class="ic"><img src="icon-192.png" alt=""></span><span class="tx"><b>${esc(x.dla)}</b><small>${esc(x.dlad)}</small></span>${standalone ? '<span class="go ok" aria-label="설치됨">✓</span>' : `<button type="button" class="go y" data-act="${ios ? "how" : "install"}">${esc(ios ? x.seehow : x.inst)}</button>`}</div>
    ${hasAudio ? `<div class="dl"><span class="ic">${ICON.audio}</span><span class="tx"><b>${esc(x.dlv)}</b><small>${esc(x.dlvd)}</small><small class="dlmsg" data-dlmsg></small></span><button type="button" class="go" data-act="audio">${esc(x.save)}</button></div>` : ""}
   </div>`; }
-function addr(){ return `<div class="addr">${URL_APP}<button type="button" data-act="copy">${esc(x.copy)}</button></div>`; }
+/* v2.2.0 RYU 2026-12-05 "설치 방법 글씨들이 산만하게 흩어진 느낌, 그룹핑" (= SpeakWorld v1.87.0): the install area = cards with the same pale
+   top band + icon box as the language/settings cards: 홈 화면에 설치 (device, OS tabs, steps) · 휴대폰으로 열기 (PC: QR + address) ·
+   내려받기 (one card, rows split by hairlines; address last on phone/iPad). CSS end of intro.css. */
+function igrp(cls, ico, t, sub, body){ return `<section class="ig ${cls}"><div class="igh"><span class="igi">${ico}</span><div><h3>${t}</h3>${sub ? `<p>${sub}</p>` : ""}</div></div><div class="igb">${body}</div></section>`; }
+function instBox(dev){ const pc = dev === "pc";
+  return `<div class="inst igrid">${igrp("igs", ICON.inst, "홈 화면에 설치", "앱 스토어 없이, 앱처럼 전체 화면으로 열려요.", detectChip(dev) + osTabs(dev) + steps(dev))}${pc ? igrp("igq", ICON.phone, esc(x.qr), esc(x.qrd), `<div class="qrbox"><img src="img/qr.svg" alt="QR ${URL_APP}"></div>${addr()}`) : ""}${igrp("igd", ICON.audio, esc(x.dlt), ["앱", document.querySelector(".dla") && "음성", !pc && "주소"].filter(Boolean).join(" · "), downloads(dev) + (pc ? "" : addr()))}</div>`; }
+function addr(){ return `<div class="addr"><span class="au">${URL_APP}</span><button type="button" data-act="copy">${esc(x.copy)}</button></div>`; }
 function foot(){ return `<div class="foot"><div><b>HotelEng</b> · 호텔서비스 영어<div>${esc(x.foot)}</div><div>${URL_APP} · ${esc(HE.ver)} · Copyleft</div></div>${HE.logo || ""}</div>`; }
 function cta(){ return `<button type="button" class="btn pri" data-act="start">${esc(x.start)} ${ICON.arrow}</button>`; }
 /* v2.0 (= PhasaKAO v3.66 / SpeakWorld v1.47.0, RYU chose C): phone start button = floating yellow pill with a dark play dot */
@@ -1619,9 +1625,7 @@ function phone(){ return `
  <div class="sec">${step(0, "s2", "s2n")}${how3()}${mascot()}</div>
  <div class="sec"><div class="sh"><div><h2>${esc(x.inside)}</h2></div></div>${menus()}</div>
  <div class="sec ihd"><div class="sh"><div><h2>설치 방법 <span class="kosub">앱 설치 · 음성 저장</span></h2></div></div></div>
- <div class="inst">${img("inst", "", "bg")}
-  ${detectChip("phone")}<h2>${esc(x.it)}</h2><p style="margin:0;opacity:.85;font-size:.88em">${esc(x.itn)}</p>
-  ${osTabs("phone")}${steps("phone")}${downloads("phone")}${addr()}</div>
+ ${instBox("phone")}
  ${foot()}
  <div class="sticky">${ctaP()}</div>`; }
 function pad(){ return `
@@ -1637,10 +1641,7 @@ function pad(){ return `
   <div style="display:grid;gap:12px"><h2 class="bh" style="font-size:1.25em">${esc(x.inside)}</h2>${menus()}</div>
  </div>
  <div class="sec ihd"><div class="sh"><div><h2>설치 방법 <span class="kosub">앱 설치 · 음성 저장</span></h2></div></div></div>
- <div class="inst">${img("inst", "", "bg")}
-  <div style="display:grid;gap:14px;align-content:start">${detectChip("pad")}<h2 style="font-size:1.4em">${esc(x.it)}</h2><p style="margin:0;opacity:.85;font-size:.9em">${esc(x.itn)}</p>${osTabs("pad")}${steps("pad")}</div>
-  <div style="display:grid;gap:12px;align-content:start"><h3 style="font-size:1em;opacity:.9">${esc(x.dlt)}</h3>${downloads("pad")}${addr()}</div>
- </div>
+ ${instBox("pad")}
  <div class="frow">${foot()}</div>`; }
 function pc(){ return `
  <div class="hero">${img("heroPc", "", "bg")}<span class="glow2"></span>
@@ -1654,11 +1655,7 @@ function pc(){ return `
   <div><h2 class="bh" style="margin-bottom:12px">${esc(x.inside)}</h2>${menus()}<div class="gal">${img("g1", "와인 서비스 실습")}${img("g2", "콘래드 싱가포르 특강")}${img("g3", "호텔 인사담당자 모의 면접")}${img("g4", "프런트 PMS 실습")}${img("g5", "연회 테이블 세팅")}${img("g6", "코트야드 메리어트 잡섀도잉")}</div></div>
  </div>
  <div class="sec ihd"><div class="sh"><div><h2>설치 방법 <span class="kosub">앱 설치 · 음성 저장</span></h2></div></div></div>
- <div class="inst">${img("inst", "", "bg")}
-  <div style="display:grid;gap:14px;align-content:start">${detectChip("pc")}<h2 style="font-size:1.5em">${esc(x.it)}</h2><p style="margin:0;opacity:.85;font-size:.92em">${esc(x.itn)}</p>${osTabs("pc")}${steps("pc")}</div>
-  <div style="display:grid;gap:12px;align-content:start;justify-items:start"><h3 style="font-size:1em">${esc(x.qr)}</h3><div class="qrbox"><img src="img/qr.svg" alt="QR ${URL_APP}"></div><p style="margin:0;opacity:.85;font-size:.85em">${esc(x.qrd)}</p>${addr()}</div>
-  <div style="display:grid;gap:12px;align-content:start"><h3 style="font-size:1em;opacity:.9">${esc(x.dlt)}</h3>${downloads("pc")}</div>
- </div>
+ ${instBox("pc")}
  <div class="frow">${foot()}</div>`; }
 
 /* ---- show, redraw, close ---- */
