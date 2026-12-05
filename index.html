@@ -2590,6 +2590,20 @@ html body #intro#intro#intro .foot b{font-size:var(--c-i)!important}
 #intro.P .hero .stats>div:first-child{padding-left:0!important}
 #intro.P .hero .stats>div:last-child,#intro.P .hero .stats>div:has(+[hidden]){padding-right:0!important}
 html body #intro#intro#intro .igh p{font-size:var(--c-s)!important}   /* card small line = --c-s, like the language/settings cards */
+/* v2.3.0 (RYU "다른 앱과 일관성"): iPad menu title and PC band titles with the same "|" bar as every other section title */
+#intro.T .wrap>.sec.tmenu{padding:0;margin:0;display:grid;gap:12px}
+#intro.T .wrap>.sec.tmenu>.sh h2,#intro.D .band h2{display:inline-flex;align-items:center;gap:10px;margin:0}
+#intro.T .wrap>.sec.tmenu>.sh h2::before,#intro.D .band h2::before{content:"";width:4px;height:1em;border-radius:2px;background:var(--blue);flex:none}
+/* v2.3.0 PC band = one column like the other apps: 공부 방법 (three tiles in a row, icon left; the mascot to their right), then 메뉴 with the photos */
+#intro.D .band{grid-template-columns:minmax(0,1fr)!important;padding-top:calc(var(--gsec,40px) - 16px);padding-bottom:0;row-gap:var(--gsec,40px)}
+#intro.D .band .hblk{grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:center}
+#intro.D .band .hblk>h2{grid-column:1/-1}
+#intro.D .band .hblk>.how3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#intro.D .band .hblk>.mascot{margin:0;max-width:420px}
+#intro.D .hblk .hstep{grid-template-columns:56px 1fr;text-align:left;justify-items:start;align-items:center;align-content:center;column-gap:12px;row-gap:0;padding:8px 12px 8px 8px}
+#intro.D .hblk .hstep .hico{grid-row:span 2;width:52px;height:52px;margin:0}
+#intro.D .hblk .hstep .k{left:auto;right:8px;top:8px}
+#intro.D .hblk .hstep+.hstep::before{left:-7px;top:50%;transform:translateY(-50%) rotate(45deg)}
 
 /* ===== v1.79 (RYU 2026-11-30): SpeakWorld / JeyCampus improvements brought over. Loaded last. ===== */
 
@@ -2731,7 +2745,7 @@ html.tab #app>.hepriv{font-size:15px}
 }
 :root[data-theme="dark"] #app .mn-nx .nxm{filter:drop-shadow(0 0 1px rgba(255,255,255,.85))}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #app .mn-nx .nxm{filter:drop-shadow(0 0 1px rgba(255,255,255,.85))}}
-/* core design v1.73 (master: kor-app src/core/design.css). Shared by PhasaKAO and JeyCampus.
+/* core design v1.78 (master: kor-app src/core/design.css). Shared by PhasaKAO and JeyCampus.
    Edit only this master, raise the version, then run  node tools/core-copy.js  to copy it to the other apps.
    SpeakWorld's screen design of 2026-11-30 (v1.6.0–v1.11.2) ported to the two Korean apps (RYU 2026-11-30: "화면 디자인 작업한 내용을 Jay 와 KAO에 그대로 적용"):
    word card, lesson head, main top area, lower lesson sections, word-study cards, quiz, phone control row, pad menu.
@@ -3240,7 +3254,7 @@ html.tab #app .tq>h3{font-size:19px!important}
 #app .tqsc:empty{display:none}
 @media (max-width:600px){#app .tq .tqi>.tqd{padding:10px 12px 10px 10px}#app .tq .tqi>:not(.tqd),#app .tq .tqi>.tqo{margin-left:12px;margin-right:12px}}
 
-/* ---------- 25. 단어공부 word cards = SpeakWorld v1.10.0/v1.13.0 (RYU 2026-12-01 "단어학습 모양과 형식을 world에 맞춰"):
+/* ---------- 25. 단어카드 word cards = SpeakWorld v1.10.0/v1.13.0 (RYU 2026-12-01 "단어학습 모양과 형식을 world에 맞춰"):
    columns by the width there is (1 → 8, centred), ☆ beside the speaker at the top right (same round pale buttons),
    cards only as tall as their words, 12px corners; a long headword goes under the buttons (fitWords .bfull) ---------- */
 #app .wcardsw{container:wcards/inline-size}
@@ -3273,7 +3287,7 @@ html.tab #app .tq>h3{font-size:19px!important}
   #app .wcard .fr .k.bfull{margin-top:36px}
 }
 
-/* ---------- 26. 문장규칙 예문보기 (RYU 2026-12-01 OK on the mockup): the rule is the head of a word-card-shaped card (pattern big,
+/* ---------- 26. 문장규칙 문장연습 (RYU 2026-12-01 OK on the mockup): the rule is the head of a word-card-shaped card (pattern big,
    rule bold, Korean rule small), the word forms are its lines; example sentences in the same card shape without a head ---------- */
 #app .rcard .rulehd{cursor:default}
 #app .rcard .rulehd .whb{display:block}
@@ -4086,6 +4100,77 @@ html.hband.hbw #app#app .top::before{background-image:var(--bimg)!important}
 #intro .hero.tbhost>.tband.pin{position:fixed!important;top:0!important;left:0!important;right:var(--isb,0px)!important;width:auto!important;margin:0!important;z-index:60!important}
 #intro .hero.tbhost>.tband.pin.sc{background:color-mix(in srgb,var(--deep) 90%,transparent)!important;box-shadow:0 2px 12px rgba(0,0,0,.18)}
 #intro .hero .tbsp{flex:none}
+
+/* §72 = SpeakWorld v1.83.0 (RYU 2026-12-05, chose mockup B): the intro's how/install + start buttons in one floating glass capsule pinned to the
+   screen bottom (JS dock() in each app's intro.js); install = outline only (filled means "selected"), start = the one yellow. Room kept under the page.
+   Hero text not all one white: the one-line sub warm yellow, the lead soft white, the numbers grouped in one glass box. */
+#intro .wrapin{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+#intro .dock{position:fixed;left:0;right:var(--isb,0px);bottom:0;z-index:70;pointer-events:none;display:flex;justify-content:center;padding:0 10px calc(14px + env(safe-area-inset-bottom,0px))}
+#intro .dock .dk-in{pointer-events:auto;display:flex;align-items:center;gap:6px;max-width:100%;box-sizing:border-box;padding:6px;border-radius:999px;background:color-mix(in srgb,var(--sheet,#fff) 88%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 10px 30px rgba(0,0,0,.18),0 0 0 1px color-mix(in srgb,currentColor 10%,transparent)}
+#intro.dk .dock .dk-in{background:rgba(24,28,26,.86);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.12)}
+#intro .dock .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;height:44px;min-height:0;min-width:0;width:auto;margin:0;border-radius:999px!important;font-weight:700;font-size:15px;line-height:1.1;box-shadow:none!important;text-shadow:none}
+#intro .dock .btn>span:last-child{overflow:hidden;text-overflow:ellipsis}
+#intro .dock .dhow{background:transparent!important;color:var(--blue);border:0!important;padding:0 14px;flex:0 1 auto}
+#intro.dk .dock .dhow{color:#fff}
+#intro .dock .dhow svg{width:17px;height:17px;flex:none}
+#intro .dock .dgo{background:#F2B200!important;color:#1A1400!important;border:0!important;padding:0 20px 0 6px;flex:0 1 auto}
+#intro .dock .dgo .bp{width:32px;height:32px;border-radius:50%;background:#1A1400;color:#F2B200;display:grid;place-items:center;padding-left:2px;box-sizing:border-box;flex:none}
+#intro .dock .dgo .bp svg{width:12px;height:12px}
+#intro .dock .ko{opacity:.75;font-weight:600}
+#intro.P .dock .btn{font-size:14.5px}
+#intro.P .dock .dhow{padding:0 10px}
+#intro.P .dock .dgo{padding:0 16px 0 6px}
+#intro.D .dock .btn{height:48px;font-size:16px}
+#intro.D .dock .dgo .bp{width:36px;height:36px}
+#intro .hero .losub{color:#FFD45C!important;font-weight:700}
+#intro .hero .lead{opacity:1;color:rgba(255,255,255,.86)}
+#intro .hero .stats{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);border-radius:14px;padding:12px 16px!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-sizing:border-box;width:max-content!important;max-width:100%!important;gap:0}
+#intro .hero .stats>div{padding:0 18px!important}
+#intro .hero .stats>div:first-child{padding-left:0!important}
+#intro .hero .stats>div:last-child,#intro .hero .stats>div:has(+[hidden]){padding-right:0!important}
+#intro .hero .stats span{color:rgba(255,255,255,.68)}
+#intro .hero .stats b{color:#fff}
+/* §72 long labels (JeyCampus uz, bn …) on a phone: JS adds .tight = the how button shows its icon only; .tight2 = the start label may take two lines */
+#intro .dock.tight .dhow>span{display:none}
+#intro .dock.tight .dhow{padding:0 13px}
+#intro .dock.tight2 .dgo{height:auto;min-height:44px;padding-top:4px;padding-bottom:4px}
+#intro .dock.tight2 .dgo>span:last-child{white-space:normal;text-overflow:clip;font-size:13.5px;line-height:1.15}
+#intro .wrapin>.frow:has(~.dock){padding-bottom:0!important}   /* §72 = SpeakWorld v1.83.1, RYU 2026-12-05: the page ends just under the footer, clear of the capsule (no extra empty room) */
+
+/* §73 = SpeakWorld v1.71.7 + v1.84.0 (RYU 2026-12-05 "통계 하단 글씨", "왼쪽 구분과 오른쪽 내용 글자 크기", "글자표준 전체 확인"):
+   help/country text = table-label size (--ts-sm, left th and right td now the same); box headings stay --ts-body; Korean term/saying lines unchanged.
+   사용 통계: legend + bar labels/numbers = --ts-sm, bottom note / chart legend / small sub-labels = --ts-cap (were 12–13px or body size). */
+html body #app#app#app#app #view .info .ibb p,html body #app#app#app#app #view .info .ibb p *,html body #app#app#app#app #view .info .ibb li,html body #app#app#app#app #view .info>p,html body #app#app#app#app #view .info>p *,
+html body #app#app#app#app #view .info .terms .m,html body #app#app#app#app #view .info .says .m,html body #app#app#app#app #view .info table td,html body #app#app#app#app #view .info table td>.ko,html body #app#app#app#app #view .info table td div.ko,
+html body #app#app#app#app #view .info .mcard p,html body #app#app#app#app #view .info .stdl li,html body #app#app#app#app #view .info .stdl li *,html body #app#app#app#app #view .info .sthr,html body #app#app#app#app #view .info .sthl,html body #app#app#app#app #view .info .sthr b{font-size:calc(var(--ts-sm) / var(--tzn))!important}
+html body #app#app#app#app #view .info table td div.m,html body #app#app#app#app #view .info .terms .r,html body #app#app#app#app #view .info td>.r,html body #app#app#app#app #view .info .ibb p .r,
+html body #app#app#app#app #view .info p.stnote,html body #app#app#app#app #view .info p.stnote *,html body #app#app#app#app #view .info .ibb p.stnote,html body #app#app#app#app #view .info .ibb p.stnote *,html body #app#app#app#app #view .info .stleg,html body #app#app#app#app #view .info .sthl small,html body #app#app#app#app #view .info .sttile span{font-size:calc(var(--ts-cap) / var(--tzn))!important}
+html body #app#app#app#app #view .info .stnote{line-height:1.55}
+
+/* §74 = SpeakWorld (RYU 2026-12-05 "마우스 오버 배경색이 전체 블록과 어긋남, 위아래 안쪽 여백도 SW와 비교해 정리"): example rows touch each other and the word band
+   (no gap above the first row, no 8px gap between rows), so the hover tint fills the row from line to line; row padding = SW (first 14/14, next 8/14). */
+html body #app#app#app#app #view .word.wc>.exs{padding:0!important}
+html body #app#app#app#app #view .word .exs>.line.cl~.line.cl{margin-top:0!important;padding-top:8px!important}
+html body #app#app#app#app #view .word .exs>.line.cl{padding-bottom:14px!important}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){html body #app#app#app#app #view .word .exs>.line.cl{padding-top:12px!important;padding-bottom:12px!important}html body #app#app#app#app #view .word .exs>.line.cl~.line.cl{padding-top:8px!important}}
+/* §74 = SpeakWorld v1.84.0 (RYU 2026-12-05 "KAO는 좌측 둥글게 처리 안됨"): the 다른 묶음 pill is fully round on the left (right side stays open on the card edge) */
+html body #app#app#app#app .lh #band .brow.bh .bh-pick,html body #app#app#app#app #band .bh-pick{border-radius:999px 0 0 999px!important}
+/* §75 = SpeakWorld v1.84.7 (RYU 2026-12-05 "상단의 글씨가 오른쪽에 넘친다, 아래쪽과 마찬가지로 여백을 맞춰"): on a phone the 4-number glass box (with 학습자)
+   was wider than the screen, and the hero copy grid's one column grew with it, so title, lead and box ran past the right edge.
+   The column now stays inside the hero padding (same side room as the cards below); on phones the box fills that width and the numbers share it */
+#intro .hero .copy{grid-template-columns:minmax(0,1fr)}
+#intro .hero .copy>*{min-width:0}
+#intro.P .hero .stats{width:100%!important}
+#intro.P .hero .stats>div{flex:1 1 auto;padding:0 10px!important}
+#intro.P .hero .stats>div:first-child{padding-left:0!important}
+#intro.P .hero .stats>div:last-child,#intro.P .hero .stats>div:has(+[hidden]){padding-right:0!important}
+#intro.P .hero .stats{padding:12px 14px!important}
+#intro.P .hero .stats>div{padding:0 7px!important}
+#intro.P .hero .stats>div:first-child{padding-left:0!important}
+#intro.P .hero .stats>div:last-child,#intro.P .hero .stats>div:has(+[hidden]){padding-right:0!important}
+#intro.P .hero .stats b{white-space:nowrap;font-size:min(23.5px,5.9vw)!important}
+#intro.P .hero .stats span{display:block;line-height:1.25;margin-top:3px;font-size:min(14.5px,3.45vw)!important}   /* narrow phones (320–360px): numbers and labels step down with the screen so four still fit */
+@media (max-width:340px){#intro.P .hero .stats{padding:12px 10px!important}#intro.P .hero .stats>div{padding:0 5px!important}#intro.P .hero .stats>div:first-child{padding-left:0!important}#intro.P .hero .stats>div:last-child,#intro.P .hero .stats>div:has(+[hidden]){padding-right:0!important}}
 /* HotelEng v2.0 adjustments on top of the shared PhasaKAO / SpeakWorld design (src/kao/) */
 /* title band: dotted world map with Korea's pin (kor-app tools/hero-map.mjs, code "he"); the round badge holds the department character */
 :root{--hmap:url(img/hero/map-he.svg);--hmapp:url(img/hero/mapp-he.svg)}
@@ -4172,7 +4257,7 @@ body{margin:0}
     <p class="foot rec hepriv"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>학습 기록은 이 기기에만 저장돼요. 앱을 더 좋게 만들려고 이름·이메일 없이 익명 사용 횟수만 보내요.</p>
     <div class="prefs" id="prefs"></div>
     <a class="hmlogo-a" href="http://hotel.jj.ac.kr" target="_blank" rel="noopener"><svg class="hmlogo" viewBox="0 0 800 211" role="img" aria-label="전주대학교 호텔경영학과 Dept. of Hotel Management, Jeonju University"><g class="b"><rect x="0" y="32" width="44" height="161"/><rect x="291" y="32" width="43" height="161"/></g><rect class="o" x="128" y="32" width="42" height="161"/><g class="l" fill="none" stroke-width="3"><path d="M44 113.5H128"/><path d="M170 33L230 110L291 33"/></g><g class="t"><text x="364" y="93" font-size="70" font-weight="700" letter-spacing="5">호텔경영학과</text><text x="366" y="136" font-size="23">Dept. of Hotel Management</text><text x="366" y="163" font-size="23">Jeonju University</text><text x="366" y="190" font-size="23">http://hotel.jj.ac.kr</text></g></svg></a>
-    <p class="ver">HotelEng v2.2.2 · 2026.12.05. · Copyleft</p>
+    <p class="ver">HotelEng v2.3.0 · 2026.12.05. · Copyleft</p>
   </div>
 </div>
-<script src="data.js?v=2.2.2"></script><script src="app.js?v=2.2.2"></script></body></html>
+<script src="data.js?v=2.3.0"></script><script src="app.js?v=2.3.0"></script></body></html>

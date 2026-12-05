@@ -402,7 +402,7 @@ def shell(head_extra, body_scripts, n_b):
 </div>
 {body_scripts}'''
 
-VERSION = "2.2.2"
+VERSION = "2.3.0"
 # v2.0 (RYU 2026-12-05): the screen design is PhasaKAO's (kor-app src/core + src/*.css, copied to src/kao/ — the shared SpeakWorld design of
 # 2026-11-30 … 2026-12-04: tabs, sticky band, title band, lesson head card, word cards, dialogue card, type scale, hover, …). Same order as kor-app build.js;
 # HotelEng's own parts (TOEIC, drills, help, stats, intro) come before core design.css, and src/he2.css (HotelEng adjustments) last.

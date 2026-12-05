@@ -1,4 +1,4 @@
-const HE_VER = "v2.2.2";
+const HE_VER = "v2.3.0";
 /* app-config (HotelEng v2.0): the values the shared PhasaKAO parts in src/kao/ read (stick, menu) */
 window.APPCFG = {
   app: "HotelEng",
@@ -1615,6 +1615,11 @@ function foot(){ return `<div class="foot"><div><b>HotelEng</b> · 호텔서비�
 function cta(){ return `<button type="button" class="btn pri" data-act="start">${esc(x.start)} ${ICON.arrow}</button>`; }
 /* v2.0 (= PhasaKAO v3.66 / SpeakWorld v1.47.0, RYU chose C): phone start button = floating yellow pill with a dark play dot */
 function ctaP(){ return `<button type="button" class="btn pri" data-act="start"><span class="bp">${ICON.play}</span><span>${esc(x.start)}</span></button>`; }
+/* v2.3.0 RYU 2026-12-05 "HotelEng 도 다른 앱과 일관성 있게 (캡슐…)": 설치 방법 + 시작하기 pinned to the bottom as one floating capsule
+   (= SpeakWorld v1.83.0 / PhasaKAO v3.88.0, CSS core design §72); the in-page start buttons (PC hero, iPad row, phone sticky, PC card) are gone */
+const DOCK_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
+function dock(){ const how = standalone ? "" : `<button type="button" class="btn dhow" data-act="how">${DOCK_IC}<span>설치 방법</span></button>`;
+  return `<div class="dock"><div class="dk-in">${how}<button type="button" class="btn pri dgo" data-act="start"><span class="bp">${ICON.play}</span><span>${esc(x.start)}</span></button></div></div>`; }
 function howBtn(cls){ return `<button type="button" class="btn ${cls}" data-act="how">${esc(x.how)}</button>`; }
 const img = (k, alt, cls, st) => `<img${cls ? ` class="${cls}"` : ""} src="${pic(k)}" alt="${esc(alt || "")}"${st ? ` style="${st}"` : ""}>`;
 
@@ -1629,7 +1634,7 @@ function phone(){ return `
  <div class="sec ihd"><div class="sh"><div><h2>설치 방법 <span class="kosub">앱 설치 · 음성 저장</span></h2></div></div></div>
  ${instBox("phone")}
  ${foot()}
- <div class="sticky">${ctaP()}</div>`; }
+ ${dock()}`; }
 function pad(){ return `
  <div class="hero">${img("heroPad", "", "bg")}
   <div class="tband"><div class="top">${brand()}<span class="nr">${free(false)}${cta()}</span></div></div>
@@ -1639,26 +1644,27 @@ function pad(){ return `
    <section class="ig hcard2"><div class="igh"><span class="igi">${BOOK}</span><div><h3>${esc(x.s2)}</h3><p>${esc(x.s2n)}</p></div></div><div class="igb">${how3()}${mascot()}</div></section>
    ${pass(false)}
   </div>
-  <div class="ctarow" style="margin-top:-8px">${howBtn("sec")}${cta()}</div>
-  <div style="display:grid;gap:12px"><h2 class="bh" style="font-size:1.25em">${esc(x.inside)}</h2>${menus()}</div>
+  <div class="sec tmenu"><div class="sh"><div><h2>${esc(x.inside)}</h2></div></div>${menus()}</div>
  </div>
  <div class="sec ihd"><div class="sh"><div><h2>설치 방법 <span class="kosub">앱 설치 · 음성 저장</span></h2></div></div></div>
  ${instBox("pad")}
- <div class="frow">${foot()}</div>`; }
+ <div class="frow">${foot()}</div>
+ ${dock()}`; }
 function pc(){ return `
  <div class="hero">${img("heroPc", "", "bg")}<span class="glow2"></span>
   <div class="tband"><div class="nav">${brand()}<span class="nm">${[0, 2, 6, 7].map(i => `<a href="#" data-area="${MENUS[i][0]}">${esc(MENUS[i][2])}</a>`).join("")}</span><span class="nr">${free(false)}${cta()}</span></div></div>
   <div class="hgrid">
-   <div class="copy">${heroCopy()}<div class="cta">${cta()}${howBtn("ghost")}</div></div>
+   <div class="copy">${heroCopy()}</div>
    <div class="passwrap">${pass(true)}</div>
   </div></div>
  <div class="band">
-  <div style="display:grid;gap:14px;align-content:start"><h2 class="bh">${esc(x.s2)}</h2><p style="margin:0;color:var(--mm);font-size:.92em">${esc(x.s2n)} ${esc(x.s1n)}</p>${how3()}${mascot()}</div>
-  <div><h2 class="bh" style="margin-bottom:12px">${esc(x.inside)}</h2>${menus()}<div class="gal">${img("g1", "와인 서비스 실습")}${img("g2", "콘래드 싱가포르 특강")}${img("g3", "호텔 인사담당자 모의 면접")}${img("g4", "프런트 PMS 실습")}${img("g5", "연회 테이블 세팅")}${img("g6", "코트야드 메리어트 잡섀도잉")}</div></div>
+  <div class="hblk" style="display:grid;gap:12px;align-content:start"><h2>${esc(x.s2)}</h2>${how3()}${mascot()}</div>
+  <div><h2 style="margin-bottom:12px">${esc(x.inside)}</h2>${menus()}<div class="gal">${img("g1", "와인 서비스 실습")}${img("g2", "콘래드 싱가포르 특강")}${img("g3", "호텔 인사담당자 모의 면접")}${img("g4", "프런트 PMS 실습")}${img("g5", "연회 테이블 세팅")}${img("g6", "코트야드 메리어트 잡섀도잉")}</div></div>
  </div>
  <div class="sec ihd"><div class="sh"><div><h2>설치 방법 <span class="kosub">앱 설치 · 음성 저장</span></h2></div></div></div>
  ${instBox("pc")}
- <div class="frow">${foot()}</div>`; }
+ <div class="frow">${foot()}</div>
+ ${dock()}`; }
 
 /* ---- show, redraw, close ---- */
 let box = null, curDev = null;
