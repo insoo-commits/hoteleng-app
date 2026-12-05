@@ -3,7 +3,7 @@
 
 /* ---- play row, A안 (RYU 2026-11-29, same in SpeakWorld·JeyCampus·PhasaKAO):
    PC·iPad one row = tabs · 묶음 재생(G) · 연속 재생(C) · … · 반복 · 배속 · ⌨; at rest both play buttons outlined, only the one playing filled.
-   Phones: tabs · 반복 · 배속 / 묶음 · 연속. The 가리기 checkboxes stay on their own row under it (문장보기 only). */
+   Phones: tabs · 반복 · 배속 / 묶음 · 연속. The 가리기 checkboxes stay on their own row under it (문장연습 only). */
 .kbbtn{display:none}
 #app .controls #ctlrep .tbtn{background:var(--sheet);border:1.5px solid var(--accent);color:var(--accent)}
 #app .controls #ctlrep[data-on="chain"] #playCont,#app .controls #ctlrep[data-on="bundle"] #playAll{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--sheet)!important}

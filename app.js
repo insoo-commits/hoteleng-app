@@ -1,4 +1,4 @@
-const HE_VER = "v2.0";
+const HE_VER = "v2.0.1";
 /* app-config (HotelEng v2.0): the values the shared PhasaKAO parts in src/kao/ read (stick, menu) */
 window.APPCFG = {
   app: "HotelEng",
@@ -790,7 +790,7 @@ function drawBand(b){
   lhPost(b);   // core lhead: head + settings = one card
 }
 
-/* ---------- sentence view (문장보기) ---------- */
+/* ---------- sentence view (문장연습) ---------- */
 /* v2.0 (RYU 2026-12-05): PhasaKAO / SpeakWorld look — word card (낱말카드: big headword, meaning, accent bar, examples as boxed rows with the
    speaker on the LEFT and the ※ key words as chips), the dialogue as ONE card (rows split by a hairline, speaker name pill, the 2nd speaker tinted),
    drills as rule cards. The data-say / data-v attributes are unchanged, so playback and the audio packs stay the same. */
@@ -918,7 +918,7 @@ function renderLearn(b){
   return [(b.ord || ["d", "w", "dr", "sm", "qa", "tq"]).map(k => parts[k]()), relBox(b), pnRow(b.code)];
 }
 
-/* ---------- word cards (주요단어) ---------- */
+/* ---------- word cards (단어카드) ---------- */
 async function playCard(c){
   if (c.classList.contains("now")) return stopPlay();
   stopPlay(); const tok = ++P.tok; c.classList.add("now");
@@ -967,7 +967,7 @@ async function playCardsAll(chain){
   stopPlay();
 }
 
-/* ---------- review quiz (복습퀴즈): 10 questions from the bundle's words ---------- */
+/* ---------- review quiz (확인퀴즈): 10 questions from the bundle's words ---------- */
 let quiz = null;
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function makeQuiz(b){
@@ -1002,13 +1002,13 @@ function quizEnd(){
   const r = R / (N || 1);   // department character on the result screen (RYU 2026-11-27)
   const qText = q => q.kind === "blank" ? q.blank.full : q.kind === "en" ? q.it.ko : q.it.en;
   return [h("div", {class: "qend"}, h("div", {class: "qringw"}, ring, h("div", {class: "qrt"}, h("b", null, pct + "%"), h("span", null, R + " / " + N))),
-      h("div", {class: "qmascot"}, h("img", {src: "img/intro/mascot.png", alt: "", width: 420, height: 337}), h("div", {class: "bub"}, r >= 0.9 ? "Excellent! 호텔리어 준비 완료예요." : r >= 0.6 ? "Good job! 틀린 단어만 한 번 더 봐요." : "Nice try! 문장보기로 한 번 더 듣고 다시 풀어 봐요."))),
+      h("div", {class: "qmascot"}, h("img", {src: "img/intro/mascot.png", alt: "", width: 420, height: 337}), h("div", {class: "bub"}, r >= 0.9 ? "Excellent! 호텔리어 준비 완료예요." : r >= 0.6 ? "Good job! 틀린 단어만 한 번 더 봐요." : "Nice try! 문장연습로 한 번 더 듣고 다시 풀어 봐요."))),
     wrong.length ? h("div", {class: "qwrong"}, h("h3", {class: "qz-sh"}, "다시 볼 문제"), wrong.map(q => h("div", {class: "qw", "data-say": q.it.en, "data-v": "f"}, spk(), h("span", null, qText(q)), h("b", null, q.a)))) : null,
     h("div", {class: "rowbtns", style: "justify-content:center"},
       wrong.length && wrong.length < N ? h("button", {class: "btn primary", type: "button", onclick: () => { stopPlay(); quiz = {code: quiz.code, again: 1, qs: wrong.map(q => Object.assign({}, q, {picked: null, opts: shuffle(q.opts)})), at: 0, right: 0}; render(); }}, "틀린 것만 다시") : null,
       h("button", {class: "btn" + (wrong.length && wrong.length < N ? "" : " primary"), type: "button", onclick: () => { stopPlay(); quiz = null; render(); }}, "다시 풀기"))];
 }
-/* 복습퀴즈 in the SpeakWorld v1.11.0 / PhasaKAO look (v2.0): head row = type pill + progress bar (green right, red wrong) + n/N + ✓ score;
+/* 확인퀴즈 in the SpeakWorld v1.11.0 / PhasaKAO look (v2.0): head row = type pill + progress bar (green right, red wrong) + n/N + ✓ score;
    question card (tint + accent bar + ask pill); choices numbered 1–4 with ✓ / ✕; after the answer a panel with the word, an example and 다음.
    PC: card left, choices right. Keys: 1–4 choose, Enter = next. */
 const QOK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1200,7 +1200,7 @@ for (const ev of ["input", "search", "change", "compositionend", "keyup"]) $("q"
    Keys go by e.code too, so they work with the Korean keyboard on. */
 const KEYS = [["Space", "일시정지 · 재개 (멈춰 있으면 묶음 듣기)"], ["C", "연속 듣기 (이 묶음부터 다음 묶음으로)"], ["G", "묶음 전체 듣기"], ["Esc", "정지"],
   ["← →", "이전 · 다음 문장"], ["< >  (, .)", "이전 · 다음 묶음"], ["1 ~ 5, 0", "반복 횟수 (0 = ∞)"], ["-  =  (또는 - +)", "느리게 · 빠르게 (×0.7 ~ ×1.5)"],
-  ["S W Q", "문장보기 · 주요단어 · 복습퀴즈"], ["?", "단축키 목록 열기 · 닫기"]];
+  ["S W Q", "문장연습 · 단어카드 · 확인퀴즈"], ["?", "단축키 목록 열기 · 닫기"]];
 function keyHelp(){
   const box = h("div", {id: "kbhelp", onclick: () => box.remove()},
     h("div", {class: "kbcard"}, h("b", null, "키보드 단축키"),
@@ -1506,7 +1506,7 @@ const x = {
  s1: "재생 설정", s1n: "공부하면서 언제든 바꿀 수 있어요. 이 기기에 저장됩니다.",
  pass: "내 학습 설정", rep: "반복", repN: "몇 번 들을지", spd: "배속", spdN: "느리게 · 빠르게", vol: "음량", volN: "작게 · 크게", theme: "화면", themeN: "밝기", th: ["자동", "밝게", "어둡게"], fz: "글자 크기", fzN: "읽기 편하게", listen: "들어 보기",
  start: "시작하기", how: "사용법",
- s2: "공부 방법", s2n: "모든 묶음은 세 가지 보기로 공부해요.", h3: [["문장보기", "대화·예문 듣고 따라 하기", "listen"], ["주요단어", "단어 카드로 뜻 익히기", "cards"], ["복습퀴즈", "10문제로 확인", "quiz"]], h3k: ["S", "W", "Q"],
+ s2: "공부 방법", s2n: "모든 묶음은 세 가지 보기로 공부해요.", h3: [["문장연습", "대화·예문 듣고 따라 하기", "listen"], ["단어카드", "단어 카드로 뜻 익히기", "cards"], ["확인퀴즈", "10문제로 확인", "quiz"]], h3k: ["S", "W", "Q"],
  inside: "메뉴", learn: "호텔 영어", live: "시험·취업",
  it: "HotelEng를 홈 화면에 추가", itn: "앱처럼 전체 화면으로 열리고, 음성을 저장하면 인터넷 없이도 들을 수 있어요. 앱 스토어는 필요 없어요.", det: "지금 쓰는 기기",
  dlt: "내려받기", dla: "앱 설치", dlad: "다른 앱처럼 전체 화면으로 열려요.", inst: "설치", seehow: "방법 보기",
