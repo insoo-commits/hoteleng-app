@@ -473,3 +473,16 @@ html body #intro#intro#intro .igh p{font-size:var(--c-s)!important}   /* card sm
 #intro.D .hblk .hstep .hico{grid-row:span 2;width:52px;height:52px;margin:0}
 #intro.D .hblk .hstep .k{left:auto;right:8px;top:8px}
 #intro.D .hblk .hstep+.hstep::before{left:-7px;top:50%;transform:translateY(-50%) rotate(45deg)}
+/* RYU 2026-12-05 "나라이름과 인원수 크기 등 영역별 글자 크기 확인" (Jey iPad landscape): the PC sizes here are divided by the PC page zoom 1.1,
+   but a touch screen wide enough for the PC layout (iPad landscape) has no zoom, so every card text came out ~9% small (Korean name 13.6).
+   Touch screens use the iPad row of the size table instead */
+@media (hover:none),(pointer:coarse){
+ #intro.D{--c-t:calc(20.5px * var(--fz,1));--c-i:calc(17px * var(--fz,1));--c-s:calc(16px * var(--fz,1));--c-d:calc(15px * var(--fz,1));--s-h:calc(25px * var(--fz,1));--s-k:calc(18.5px * var(--fz,1))}
+}
+/* RYU 2026-12-05 "아이콘 크기 차이가 큼": every card icon box the same size as the settings gear box (50×56, icon 26) */
+html body #intro#intro .igi{width:50px;height:56px;border-radius:12px}
+html body #intro#intro .igi svg{width:26px;height:26px}
+/* RYU 2026-12-05 iPad: 공부 방법 card wide enough for its one-line note (settings card keeps room for its pills) */
+#intro.T .duo{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
+#intro.T .duo>.hcard2 .igh p{white-space:nowrap}
+#intro.T .pass .seg button{white-space:nowrap;padding-inline:5px!important;min-width:0}
