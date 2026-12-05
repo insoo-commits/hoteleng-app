@@ -2631,6 +2631,10 @@ html body #intro#intro.D .tband .freepill{height:32px!important;padding:0 13px!i
 html body #intro#intro#intro .pass .seg{padding:3px!important}
 html body #intro#intro#intro .pass .seg button{padding-top:4px!important;padding-bottom:4px!important;line-height:1.65!important;min-height:0!important}
 html body #intro#intro:not(.P) .tband .brand .bko{display:inline}
+/* v2.5.0 RYU 2026-12-06 "폰에서는 앞의 인사 어순 등 구분이 중복되므로 버튼 모양 삭제" (SpeakWorld v1.89.0, KAO v3.95.0, Jey v1.107.0):
+   phone menu tiles drop the left badge box — the title already says it. PC/iPad keep it. */
+html body #intro.P#intro.P .menus .mt .g{display:none}
+html body #intro.P#intro.P .menus .mt{padding:9px 12px}
 
 /* ===== v1.79 (RYU 2026-11-30): SpeakWorld / JeyCampus improvements brought over. Loaded last. ===== */
 
@@ -4284,7 +4288,7 @@ body{margin:0}
     <p class="foot rec hepriv"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>학습 기록은 이 기기에만 저장돼요. 앱을 더 좋게 만들려고 이름·이메일 없이 익명 사용 횟수만 보내요.</p>
     <div class="prefs" id="prefs"></div>
     <a class="hmlogo-a" href="http://hotel.jj.ac.kr" target="_blank" rel="noopener"><svg class="hmlogo" viewBox="0 0 800 211" role="img" aria-label="전주대학교 호텔경영학과 Dept. of Hotel Management, Jeonju University"><g class="b"><rect x="0" y="32" width="44" height="161"/><rect x="291" y="32" width="43" height="161"/></g><rect class="o" x="128" y="32" width="42" height="161"/><g class="l" fill="none" stroke-width="3"><path d="M44 113.5H128"/><path d="M170 33L230 110L291 33"/></g><g class="t"><text x="364" y="93" font-size="70" font-weight="700" letter-spacing="5">호텔경영학과</text><text x="366" y="136" font-size="23">Dept. of Hotel Management</text><text x="366" y="163" font-size="23">Jeonju University</text><text x="366" y="190" font-size="23">http://hotel.jj.ac.kr</text></g></svg></a>
-    <p class="ver">HotelEng v2.4.3 · 2026.12.05. · Copyleft</p>
+    <p class="ver">HotelEng v2.5.0 · 2026.12.06. · Copyleft</p>
   </div>
 </div>
-<script src="data.js?v=2.4.3"></script><script src="app.js?v=2.4.3"></script></body></html>
+<script src="data.js?v=2.5.0"></script><script src="app.js?v=2.5.0"></script></body></html>
