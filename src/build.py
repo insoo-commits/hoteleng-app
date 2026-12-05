@@ -376,9 +376,9 @@ def shell(head_extra, body_scripts, n_b):
     </div></div>
     <div class="controls" id="controls">
       <div class="seg" role="group" aria-label="학습 방식">
-        <button data-mode="learn" id="m-learn" type="button" aria-pressed="true"><span class="ll">문장보기</span><span class="sl">문장</span><kbd class="kc">S</kbd></button>
-        <button data-mode="cards" id="m-cards" type="button" aria-pressed="false"><span class="ll">주요단어</span><span class="sl">단어</span><kbd class="kc">W</kbd></button>
-        <button data-mode="quiz" id="m-quiz" type="button" aria-pressed="false"><span class="ll">복습퀴즈</span><span class="sl">퀴즈</span><kbd class="kc">Q</kbd></button>
+        <button data-mode="learn" id="m-learn" type="button" aria-pressed="true"><span class="ll">문장연습</span><span class="sl">문장</span><kbd class="kc">S</kbd></button>
+        <button data-mode="cards" id="m-cards" type="button" aria-pressed="false"><span class="ll">단어카드</span><span class="sl">단어</span><kbd class="kc">W</kbd></button>
+        <button data-mode="quiz" id="m-quiz" type="button" aria-pressed="false"><span class="ll">확인퀴즈</span><span class="sl">퀴즈</span><kbd class="kc">Q</kbd></button>
       </div>
       <div class="opts"><label class="ctl crep"><span>반복<kbd class="kc">1~5</kbd></span><svg class="rpi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><select id="repSel" class="bsel" aria-label="반복"><option value="1">1회</option><option value="2">2회</option><option value="3">3회</option><option value="4">4회</option><option value="5">5회</option><option value="0">∞</option></select></label>
       <label class="ctl"><span>배속<kbd class="kc">±</kbd></span><select id="rateSel" class="bsel" aria-label="배속"><option value="0.7">×0.7</option><option value="0.8">×0.8</option><option value="0.9">×0.9</option><option value="1">×1.0</option><option value="1.1">×1.1</option><option value="1.2">×1.2</option><option value="1.3">×1.3</option><option value="1.4">×1.4</option><option value="1.5">×1.5</option></select></label></div>
@@ -402,7 +402,7 @@ def shell(head_extra, body_scripts, n_b):
 </div>
 {body_scripts}'''
 
-VERSION = "2.0"
+VERSION = "2.0.1"
 # v2.0 (RYU 2026-12-05): the screen design is PhasaKAO's (kor-app src/core + src/*.css, copied to src/kao/ — the shared SpeakWorld design of
 # 2026-11-30 … 2026-12-04: tabs, sticky band, title band, lesson head card, word cards, dialogue card, type scale, hover, …). Same order as kor-app build.js;
 # HotelEng's own parts (TOEIC, drills, help, stats, intro) come before core design.css, and src/he2.css (HotelEng adjustments) last.
