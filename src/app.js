@@ -121,25 +121,31 @@ function kenv(key, url){ if (KENV[key]) return KENV[key];
   }).catch(() => null);
   return KENV[key]; }
 function karaEl(){ const n = document.querySelector(".now"); if (!n) return null; const ks = n.querySelectorAll(".k"), ix = n.dataset.say2 ? KIDX : 0; return ks[Math.min(ix, ks.length - 1)] || null; }
-function karaMap(t){ if (t._km && t._kmt === t.textContent) return t._km; const g = []; let tot = 0; const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
+/* v2.8.0 (RYU 2026-12-06, as SpeakWorld v1.96.0): the glow moves word by word and slides to the next word in about 0.15 s */
+function karaMap(t){ if (t._km && t._kmt === t.textContent) return t._km; const g = [], W = []; let tot = 0, cur = null; const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
   for (let nd; (nd = w.nextNode());){ const s = nd.nodeValue, parts = KSEG ? [...KSEG.segment(s)].map(x => [x.index, x.segment]) : [...s].map((c, i) => [i, c]);
-    for (const [i, c] of parts){ const wt = /^\s+$/.test(c) ? .35 : /^[\p{P}\p{S}]+$/u.test(c) ? .15 : 1; g.push({nd, i, l: c.length, a: tot, b: tot + wt}); tot += wt; } }
-  t._km = {g, tot: tot || 1}; t._kmt = t.textContent; return t._km; }
-function karaOff(t){ if (!t) return; t.classList.remove("kara"); t.style.removeProperty("--kx"); t.style.removeProperty("--ky"); t.style.removeProperty("--ka"); }
+    for (const [i, c] of parts){ const sp = /^\s+$/.test(c), pu = /^[\p{P}\p{S}]+$/u.test(c), wt = sp ? .35 : pu ? .15 : 1, q = {nd, i, l: c.length, a: tot, b: tot + wt}; g.push(q);
+      if (sp) cur = null; else if (!cur){ cur = {s: q, e: q, a: q.a}; W.push(cur); } else cur.e = q;
+      tot += wt; } }
+  for (let k = 0; k < W.length; k++) W[k].b2 = k + 1 < W.length ? W[k + 1].a : tot;   // the space after a word counts as its time
+  t._km = {g, W, tot: tot || 1}; t._kmt = t.textContent; return t._km; }
+function karaOff(t){ if (!t) return; t.classList.remove("kara"); t.style.removeProperty("--kx"); t.style.removeProperty("--ky"); t.style.removeProperty("--ka"); t.style.removeProperty("--kw"); }
 function kara(key, url, a, alive){ const gen = ++KGEN; document.querySelectorAll(".kara").forEach(karaOff);
-  let env = null, x = null, y = null, al = 0, last = null; kenv(key, url).then(r => { env = r; }); const rng = document.createRange();
+  let env = null, x = null, y = null, kw = 0, mv = null, al = 0, last = null; kenv(key, url).then(r => { env = r; }); const rng = document.createRange();
   const step = () => { if (gen !== KGEN){ if (last && last !== karaEl()) karaOff(last); return; }
     const t = karaEl(); if (last && last !== t) karaOff(last); last = t;
     if (!alive() || a.ended){ karaOff(t); return; }
     if (t && a.duration){ const ct = a.currentTime; let p;
       if (env){ const f = Math.min(env.n, Math.max(0, Math.floor(ct * 100))); p = env.cum[f] / env.tot; } else p = Math.min(1, Math.max(0, (ct - .22) / Math.max(.3, a.duration - .95)));
       al += ((p > 0 && p < 1 && !a.paused ? 1 : 0) - al) * .18;
-      const m = karaMap(t), pos = p * m.tot, c = m.g.find(q => q.b > pos) || m.g[m.g.length - 1];
-      if (c){ try { rng.setStart(c.nd, c.i); rng.setEnd(c.nd, c.i + c.l);
-        const r = rng.getClientRects()[0] || rng.getBoundingClientRect(), tr = t.getBoundingClientRect(), sc = t.offsetWidth && tr.width ? t.offsetWidth / tr.width : 1;
-        const fr = Math.min(1, Math.max(0, (pos - c.a) / Math.max(.01, c.b - c.a))), tx = (r.left + r.width * fr - tr.left) * sc, ty = (r.top + r.height / 2 - tr.top) * sc;
-        if (x === null || Math.abs(ty - y) > 4){ x = tx; y = ty; } else x += (tx - x) * .15;
-        t.classList.add("kara"); t.style.setProperty("--kx", x.toFixed(1) + "px"); t.style.setProperty("--ky", y.toFixed(1) + "px"); t.style.setProperty("--ka", al.toFixed(3)); } catch (e) {} } }
+      const m = karaMap(t), pos = p * m.tot, wd = m.W.find(q => q.b2 > pos) || m.W[m.W.length - 1];
+        if (wd){ try { rng.setStart(wd.s.nd, wd.s.i); rng.setEnd(wd.e.nd, wd.e.i + wd.e.l);
+          const rs = rng.getClientRects(), r = rs[0] || rng.getBoundingClientRect(), tr = t.getBoundingClientRect(), sc = t.offsetWidth && tr.width ? t.offsetWidth / tr.width : 1;
+          let L = r.left, R = r.right; for (const q of rs) if (Math.abs(q.top - r.top) < 2){ L = Math.min(L, q.left); R = Math.max(R, q.right); }
+          const tx = ((L + R) / 2 - tr.left) * sc, ty = (r.top + r.height / 2 - tr.top) * sc, tw = (R - L) * sc, now = performance.now();
+          if (x === null){ x = tx; y = ty; kw = tw; mv = null; } else if (!mv || mv.w !== wd) mv = {w: wd, t0: now, x0: x, y0: y, w0: kw};
+          if (mv){ const u = Math.min(1, (now - mv.t0) / 150), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; x = mv.x0 + (tx - mv.x0) * e; y = mv.y0 + (ty - mv.y0) * e; kw = mv.w0 + (tw - mv.w0) * e; }
+          t.classList.add("kara"); t.style.setProperty("--kx", x.toFixed(1) + "px"); t.style.setProperty("--ky", y.toFixed(1) + "px"); t.style.setProperty("--kw", (kw / 2).toFixed(1) + "px"); t.style.setProperty("--ka", al.toFixed(3)); } catch (e) {} } }
     requestAnimationFrame(step); };
   requestAnimationFrame(step); }
 function speakOne(text, v){
