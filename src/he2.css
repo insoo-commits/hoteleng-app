@@ -9,7 +9,12 @@
 #app .line.cl .lm>.turn+.turn{margin-top:10px}
 #ctlrep[hidden],#kbinfo[hidden],#band[hidden],#controls[hidden],#classRow[hidden]{display:none!important}
 /* 가리기 row (HotelEng's own): under the settings row, centred, small and grey */
-#app #controls .class-row{order:20;flex:1 0 100%;width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;font-size:var(--ts-sm,14px);color:var(--muted)}
+#app #controls .class-row{order:20;flex:1 0 100%;width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;font-size:calc(var(--ts-sm,14px) / var(--tzn,1));color:var(--muted)}
+/* RYU 2026-12-06 "체크박스 부분은 글씨가 크다": the 가리기 row is #controls text, so ÷ --tzn like the buttons next to it (type scale --ts-sm, 15 seen on PC; was 19.5) */
+/* RYU 2026-12-06 "하단은 world에 따라 심플하게" (= SpeakWorld): the page bottom keeps only 화면 · 글자 크기 · 첫 화면 and the learning-record line.
+   Voice note, mp3 download and the department logo are on the intro page (.dlp stays in the page, hidden: the intro's audio button presses its link). */
+#app .fbox>#voiceNote,#app .fbox>.dlp,#app .fbox>.hmlogo-a{display:none!important}
+#app .fbox>.prefs{flex-wrap:wrap!important;justify-content:center;row-gap:10px!important}   /* phone: 첫 화면 goes to its own line under 화면 · 글자 크기, as SpeakWorld */
 /* word card front: the level (초급 · 중급 · 실무) small and grey under the pronunciation */
 #app .wcard .fr>.hn{color:var(--muted);font-weight:500;font-size:var(--ts-cap,13px)}
 /* intro (= PhasaKAO / SpeakWorld): start and install buttons one yellow #F2B200 with dark text (RYU 2026-12-02); phone start = floating pill (RYU chose C) */

@@ -5,8 +5,8 @@
 /* PC: content as wide as PhasaKAO / PhasaLAO (about 1258px on a 1440px screen) */
 /* sticky menu: only the menu row, where and as big as the page's own menu (RYU 2026-11-27) */
 /* bottom row: 글자 크기 · 화면 · HOME */
-.pb.phome{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);font-weight:700;background:var(--sheet);letter-spacing:.04em}
-.pb.phome .hico{display:inline-flex}.pb.phome svg{width:15px;height:15px}
+.pb.phome{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;color:var(--ink);font-weight:400;background:var(--sheet);padding:5px 14px}
+.pb.phome img{width:18px;height:18px;border-radius:5px;display:block}
 .svbox{max-width:640px;margin:0 auto;width:100%}
 /* ※ notes on the right (RYU 2026-11-27, same as the other apps) */
 /* help pages: page title, lead box, numbered colour boxes (PhasaKAO v2.77) */

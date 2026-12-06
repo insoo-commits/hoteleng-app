@@ -2034,8 +2034,8 @@ body:not(.show-lis) .tq.p34 .tqs,body:not(.show-lis) .tq.p34 .topt .ot{filter:no
 /* PC: content as wide as PhasaKAO / PhasaLAO (about 1258px on a 1440px screen) */
 /* sticky menu: only the menu row, where and as big as the page's own menu (RYU 2026-11-27) */
 /* bottom row: 글자 크기 · 화면 · HOME */
-.pb.phome{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);font-weight:700;background:var(--sheet);letter-spacing:.04em}
-.pb.phome .hico{display:inline-flex}.pb.phome svg{width:15px;height:15px}
+.pb.phome{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;color:var(--ink);font-weight:400;background:var(--sheet);padding:5px 14px}
+.pb.phome img{width:18px;height:18px;border-radius:5px;display:block}
 .svbox{max-width:640px;margin:0 auto;width:100%}
 /* ※ notes on the right (RYU 2026-11-27, same as the other apps) */
 /* help pages: page title, lead box, numbered colour boxes (PhasaKAO v2.77) */
@@ -4213,7 +4213,12 @@ html body #app#app#app#app .lh #band .brow.bh .bh-pick,html body #app#app#app#ap
 #app .line.cl .lm>.turn+.turn{margin-top:10px}
 #ctlrep[hidden],#kbinfo[hidden],#band[hidden],#controls[hidden],#classRow[hidden]{display:none!important}
 /* 가리기 row (HotelEng's own): under the settings row, centred, small and grey */
-#app #controls .class-row{order:20;flex:1 0 100%;width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;font-size:var(--ts-sm,14px);color:var(--muted)}
+#app #controls .class-row{order:20;flex:1 0 100%;width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;font-size:calc(var(--ts-sm,14px) / var(--tzn,1));color:var(--muted)}
+/* RYU 2026-12-06 "체크박스 부분은 글씨가 크다": the 가리기 row is #controls text, so ÷ --tzn like the buttons next to it (type scale --ts-sm, 15 seen on PC; was 19.5) */
+/* RYU 2026-12-06 "하단은 world에 따라 심플하게" (= SpeakWorld): the page bottom keeps only 화면 · 글자 크기 · 첫 화면 and the learning-record line.
+   Voice note, mp3 download and the department logo are on the intro page (.dlp stays in the page, hidden: the intro's audio button presses its link). */
+#app .fbox>#voiceNote,#app .fbox>.dlp,#app .fbox>.hmlogo-a{display:none!important}
+#app .fbox>.prefs{flex-wrap:wrap!important;justify-content:center;row-gap:10px!important}   /* phone: 첫 화면 goes to its own line under 화면 · 글자 크기, as SpeakWorld */
 /* word card front: the level (초급 · 중급 · 실무) small and grey under the pronunciation */
 #app .wcard .fr>.hn{color:var(--muted);font-weight:500;font-size:var(--ts-cap,13px)}
 /* intro (= PhasaKAO / SpeakWorld): start and install buttons one yellow #F2B200 with dark text (RYU 2026-12-02); phone start = floating pill (RYU chose C) */
@@ -4288,7 +4293,7 @@ body{margin:0}
     <p class="foot rec hepriv"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>학습 기록은 이 기기에만 저장돼요. 앱을 더 좋게 만들려고 이름·이메일 없이 익명 사용 횟수만 보내요.</p>
     <div class="prefs" id="prefs"></div>
     <a class="hmlogo-a" href="http://hotel.jj.ac.kr" target="_blank" rel="noopener"><svg class="hmlogo" viewBox="0 0 800 211" role="img" aria-label="전주대학교 호텔경영학과 Dept. of Hotel Management, Jeonju University"><g class="b"><rect x="0" y="32" width="44" height="161"/><rect x="291" y="32" width="43" height="161"/></g><rect class="o" x="128" y="32" width="42" height="161"/><g class="l" fill="none" stroke-width="3"><path d="M44 113.5H128"/><path d="M170 33L230 110L291 33"/></g><g class="t"><text x="364" y="93" font-size="70" font-weight="700" letter-spacing="5">호텔경영학과</text><text x="366" y="136" font-size="23">Dept. of Hotel Management</text><text x="366" y="163" font-size="23">Jeonju University</text><text x="366" y="190" font-size="23">http://hotel.jj.ac.kr</text></g></svg></a>
-    <p class="ver">HotelEng v2.6.0 · 2026.12.06. · Copyleft</p>
+    <p class="ver">HotelEng v2.6.1 · 2026.12.06. · Copyleft</p>
   </div>
 </div>
-<script src="data.js?v=2.6.0"></script><script src="app.js?v=2.6.0"></script></body></html>
+<script src="data.js?v=2.6.1"></script><script src="app.js?v=2.6.1"></script></body></html>

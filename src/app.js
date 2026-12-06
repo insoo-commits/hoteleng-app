@@ -945,8 +945,8 @@ function applyPrefs(){
   box.replaceChildren(
     seg("화면", [["auto", "자동"], ["light", "☀ 밝게"], ["dark", "☾ 어둡게"]], S.theme || "auto", v => S.theme = v),   // v1.79: theme first, like SpeakWorld
     seg("글자 크기", [[0.9, "A−"], [1, "A"], [1.15, "A+"], [1.3, "A++"]], S.fz || 1, v => S.fz = v),
-    h("button", {type: "button", class: "pb phome", title: "HotelEng 첫 화면", onclick: () => goHome()}, h("span", {class: "hico", "aria-hidden": "true"}), "HOME"));
-  box.querySelector(".hico").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>';
+    // RYU 2026-12-06 "하단은 world에 따라 심플하게": the HOME button = SpeakWorld's "SpeakWorld 첫 화면" pill (app icon + name)
+    h("button", {type: "button", class: "pb phome", title: "HotelEng 첫 화면", onclick: () => goHome()}, h("img", {src: "icon-192.png", alt: ""}), "HotelEng 첫 화면"));
 }
 function goHome(){ stopPlay(); if (window.HE && window.HE.intro){ window.HE.intro(); return; } go(ORDER[0]); setTimeout(() => scrollTo(0, 0), 60); }
 applyPrefs();
