@@ -106,6 +106,42 @@ function gap(ms){
   });
 }
 function quiet(){ if (synth) try { synth.cancel(); if (synth.paused) synth.resume(); } catch (e) {} try { AEL.onended = AEL.onerror = null; AEL.loop = false; AEL.pause(); } catch (e) {} const f = CUR_END; CUR_END = null; if (f) f(); }
+/* v2.7.0 (RYU 2026-12-06, as SpeakWorld v1.94 / PhasaKAO v3.97): the English text (.k) of the playing line turns blue and a soft
+   highlighter glow follows the part being read: the clip is decoded once to find where the voice is, and the voiced time is spread
+   over the letters (spaces and punctuation count little). Colour only (CSS background with --kx/--ky/--ka in he2.css), nothing moves. */
+const KENV = {}; let KCTX = null, KGEN = 0, KIDX = 0;
+const KSEG = (() => { try { return new Intl.Segmenter("en", {granularity: "grapheme"}); } catch (e) { return null; } })();
+function kenv(key, url){ if (KENV[key]) return KENV[key];
+  KENV[key] = fetch(url).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => { if (!KCTX){ const C = window.OfflineAudioContext || window.webkitOfflineAudioContext; KCTX = new C(1, 1, 24000); } const pr = KCTX.decodeAudioData(b, ok, no); if (pr && pr.then) pr.then(ok, no); })).then(ab => {
+    const d = ab.getChannelData(0), fl = Math.round(ab.sampleRate * .01), n = Math.floor(d.length / fl), e = new Float32Array(n); let mx = 0;
+    for (let i = 0; i < n; i++){ let s2 = 0; for (let j = i * fl, J = j + fl; j < J; j++) s2 += d[j] * d[j]; e[i] = Math.sqrt(s2 / fl); if (e[i] > mx) mx = e[i]; }
+    const v = new Uint8Array(n); for (let i = 0; i < n; i++) v[i] = e[i] > mx * .1 ? 1 : 0;
+    for (let i = 0; i < n;){ if (v[i]){ i++; continue; } let j = i; while (j < n && !v[j]) j++; if (i > 0 && j < n && j - i < 9) for (let q = i; q < j; q++) v[q] = 1; i = j; }
+    const cum = new Float32Array(n + 1); for (let i = 0; i < n; i++) cum[i + 1] = cum[i] + v[i]; return {cum, tot: cum[n] || 1, n};
+  }).catch(() => null);
+  return KENV[key]; }
+function karaEl(){ const n = document.querySelector(".now"); if (!n) return null; const ks = n.querySelectorAll(".k"), ix = n.dataset.say2 ? KIDX : 0; return ks[Math.min(ix, ks.length - 1)] || null; }
+function karaMap(t){ if (t._km && t._kmt === t.textContent) return t._km; const g = []; let tot = 0; const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
+  for (let nd; (nd = w.nextNode());){ const s = nd.nodeValue, parts = KSEG ? [...KSEG.segment(s)].map(x => [x.index, x.segment]) : [...s].map((c, i) => [i, c]);
+    for (const [i, c] of parts){ const wt = /^\s+$/.test(c) ? .35 : /^[\p{P}\p{S}]+$/u.test(c) ? .15 : 1; g.push({nd, i, l: c.length, a: tot, b: tot + wt}); tot += wt; } }
+  t._km = {g, tot: tot || 1}; t._kmt = t.textContent; return t._km; }
+function karaOff(t){ if (!t) return; t.classList.remove("kara"); t.style.removeProperty("--kx"); t.style.removeProperty("--ky"); t.style.removeProperty("--ka"); }
+function kara(key, url, a, alive){ const gen = ++KGEN; document.querySelectorAll(".kara").forEach(karaOff);
+  let env = null, x = null, y = null, al = 0, last = null; kenv(key, url).then(r => { env = r; }); const rng = document.createRange();
+  const step = () => { if (gen !== KGEN){ if (last && last !== karaEl()) karaOff(last); return; }
+    const t = karaEl(); if (last && last !== t) karaOff(last); last = t;
+    if (!alive() || a.ended){ karaOff(t); return; }
+    if (t && a.duration){ const ct = a.currentTime; let p;
+      if (env){ const f = Math.min(env.n, Math.max(0, Math.floor(ct * 100))); p = env.cum[f] / env.tot; } else p = Math.min(1, Math.max(0, (ct - .22) / Math.max(.3, a.duration - .95)));
+      al += ((p > 0 && p < 1 && !a.paused ? 1 : 0) - al) * .18;
+      const m = karaMap(t), pos = p * m.tot, c = m.g.find(q => q.b > pos) || m.g[m.g.length - 1];
+      if (c){ try { rng.setStart(c.nd, c.i); rng.setEnd(c.nd, c.i + c.l);
+        const r = rng.getClientRects()[0] || rng.getBoundingClientRect(), tr = t.getBoundingClientRect(), sc = t.offsetWidth && tr.width ? t.offsetWidth / tr.width : 1;
+        const fr = Math.min(1, Math.max(0, (pos - c.a) / Math.max(.01, c.b - c.a))), tx = (r.left + r.width * fr - tr.left) * sc, ty = (r.top + r.height / 2 - tr.top) * sc;
+        if (x === null || Math.abs(ty - y) > 4){ x = tx; y = ty; } else x += (tx - x) * .15;
+        t.classList.add("kara"); t.style.setProperty("--kx", x.toFixed(1) + "px"); t.style.setProperty("--ky", y.toFixed(1) + "px"); t.style.setProperty("--ka", al.toFixed(3)); } catch (e) {} } }
+    requestAnimationFrame(step); };
+  requestAnimationFrame(step); }
 function speakOne(text, v){
   return new Promise(res => {
     const done = () => { if (CUR_END === done) CUR_END = null; res(); };
@@ -113,7 +149,7 @@ function speakOne(text, v){
     const src = AUD[clipKey(text, v)];
     if (src){
       const play = url => { if (CUR_END !== done) return; if (!url) return tts();
-        AEL.ontimeupdate = null; AEL.loop = false; AEL.src = url; AEL.playbackRate = +S.rate || 1; AEL.onended = AEL.onerror = done; AEL.play().catch(done); };
+        AEL.ontimeupdate = null; AEL.loop = false; AEL.src = url; AEL.playbackRate = +S.rate || 1; AEL.onended = AEL.onerror = done; AEL.play().catch(done); if (!/[\uAC00-\uD7A3]/.test(text) && url.slice(0, 5) !== "data:") kara(src, url, AEL, () => CUR_END === done); };
       if (src.slice(0, 5) === "data:") return play(src);
       const id = src.slice(0, src.indexOf(".")), now = AP.now(id);
       if (now) return play(now);
@@ -216,6 +252,7 @@ async function playEls(els, chain, loop){
     for (let k = 0; k < (P.hold ? repN(true) : repN(one)); k++){
       for (let j = 0; j < sg.length; j++){
         showPlayer(((P.hold || one) && repN(true) === Infinity ? "∞ · " : "") + sg[j][1], i + 1, els.length);
+        KIDX = j;   // v2.7.0: which English line of a pair the glow follows
         if (!(await say(tok, sg[j][1], sg[j][0]))) return;
         if (P.skip) break;
         if (j < sg.length - 1){ await gap(150); if (!(await waitPause(tok))) return; }
