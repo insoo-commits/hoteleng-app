@@ -55,3 +55,8 @@ html body #app#app#app#app .now .k{color:var(--a2,var(--now-bar))!important}
 html body #app#app#app#app .kara{background-image:radial-gradient(ellipse max(calc(var(--kw,1.4em) + .9em),1.7em) .72em at var(--kx,0) var(--ky,0),rgba(255,212,0,calc(.8*var(--ka,0))),rgba(255,212,0,calc(.45*var(--ka,0))) 40%,transparent 100%);background-repeat:no-repeat}
 :root[data-theme="dark"] body #app#app#app#app .kara{background-image:radial-gradient(ellipse max(calc(var(--kw,1.4em) + .9em),1.7em) .72em at var(--kx,0) var(--ky,0),rgba(255,200,0,calc(.5*var(--ka,0))),rgba(255,200,0,calc(.25*var(--ka,0))) 40%,transparent 100%)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body #app#app#app#app .kara{background-image:radial-gradient(ellipse max(calc(var(--kw,1.4em) + .9em),1.7em) .72em at var(--kx,0) var(--ky,0),rgba(255,200,0,calc(.5*var(--ka,0))),rgba(255,200,0,calc(.25*var(--ka,0))) 40%,transparent 100%)}}
+
+/* v2.11.0 (RYU 2026-12-07): 확인 문제 — a quoted word ‘…’ stays inline in the sentence, bold in the app colour (same as SW/KAO/Jey),
+   not a pink box on its own line (a global .qw rule leaked in; the question text container was a flex column). */
+html body #app#app#app#app#app .qa .qq>div:not(.exn){display:block!important}
+html body #app#app#app#app#app .qa .qq .qw{display:inline!important;background:none!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;color:var(--accent)!important;font-weight:700!important;font-size:inherit!important}

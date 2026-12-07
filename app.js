@@ -1,4 +1,4 @@
-const HE_VER = "v2.10.0";
+const HE_VER = "v2.11.0";
 /* app-config (HotelEng v2.0): the values the shared PhasaKAO parts in src/kao/ read (stick, menu) */
 window.APPCFG = {
   app: "HotelEng",
@@ -879,7 +879,7 @@ function qaText(t){ const out = []; let i = 0; const re = /["“]([^"”]+)["”
   out.push(t.slice(i)); return out.filter(x => x !== ""); }
 function qaBox(q, n){
   const a = h("div", {class: "a", hidden: true}, q[1]);
-  return h("div", {class: "qa"}, h("div", {class: "qq"}, h("div", {class: "exn"}, String(n + 1)), h("div", null, qaText(q[0]))),
+  return h("div", {class: "qa", onclick: ev => { if (!ev.target.closest("button")) { const bt = ev.currentTarget.querySelector(".qr .btn"); if (bt) bt.click(); } }}, h("div", {class: "qq"}, h("div", {class: "exn"}, String(n + 1)), h("div", null, qaText(q[0]))),
     h("div", {class: "qr"}, a, h("button", {class: "btn", type: "button", onclick: ev => { a.hidden = !a.hidden; ev.currentTarget.textContent = a.hidden ? "정답 보기" : "정답 숨기기"; }}, "정답 보기")));
 }
 /* TOEIC: [part, question, [choices], answer index, explanation, script?]  Part 1–4 are listening: text hidden until 듣기 문제 영어 보기 */
@@ -924,7 +924,7 @@ function tqBox(q, n){
 function relBox(b){
   const rel = (b.rel || []).filter(c => at.has(c)); if (!rel.length) return null;
   return h("div", {class: "relbox"}, h("div", {class: "relhd"}, "관련 묶음"),
-    rel.map(c => h("button", {class: "relrow", type: "button", onclick: () => go(c)}, h("span", {class: "rc"}, ...ordTag(c)), h("span", null, B[c].t), B[c].en ? h("span", {class: "ddo"}, B[c].en) : null)));
+    h("div", {class: "rellist"}, rel.map(c => h("button", {class: "relrow", type: "button", onclick: () => go(c)}, h("span", {class: "rc"}, ...ordTag(c)), h("span", null, B[c].t), B[c].en ? h("span", {class: "ddo"}, B[c].en) : null))));   // rows in one card (rellist, RYU 2026-12-07)
 }
 /* previous / next bundle: pale tiles with a round arrow on the outer side (as PhasaKAO / SpeakWorld v1.14.0) */
 function pnRow(code){
