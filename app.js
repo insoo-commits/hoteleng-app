@@ -1,4 +1,4 @@
-const HE_VER = "v2.8.0";
+const HE_VER = "v2.8.1";
 /* app-config (HotelEng v2.0): the values the shared PhasaKAO parts in src/kao/ read (stick, menu) */
 window.APPCFG = {
   app: "HotelEng",
@@ -1652,8 +1652,11 @@ function downloads(dev){ const ios = (dev === "phone" && os.phone === "ios") || 
    top band + icon box as the language/settings cards: 홈 화면에 설치 (device, OS tabs, steps) · 휴대폰으로 열기 (PC: QR + address) ·
    내려받기 (one card, rows split by hairlines; address last on phone/iPad). CSS end of intro.css. */
 function igrp(cls, ico, t, sub, body){ return `<section class="ig ${cls}"><div class="igh"><span class="igi">${ico}</span><div><h3>${t}</h3>${sub ? `<p>${sub}</p>` : ""}</div></div><div class="igb">${body}</div></section>`; }
-function instBox(dev){ const pc = dev === "pc";
-  return `<div class="inst igrid">${igrp("igs", ICON.inst, "홈 화면에 설치", "앱 스토어 없이, 앱처럼 전체 화면으로 열려요.", detectChip(dev) + osTabs(dev) + steps(dev))}${pc ? igrp("igq", ICON.phone, esc(x.qr), esc(x.qrd), `<div class="qrbox"><img src="img/qr.svg" alt="QR ${URL_APP}"></div>${addr()}`) : ""}${igrp("igd", ICON.audio, esc(x.dlt), ["앱", document.querySelector(".dla") && "음성", !pc && "주소"].filter(Boolean).join(" · "), downloads(dev) + (pc ? "" : addr()))}</div>`; }
+/* v2.8.1 (RYU 2026-12-07 "PC인데 세로 화면에서는 iPad 잡힌다", = SpeakWorld v1.99.2): the install steps follow the real device (REAL, from the
+   browser's own name + touch points), not the window width; the width only picks the page layout. */
+const RDEV = REAL === "ios" || REAL === "android" ? "phone" : REAL === "ipad" || REAL === "atab" ? "pad" : "pc";
+function instBox(dev){ const pc = dev === "pc", d = RDEV;
+  return `<div class="inst igrid">${igrp("igs", ICON.inst, "홈 화면에 설치", "앱 스토어 없이, 앱처럼 전체 화면으로 열려요.", detectChip(d) + osTabs(d) + steps(d))}${pc ? igrp("igq", ICON.phone, esc(x.qr), esc(x.qrd), `<div class="qrbox"><img src="img/qr.svg" alt="QR ${URL_APP}"></div>${addr()}`) : ""}${igrp("igd", ICON.audio, esc(x.dlt), ["앱", document.querySelector(".dla") && "음성", !pc && "주소"].filter(Boolean).join(" · "), downloads(d) + (pc ? "" : addr()))}</div>`; }
 function addr(){ return `<div class="addr"><span class="au">${URL_APP}</span><button type="button" data-act="copy">${esc(x.copy)}</button></div>`; }
 function foot(){ return `<div class="foot"><div><b>HotelEng</b> · 호텔서비스 영어<div>${esc(x.foot)}</div><div>${URL_APP} · ${esc(HE.ver)} · Copyleft</div></div>${HE.logo || ""}</div>`; }
 function cta(){ return `<button type="button" class="btn pri pill" data-act="start"><span class="bp">${ICON.play}</span><span>${esc(x.start)}</span></button>`; }   /* RYU 2026-12-05: top-right start = the other apps' pill with the dark play dot */
