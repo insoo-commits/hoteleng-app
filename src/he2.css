@@ -60,3 +60,11 @@ html body #app#app#app#app .kara{background-image:radial-gradient(ellipse max(ca
    not a pink box on its own line (a global .qw rule leaked in; the question text container was a flex column). */
 html body #app#app#app#app#app .qa .qq>div:not(.exn){display:block!important}
 html body #app#app#app#app#app .qa .qq .qw{display:inline!important;background:none!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;color:var(--accent)!important;font-weight:700!important;font-size:inherit!important}
+
+/* v2.12.0 (RYU 2026-12-07, = core design v1.88 §80 / SpeakWorld v1.105.0): phone intro top band a little taller, logo 38px, name 18px, pills 34px. PC/iPad unchanged. */
+#intro.P .tband{padding-top:calc(9px + env(safe-area-inset-top,0px));padding-bottom:9px}
+#intro.P .tband .brand{gap:10px}
+#intro.P .tband .brand img{width:38px;height:38px;border-radius:9px}
+#intro.P .tband .brand b{font-size:18px;line-height:19px}
+#intro.P .tband .brand span{font-size:11.5px;line-height:13px;margin-top:2px}
+#intro.P .tband .langpill,#intro.P .tband .freepill{height:34px;padding:0 13px;font-size:14px}

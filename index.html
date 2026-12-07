@@ -4351,6 +4351,14 @@ html body #app#app#app#app .kara{background-image:radial-gradient(ellipse max(ca
    not a pink box on its own line (a global .qw rule leaked in; the question text container was a flex column). */
 html body #app#app#app#app#app .qa .qq>div:not(.exn){display:block!important}
 html body #app#app#app#app#app .qa .qq .qw{display:inline!important;background:none!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;color:var(--accent)!important;font-weight:700!important;font-size:inherit!important}
+
+/* v2.12.0 (RYU 2026-12-07, = core design v1.88 §80 / SpeakWorld v1.105.0): phone intro top band a little taller, logo 38px, name 18px, pills 34px. PC/iPad unchanged. */
+#intro.P .tband{padding-top:calc(9px + env(safe-area-inset-top,0px));padding-bottom:9px}
+#intro.P .tband .brand{gap:10px}
+#intro.P .tband .brand img{width:38px;height:38px;border-radius:9px}
+#intro.P .tband .brand b{font-size:18px;line-height:19px}
+#intro.P .tband .brand span{font-size:11.5px;line-height:13px;margin-top:2px}
+#intro.P .tband .langpill,#intro.P .tband .freepill{height:34px;padding:0 13px;font-size:14px}
 </style>
 <script>window.HE_HASH0=location.hash</script>
 <div class="wrap" id="app" data-g="K1">
@@ -4392,7 +4400,7 @@ html body #app#app#app#app#app .qa .qq .qw{display:inline!important;background:n
     <p class="foot rec hepriv"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>학습 기록은 이 기기에만 저장돼요. 앱을 더 좋게 만들려고 이름·이메일 없이 익명 사용 횟수만 보내요.</p>
     <div class="prefs" id="prefs"></div>
     <a class="hmlogo-a" href="http://hotel.jj.ac.kr" target="_blank" rel="noopener"><svg class="hmlogo" viewBox="0 0 800 211" role="img" aria-label="전주대학교 호텔경영학과 Dept. of Hotel Management, Jeonju University"><g class="b"><rect x="0" y="32" width="44" height="161"/><rect x="291" y="32" width="43" height="161"/></g><rect class="o" x="128" y="32" width="42" height="161"/><g class="l" fill="none" stroke-width="3"><path d="M44 113.5H128"/><path d="M170 33L230 110L291 33"/></g><g class="t"><text x="364" y="93" font-size="70" font-weight="700" letter-spacing="5">호텔경영학과</text><text x="366" y="136" font-size="23">Dept. of Hotel Management</text><text x="366" y="163" font-size="23">Jeonju University</text><text x="366" y="190" font-size="23">http://hotel.jj.ac.kr</text></g></svg></a>
-    <p class="ver">HotelEng v2.11.0 · 2026.12.07. · Copyleft</p>
+    <p class="ver">HotelEng v2.12.0 · 2026.12.08. · Copyleft</p>
   </div>
 </div>
-<script src="data.js?v=2.11.0"></script><script src="app.js?v=2.11.0"></script></body></html>
+<script src="data.js?v=2.12.0"></script><script src="app.js?v=2.12.0"></script></body></html>
