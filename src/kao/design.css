@@ -1428,3 +1428,12 @@ html body #app#app#app#app .lh #band .brow.bh .bh-pick,html body #app#app#app#ap
 #intro.P .hero .stats b{white-space:nowrap;font-size:min(23.5px,5.9vw)!important}
 #intro.P .hero .stats span{display:block;line-height:1.25;margin-top:3px;font-size:min(14.5px,3.45vw)!important}   /* narrow phones (320–360px): numbers and labels step down with the screen so four still fit */
 @media (max-width:340px){#intro.P .hero .stats{padding:12px 10px!important}#intro.P .hero .stats>div{padding:0 5px!important}#intro.P .hero .stats>div:first-child{padding-left:0!important}#intro.P .hero .stats>div:last-child,#intro.P .hero .stats>div:has(+[hidden]){padding-right:0!important}}
+
+/* HotelEng v2.10.0 (from core design v1.86 §77) (RYU 2026-12-07 시안 B, same as SpeakWorld v1.103.0): a playing block is marked by its WHOLE background only —
+   no inner rounded box with a border line. Example sentence lines and the word head take the playing colour (--now) edge to edge;
+   dialogue rows and pair boxes were already background only. Text colour and the reading glow (§76) stay. */
+html body #app#app#app#app .word.wc .line.cl:not(.head):is(.now,.playing){background:var(--now)!important;box-shadow:none!important}
+html body #app#app#app#app .word.wc .line.cl:not(.head):is(.now,.playing)::before{background:transparent!important;border-color:transparent!important}
+html body #app#app#app#app .word.wc .line.cl:is(.now,.playing)>.gl.chips,html body #app#app#app#app .word.wc .line.cl:is(.now,.playing)::after{border-color:transparent!important}
+html body #app#app#app#app .sec .word.wc>.line.head:is(.now,.playing){background:var(--now)!important;box-shadow:none!important}
+html body #app#app#app#app .sec .word.wc>.line.head:is(.now,.playing)::before{display:none!important}
