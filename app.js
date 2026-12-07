@@ -1,9 +1,11 @@
-const HE_VER = "v2.12.0";
+const HE_VER = "v2.13.0";
 /* app-config (HotelEng v2.0): the values the shared PhasaKAO parts in src/kao/ read (stick, menu) */
 window.APPCFG = {
   app: "HotelEng",
   store: "he-",
   menu: { follow: true },       /* core menu: the row scrolls to show the pressed button */
+  pband: { name: "HotelEng", sub: "Hotel Service English", right: '<span class="ppill"><i></i>Global Hotelier</span>',   /* core pband: phone main top = intro band (RYU 2026-12-07) */
+           home: function(){ if (window.HE && HE.intro) HE.intro(); } },
   stick: { title: function(){ var B = document.getElementById("bselBtn"), q = function(c){ return (B.querySelector(c) || {}).textContent || ""; };
             return B.querySelector(".ddk") ? (q(".ddn") + " " + q(".ddk")).trim() : B.textContent.trim(); },
            watch: ["bselBtn"] }
@@ -119,6 +121,21 @@ function lhPost(b){
     soon();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+
+/* core pband v1.0 (copy of kor-app src/core/pband.js) — RYU 2026-12-07 (= SpeakWorld v1.106.0, chose A + 디지털 지구): on phones the main page top
+   is the intro top band (logo, app name + small line, right pill) with the search box right under it, in one block that scrolls with the page.
+   Logo/name → intro, right pill: APPCFG.pband.pill() if given (JeyCampus: language), else a plain label. CSS: core design §81.
+   APPCFG.pband = {name, sub, right: "<html>" or function returning it, home(), pill()}; runs after the app's own scripts (DOMContentLoaded). */
+(function(){ function go(){ var C = window.APPCFG && APPCFG.pband, h = document.querySelector("#app header.top"); if (!C || !h || h.querySelector(".pband")) return;
+  var b = document.createElement("div"); b.className = "pband";
+  b.innerHTML = '<div class="pbr" role="link" tabindex="0"><img src="icon-192.png" alt="" width="38" height="38"><span><b></b><small></small></span></div>' + ((typeof C.right === "function" ? C.right() : C.right) || "");
+  b.querySelector(".pbr b").textContent = C.name || ""; b.querySelector(".pbr small").textContent = C.sub || "";
+  var home = function(e){ if (e) e.stopPropagation(); if (C.home) C.home(); }, r = b.querySelector(".pbr");
+  r.addEventListener("click", home); r.addEventListener("keydown", function(e){ if (e.key === "Enter") home(e); });
+  var p = b.querySelector(".ppill"); if (p && C.pill) p.addEventListener("click", function(e){ e.stopPropagation(); C.pill(); });
+  h.insertBefore(b, h.firstChild); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else setTimeout(go, 0);
 })();
 
 /* app volume (2026-11-27, RYU): one level for every sound the app makes, saved per app.
