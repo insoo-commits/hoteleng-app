@@ -3,6 +3,8 @@ window.APPCFG = {
   app: "HotelEng",
   store: "he-",
   menu: { follow: true },       /* core menu: the row scrolls to show the pressed button */
+  pband: { name: "HotelEng", sub: "Hotel Service English", right: '<span class="ppill"><i></i>Global Hotelier</span>',   /* core pband: phone main top = intro band (RYU 2026-12-07) */
+           home: function(){ if (window.HE && HE.intro) HE.intro(); } },
   stick: { title: function(){ var B = document.getElementById("bselBtn"), q = function(c){ return (B.querySelector(c) || {}).textContent || ""; };
             return B.querySelector(".ddk") ? (q(".ddn") + " " + q(".ddk")).trim() : B.textContent.trim(); },
            watch: ["bselBtn"] }
