@@ -218,3 +218,6 @@ html body #dock .dkpair .dkgo1{--dkpb:#fff;background:#fff;border:1px solid colo
 :root:not([data-theme="light"]) body #app#app#app .controls .seg button[aria-pressed="true"] *{color:var(--sheet)!important}
 :root:not([data-theme="light"]) body #app#app#app .controls .seg button[aria-pressed="true"] .kc{background:var(--sheet)!important;color:var(--accent)!important;border-color:var(--sheet)!important}
 }
+
+/* RYU 2026-12-08: phone study-mode buttons show the 4-letter names 문장연습 · 단어카드 · 확인퀴즈 (like SpeakWorld) */
+@media (max-width:600px){html body #app#app#app#app#app#app .controls .seg button .sl{font-size:0!important}html body #app#app#app .controls .seg button .sl::after{font-size:14px;letter-spacing:-.2px}html body #app#app#app .controls .seg #m-learn .sl::after{content:"문장연습"}html body #app#app#app .controls .seg #m-cards .sl::after{content:"단어카드"}html body #app#app#app .controls .seg #m-quiz .sl::after{content:"확인퀴즈"}}
