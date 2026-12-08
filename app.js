@@ -1,4 +1,4 @@
-const HE_VER = "v2.17.0";
+const HE_VER = "v2.18.0";
 /* app-config (HotelEng v2.0): the values the shared PhasaKAO parts in src/kao/ read (stick, menu) */
 window.APPCFG = {
   app: "HotelEng",
@@ -746,7 +746,7 @@ function togglePause(){
   pauseLabel(); try { if (navigator.mediaSession) navigator.mediaSession.playbackState = P.paused ? "paused" : "playing"; } catch (e) {}
 }
 /* ← →: previous / next line while a bundle plays */
-function skipBy(d){ if (P.mode !== "seq") return; P.hold = false; P.skip = d; if (P.paused){ P.paused = false; pauseLabel(); } quiet(); }
+function skipBy(d){ if (P.mode !== "seq") return; P.skip = d; if (P.paused){ P.paused = false; pauseLabel(); } quiet(); }
 /* what one element says, in order: [[voice, text], …] */
 function segs(el){
   if (el.dataset.seq) return JSON.parse(el.dataset.seq);
@@ -797,8 +797,9 @@ async function playEls(els, chain, loop){
       await gap(225); if (!(await waitPause(tok))) return;
       if (P.skip) break;
     }
-    if (P.hold){ P.hold = false; pauseLabel(); }   // a tapped line played its count: the list goes on
+    /* v2.18.0 (RYU 2026-12-08): a tap on another line or ← → while a line is held moves the hold there (the list stays alive) */
     if (P.skip){ i = Math.max(0, Math.min(els.length - 1, i + P.skip)); P.skip = 0; continue; }
+    if (P.hold){ P.hold = false; pauseLabel(); }   // a tapped line played its count: the list goes on
     i++;
     if (loop && i >= els.length){ i = 0; await gap(300); if (!(await waitPause(tok))) return; }   // group repeat: after the last line, back to the first (RYU 2026-11-23)
   }
@@ -812,12 +813,12 @@ let LINE = null;
 function lineRep(el){
   if (LINE === el && P.mode){ stopPlay(); return; }
   /* like lao-app: while a group or bundle plays, tapping one of its sentences holds that sentence (∞);
-     tapping it again stops, Space lets the group go on from the next sentence */
+     tapping it again (v2.18.0) or Space lets the group go on from the next sentence */
   if (P.mode === "seq" && !LINE && P.els && P.els.includes(el) && P.els.length > 1){
     const idx = P.els.indexOf(el);
-    if (P.hold && P.i === idx){ stopPlay(); return; }
+    if (P.hold && P.i === idx){ P.hold = false; P.skip = 1; if (P.paused) P.paused = false; quiet(); pauseLabel(); return; }   // v2.18.0 RYU 2026-12-08: tapped again = the list goes on from the next line
     P.hold = true; if (P.paused){ P.paused = false; pauseLabel(); }
-    if (idx !== P.i){ P.skip = idx - P.i; P.i = idx; quiet(); }
+    if (idx !== P.i){ P.skip = idx - P.i; quiet(); }
     pauseLabel(); return;
   }
   playEls([el], false, false); LINE = el;   // v1.78: the chosen count, then stop (∞ = until tapped again); TOEIC question audio the same
@@ -1332,8 +1333,8 @@ document.addEventListener("click", ev => {
   if (b || ev.target.closest("a, input, select, label, .topts, .qa, .tq")) return;
   const ln = ev.target.closest("#view .line[data-say]");
   if (ln){ try { if (String(getSelection())) return; } catch (e) {}
-    const wr = ln.classList.contains("head") && ln.querySelector(".wrep");   // the word's own line = 단어 반복, like lao-app
-    if (wr){ wr.click(); return; }
+    /* v2.18.0 (RYU 2026-12-08, as SpeakWorld v1.111.0): the word's own line plays like a sentence (the chosen count, then stop;
+       ∞ = until tapped again); its 단어 반복 button still repeats the word and its sentences. Was: a head tap = 단어 반복 */
     lineRep(ln); }
 }, true);
 let qt = 0;
