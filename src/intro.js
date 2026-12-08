@@ -309,4 +309,14 @@ let st = null; try { st = sessionStorage.getItem("he-intro"); } catch (e) {}
 const h0 = window.HE_HASH0 != null ? window.HE_HASH0 : location.hash;   // the address as it was before app.js added the bundle
 if (st === "open" || (h0.length <= 1 && st !== "closed")) open();
 HE.intro = open;
+/* v2.20.0 RYU 2026-12-08 (= SpeakWorld v1.114–1.116, Jey v1.131.0, KAO v3.112.0): the department character on the intro hops (깡총) twice under the mouse;
+   a click or a finger tap → hop + "Hello! Welcome to our hotel!" in a child's voice (img/intro/hi-en.mp3, Edge TTS en-US-AnaNeural) and its speech bubble pops.
+   The hop plays even with "reduce motion" on (it only comes when the user points or taps). No blink: this picture has no closed-eye twin. */
+{ const hop = e => { if (e.classList.contains("hehop")) return; e.classList.add("hehop"); setTimeout(() => e.classList.remove("hehop"), 1020); };
+  const pic = t => t instanceof HTMLImageElement && t.closest("#intro .mascot") ? t : null;
+  document.addEventListener("pointerover", ev => { const e = ev.pointerType === "mouse" && pic(ev.target); if (e) hop(e); });
+  let hiA = null;
+  document.addEventListener("click", ev => { const e = pic(ev.target); if (!e) return; e.classList.remove("hehop"); void e.offsetWidth; hop(e);
+    try { if (hiA) hiA.pause(); hiA = new Audio("img/intro/hi-en.mp3"); hiA.setAttribute("playsinline", ""); const p = hiA.play(); if (p && p.catch) p.catch(() => {}); } catch (x) {}
+    const b = e.parentElement.querySelector(".bub"); if (b){ b.classList.remove("say"); void b.offsetWidth; b.classList.add("say"); } }); }
 })();
