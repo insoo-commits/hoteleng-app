@@ -98,6 +98,7 @@ SUBS = [
 <tr><th>G · C</th><td>묶음 재생 · 연속 재생</td></tr>
 <tr><th>1~5, 0 · - =</th><td>재생 횟수 (0 = ∞) · 속도 (- + 도 돼요)</td></tr>
 <tr><th>S W Q</th><td>문장연습 · 단어카드 · 확인퀴즈</td></tr>
+<tr><th>O</th><td>⚙ 나의 학습 설정 열기 · 닫기 (아래 ⚙ 단추와 같아요)</td></tr>
 <tr><th>/ ?</th><td>🔍 찾기</td></tr>
 <tr><th>H</th><td>키 목록</td></tr>
 </table>

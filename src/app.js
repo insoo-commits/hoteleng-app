@@ -818,7 +818,7 @@ for (const ev of ["input", "search", "change", "compositionend", "keyup"]) $("q"
    Keys go by e.code too, so they work with the Korean keyboard on. */
 const KEYS = [["Space", "일시정지 · 재개 (멈춰 있으면 묶음 듣기)"], ["C", "연속 듣기 (이 묶음부터 다음 묶음으로)"], ["G", "묶음 전체 듣기"], ["Esc", "정지"],
   ["← →", "이전 · 다음 문장"], ["< >  (, .)", "이전 · 다음 묶음"], ["1 ~ 5, 0", "반복 횟수 (0 = ∞)"], ["-  =  (또는 - +)", "느리게 · 빠르게 (×0.7 ~ ×1.5)"],
-  ["S W Q", "문장연습 · 단어카드 · 확인퀴즈"], ["/  ?", "찾기"], ["H", "단축키 목록 열기 · 닫기"]];
+  ["S W Q", "문장연습 · 단어카드 · 확인퀴즈"], ["O", "나의 학습 설정 (⚙) 열기 · 닫기"], ["/  ?", "찾기"], ["H", "단축키 목록 열기 · 닫기"]];
 function keyHelp(){
   const box = h("div", {id: "kbhelp", onclick: () => box.remove()},
     h("div", {class: "kbcard"}, h("b", null, "키보드 단축키"),
@@ -847,6 +847,7 @@ document.addEventListener("keydown", e => {
   if (is("KeyH", "h", "ㅗ")){ e.preventDefault(); keyHelp(); return; }   /* v2.16.1 RYU: H = key list; ? (same key as /) = 🔍 찾기 */
   if (e.key === "Escape"){ if (P.mode){ e.preventDefault(); stopPlay(); } return; }
   if (query) return;
+  if (is("KeyO", "o", "ㅐ")){ if (window.LSETS){ e.preventDefault(); LSETS.open(); } return; }   /* v2.19.0 RYU 2026-12-08: O = ⚙ 나의 학습 설정 (O again / Esc closes, intro.js) */
   if (isInfo(S.code) && !/^(Arrow|[<>,.?]|Escape)/.test(e.key)) return;
   if (is("Comma", ",", "<") || is("Period", ".", ">")){
     e.preventDefault(); const i = at.get(S.code), d = is("Period", ".", ">") ? 1 : -1;

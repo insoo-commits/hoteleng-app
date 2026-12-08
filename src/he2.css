@@ -250,3 +250,5 @@ html body #app#app#app#app .band #bsel .bsel .bh-pick{align-self:flex-start!impo
 @media (min-width:601px){html body #app#app#app #controls#controls .kbbtn{width:auto!important;min-width:0!important;padding:0 11px 0 12px!important;border-radius:999px!important;gap:7px!important;justify-content:center!important;align-items:center!important}
 html body #app#app#app #controls#controls .kbbtn .kc{display:inline-flex!important;margin:0!important}}
 @media (max-width:600px){html body #app .kbbtn .kc{display:none!important}}
+/* v2.19.0 RYU 2026-12-08 (= core design §83): the O key opens the ⚙ sheet on PC/iPad too → centred there; the phone keeps it at the bottom over the dock */
+@media (min-width:601px){#lsets .lsp{top:50%;bottom:auto!important;transform:translate(-50%,-50%);max-width:400px;max-height:calc(100% - 48px)}}
