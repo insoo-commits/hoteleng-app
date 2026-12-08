@@ -199,8 +199,9 @@ function pc(){ return `
  ${dock()}`; }
 
 /* ---- show, redraw, close ---- */
-let box = null, curDev = null;
+let box = null, curDev = null, sbox = null, scss = false;   // sbox: v2.14.0 lesson settings sheet (see setsOpen)
 function render(){
+  setsDraw();   // v2.14.0: the lesson's settings sheet (phone) shows the same card
   if (!box) return;
   const d = devOf(), y = box.scrollTop;
   box.className = "m " + (d === "phone" ? "P" : d === "pad" ? "T" : "D") + (isDark() ? " dk" : "");
@@ -210,6 +211,7 @@ function render(){
   mirrorDl();
 }
 function open(){
+  if (sbox) setsClose();
   if (box) return;
   box = document.createElement("div"); box.id = "intro"; box.lang = "ko"; box.className = "notr"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "HotelEng");
   document.body.appendChild(box); document.documentElement.classList.add("introon");
@@ -246,7 +248,9 @@ function mirrorDl(){ const src = document.querySelector("p.dlp .dls"), dst = box
 function goArea(a){ const m = MENUS.find(m => String(m[0]) === String(a)); close(); if (m) HE.go(S.lastA && S.lastA[m[0]] ? S.lastA[m[0]] : m[4]); setTimeout(() => scrollTo(0, 0), 80); }
 
 document.addEventListener("click", ev => {
-  if (!box || !box.contains(ev.target)) return;
+  const inS = !!sbox && sbox.contains(ev.target);
+  if (inS && ev.target.closest("[data-sets-close]")){ setsClose(); return; }
+  if (!inS && (!box || !box.contains(ev.target))) return;
   const b = ev.target.closest("button,a"); if (!b || b.disabled) return;
   if (b.dataset.rep){ HE.setRep(b.dataset.rep); render(); return; }
   if (b.dataset.theme){ S.theme = b.dataset.theme; HE.save(); HE.applyPrefs(); render(); return; }
@@ -264,9 +268,35 @@ document.addEventListener("click", ev => {
 });
 /* volume (RYU 2026-11-27): vol.js (window.AVOL) sets one level for all app sound; iPhone/iPad included */
 function volP(){ try { return window.AVOL ? AVOL.pct() : 100; } catch (e) { return 100; } }
-document.addEventListener("input", ev => { if (box && ev.target.matches("#intro [data-vol]")){ const v = +ev.target.value; try { if (window.AVOL) AVOL.set(v / 100); } catch (e) {} const o = ev.target.closest(".rate").querySelector("output"); if (o) o.textContent = v + "%"; } });
-document.addEventListener("input", ev => { if (box && ev.target.matches("#intro [data-rate]")){ const v = (+ev.target.value).toFixed(1); HE.setRate(v); const o = ev.target.closest(".rate").querySelector("output"); if (o) o.textContent = "×" + (+v).toFixed(1); } });
-document.addEventListener("change", ev => { if (box && ev.target.matches("#intro [data-rate]")) render(); });
+document.addEventListener("input", ev => { if ((box || sbox) && ev.target.matches("#intro [data-vol],#lsets [data-vol]")){ const v = +ev.target.value; try { if (window.AVOL) AVOL.set(v / 100); } catch (e) {} const o = ev.target.closest(".rate").querySelector("output"); if (o) o.textContent = v + "%"; } });
+document.addEventListener("input", ev => { if ((box || sbox) && ev.target.matches("#intro [data-rate],#lsets [data-rate]")){ const v = (+ev.target.value).toFixed(1); HE.setRate(v); const o = ev.target.closest(".rate").querySelector("output"); if (o) o.textContent = "×" + (+v).toFixed(1); } });
+document.addEventListener("change", ev => { if ((box || sbox) && ev.target.matches("#intro [data-rate],#lsets [data-rate]")) render(); });
+/* v2.14.0 (RYU 2026-12-08, = SpeakWorld v1.107.0, PhasaKAO v3.106.0): on phones the lesson's 반복 · 배속 row is gone; the bottom dock's ⚙
+   (core phone.js) opens this same 내 학습 설정 card (pass()) in a narrower sheet over the lesson, 닫기 goes back. The card's look is intro.css,
+   copied once for #lsets (the #intro rules that style the card's parts; root #intro rules give only their colour variables). */
+function setsCss(){ if (scss) return; scss = true;
+  const TOK = /\.(pass[\w-]*|row|seg|sw|rate|lab|rtrack|ticks|vol|scarf|ph|pgear|vc|full|txt|on)\b|\boutput\b|input\[type="?range/;
+  const ROOT = /^(html[^\s]*\s+)?#intro(\.[\w-]+|:not\([^)]*\))*$/;
+  const split = t => { const o = []; let d = 0, c = ""; for (const ch of t){ if (ch === "(") d++; else if (ch === ")") d--; if (ch === "," && !d){ o.push(c.trim()); c = ""; } else c += ch; } if (c.trim()) o.push(c.trim()); return o; };
+  const walk = rules => { let out = ""; for (const r of rules){
+    if (r.media && r.cssRules){ const inner = walk(r.cssRules); if (inner) out += "@media " + r.conditionText + "{" + inner + "}"; continue; }
+    if (!r.selectorText || r.selectorText.indexOf("#intro") < 0) continue;
+    const parts = split(r.selectorText).filter(p => p.indexOf("#intro") >= 0);
+    const root = parts.filter(p => ROOT.test(p)), kids = parts.filter(p => !ROOT.test(p) && TOK.test(p));
+    if (kids.length) out += kids.map(p => p.replace(/#intro/g, "#lsets")).join(",") + "{" + r.style.cssText + "}";
+    if (root.length){ let v = ""; for (let i = 0; i < r.style.length; i++){ const n = r.style[i]; if (n.startsWith("--")) v += n + ":" + r.style.getPropertyValue(n) + ";"; } if (v) out += root.map(p => p.replace(/#intro/g, "#lsets")).join(",") + "{" + v + "}"; } }
+    return out; };
+  let css = ""; for (const sh of document.styleSheets){ try { css += walk(sh.cssRules); } catch (e) {} }
+  const st = document.createElement("style"); st.id = "lsets-css"; st.textContent = css; document.head.appendChild(st); }
+function setsDraw(){ if (!sbox) return; const p = sbox.querySelector(".lsp"), y = p.scrollTop;
+  sbox.className = "m P notr" + (isDark() ? " dk" : ""); sbox.lang = "ko"; sbox.style.setProperty("--fz", fz());
+  p.innerHTML = pass(false) + '<div class="lsfoot"><button type="button" class="lsok" data-sets-close>닫기</button></div>'; p.scrollTop = y; }
+function setsOpen(){ setsCss(); if (!sbox){ sbox = document.createElement("div"); sbox.id = "lsets";
+    sbox.innerHTML = '<div class="lsbg" data-sets-close></div><div class="lsp" role="dialog" aria-modal="true" aria-label="' + x.pass + '"></div>'; document.body.appendChild(sbox); }
+  setsDraw(); document.documentElement.classList.add("lsetson"); }
+function setsClose(){ stopSample(); if (sbox){ sbox.remove(); sbox = null; } document.documentElement.classList.remove("lsetson"); }
+document.addEventListener("keydown", ev => { if (sbox && ev.key === "Escape"){ ev.stopImmediatePropagation(); setsClose(); } }, true);
+window.LSETS = {open: setsOpen, close: setsClose};
 /* while the intro is open, the app's keys stay off; Esc closes it */
 document.addEventListener("keydown", ev => { if (!box) return; if (ev.key === "Escape") close(); else if (!/^(Tab|Enter| )$/.test(ev.key) && !ev.target.closest("#intro input")) ev.stopImmediatePropagation(); }, true);
 
