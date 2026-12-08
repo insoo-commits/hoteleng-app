@@ -513,3 +513,10 @@ html body #intro.P#intro.P .menus .mt{padding:9px 12px}
 #intro .iptip>i{flex:none;display:grid;width:1.15em;height:1.5em;place-items:center}
 #intro .iptip>i svg{width:1.15em;height:1.15em}
 #intro .iptip>span{word-break:keep-all;overflow-wrap:anywhere}
+
+/* v2.20.0 RYU 2026-12-08: character hop + bubble pop (intro.js) */
+@keyframes hehop{0%,100%{transform:translateY(0) scale(1,1)}8%{transform:translateY(0) scale(1.1,.88)}28%{transform:translateY(-40%) scale(.94,1.07)}46%{transform:translateY(0) scale(1.1,.88)}54%{transform:translateY(0) scale(1,1)}70%{transform:translateY(-18%) scale(.97,1.04)}86%{transform:translateY(0) scale(1.05,.94)}}
+#intro .mascot img{cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none;-webkit-touch-callout:none;user-select:none}
+#intro .mascot img.hehop{transform-origin:50% 100%;animation:hehop 1s ease-in-out}
+@keyframes hesay{0%{transform:scale(1)}30%{transform:scale(1.08)}60%{transform:scale(.98)}100%{transform:scale(1)}}
+#intro .mascot .bub.say{animation:hesay .5s ease-out}
