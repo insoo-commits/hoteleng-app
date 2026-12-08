@@ -1,4 +1,4 @@
-const HE_VER = "v2.16.0";
+const HE_VER = "v2.16.1";
 /* app-config (HotelEng v2.0): the values the shared PhasaKAO parts in src/kao/ read (stick, menu) */
 window.APPCFG = {
   app: "HotelEng",
@@ -139,7 +139,7 @@ function lhPost(b){
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else setTimeout(go, 0);
 })();
 
-/* core phone v1.3 (master: kor-app src/core/phone.js) — RYU 2026-12-08 (= SpeakWorld v1.107.0–v1.107.9): the phone lesson screen (≤600px) as a phone app.
+/* core phone v1.4 (master: kor-app src/core/phone.js) — RYU 2026-12-08 (= SpeakWorld v1.107.0–v1.107.9): the phone lesson screen (≤600px) as a phone app.
    CSS: core design §82. iPad/PC: nothing changes (every new button is hidden above 600px, every move is undone there).
    - Dock: ⌂ · 🔍 · ⚙ · ▶ "lesson" · ▶▶ "all" · ⌄ (no back, no times/speed chips). ⚙ = window.LSETS.open() (the app's intro.js: its
      learning-setup card in a sheet). ▶ / ▶▶ press the lesson's own Play lesson (.wrepB) / Play all buttons, which the phone no longer shows.
@@ -218,8 +218,8 @@ function lhPost(b){
         const b = btn("dksrch dksq", L.sq, '<span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>',
           () => { pg = true; sync(); const y = host.getBoundingClientRect().top + scrollY - 70; scrollTo({top: Math.max(0, y)}); try { q.focus({preventScroll: true}); } catch (e) { q.focus(); } });
         hm.after(b); })(0); }
-    /* "/" opens 🔍 (the top search box is gone at every width) */
-    document.addEventListener("keydown", e => { if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    /* "/" and "?" (same key, v1.4) open 🔍 (the top search box is gone at every width) */
+    document.addEventListener("keydown", e => { if ((e.key !== "/" && e.key !== "?") || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       const b = document.querySelector("#dock .dksrch"); if (!b || R.classList.contains("sqon")) return; e.preventDefault(); b.click(); setTimeout(() => { try { q.focus(); } catch (x) {} }, 120); });
     sync(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else setTimeout(start, 0);
@@ -1347,7 +1347,7 @@ for (const ev of ["input", "search", "change", "compositionend", "keyup"]) $("q"
    Keys go by e.code too, so they work with the Korean keyboard on. */
 const KEYS = [["Space", "일시정지 · 재개 (멈춰 있으면 묶음 듣기)"], ["C", "연속 듣기 (이 묶음부터 다음 묶음으로)"], ["G", "묶음 전체 듣기"], ["Esc", "정지"],
   ["← →", "이전 · 다음 문장"], ["< >  (, .)", "이전 · 다음 묶음"], ["1 ~ 5, 0", "반복 횟수 (0 = ∞)"], ["-  =  (또는 - +)", "느리게 · 빠르게 (×0.7 ~ ×1.5)"],
-  ["S W Q", "문장연습 · 단어카드 · 확인퀴즈"], ["?", "단축키 목록 열기 · 닫기"]];
+  ["S W Q", "문장연습 · 단어카드 · 확인퀴즈"], ["/  ?", "찾기"], ["H", "단축키 목록 열기 · 닫기"]];
 function keyHelp(){
   const box = h("div", {id: "kbhelp", onclick: () => box.remove()},
     h("div", {class: "kbcard"}, h("b", null, "키보드 단축키"),
@@ -1373,7 +1373,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape") ddClose();
   const c = e.code, k = (e.key || "").toLowerCase();
   const is = (code, ...ks) => c === code || ks.includes(k);
-  if (e.key === "?" || (c === "Slash" && e.shiftKey)){ e.preventDefault(); keyHelp(); return; }
+  if (is("KeyH", "h", "ㅗ")){ e.preventDefault(); keyHelp(); return; }   /* v2.16.1 RYU: H = key list; ? (same key as /) = 🔍 찾기 */
   if (e.key === "Escape"){ if (P.mode){ e.preventDefault(); stopPlay(); } return; }
   if (query) return;
   if (isInfo(S.code) && !/^(Arrow|[<>,.?]|Escape)/.test(e.key)) return;

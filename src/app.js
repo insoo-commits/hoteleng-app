@@ -817,7 +817,7 @@ for (const ev of ["input", "search", "change", "compositionend", "keyup"]) $("q"
    Keys go by e.code too, so they work with the Korean keyboard on. */
 const KEYS = [["Space", "일시정지 · 재개 (멈춰 있으면 묶음 듣기)"], ["C", "연속 듣기 (이 묶음부터 다음 묶음으로)"], ["G", "묶음 전체 듣기"], ["Esc", "정지"],
   ["← →", "이전 · 다음 문장"], ["< >  (, .)", "이전 · 다음 묶음"], ["1 ~ 5, 0", "반복 횟수 (0 = ∞)"], ["-  =  (또는 - +)", "느리게 · 빠르게 (×0.7 ~ ×1.5)"],
-  ["S W Q", "문장연습 · 단어카드 · 확인퀴즈"], ["?", "단축키 목록 열기 · 닫기"]];
+  ["S W Q", "문장연습 · 단어카드 · 확인퀴즈"], ["/  ?", "찾기"], ["H", "단축키 목록 열기 · 닫기"]];
 function keyHelp(){
   const box = h("div", {id: "kbhelp", onclick: () => box.remove()},
     h("div", {class: "kbcard"}, h("b", null, "키보드 단축키"),
@@ -843,7 +843,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape") ddClose();
   const c = e.code, k = (e.key || "").toLowerCase();
   const is = (code, ...ks) => c === code || ks.includes(k);
-  if (e.key === "?" || (c === "Slash" && e.shiftKey)){ e.preventDefault(); keyHelp(); return; }
+  if (is("KeyH", "h", "ㅗ")){ e.preventDefault(); keyHelp(); return; }   /* v2.16.1 RYU: H = key list; ? (same key as /) = 🔍 찾기 */
   if (e.key === "Escape"){ if (P.mode){ e.preventDefault(); stopPlay(); } return; }
   if (query) return;
   if (isInfo(S.code) && !/^(Arrow|[<>,.?]|Escape)/.test(e.key)) return;
