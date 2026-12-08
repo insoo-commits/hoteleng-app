@@ -1,10 +1,10 @@
-const HE_VER = "v2.14.0";
+const HE_VER = "v2.15.0";
 /* app-config (HotelEng v2.0): the values the shared PhasaKAO parts in src/kao/ read (stick, menu) */
 window.APPCFG = {
   app: "HotelEng",
   store: "he-",
   menu: { follow: true },       /* core menu: the row scrolls to show the pressed button */
-  phone: { labels: {set: "학습 설정", lesson: "묶음", all: "연속", sq: "찾기", sqp: "배운 표현과 문장을 찾아요."} },   /* core phone v1.1: phone lesson dock / 찾기 (RYU 2026-12-08) */
+  phone: { labels: {set: "학습 설정", lesson: "묶음", all: "연속", sq: "찾기", close: "닫기", sqp: "배운 표현과 문장을 찾아요."} },   /* core phone v1.1: phone lesson dock / 찾기 (RYU 2026-12-08) */
   pband: { name: "HotelEng", sub: "Hotel Service English", right: '<span class="ppill"><i></i>Global Hotelier</span>',   /* core pband: phone main top = intro band (RYU 2026-12-07) */
            home: function(){ if (window.HE && HE.intro) HE.intro(); } },
   stick: { title: function(){ var B = document.getElementById("bselBtn"), q = function(c){ return (B.querySelector(c) || {}).textContent || ""; };
@@ -139,7 +139,7 @@ function lhPost(b){
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else setTimeout(go, 0);
 })();
 
-/* core phone v1.1 (master: kor-app src/core/phone.js) — RYU 2026-12-08 (= SpeakWorld v1.107.0–v1.107.9): the phone lesson screen (≤600px) as a phone app.
+/* core phone v1.2 (master: kor-app src/core/phone.js) — RYU 2026-12-08 (= SpeakWorld v1.107.0–v1.107.9): the phone lesson screen (≤600px) as a phone app.
    CSS: core design §82. iPad/PC: nothing changes (every new button is hidden above 600px, every move is undone there).
    - Dock: ⌂ · 🔍 · ⚙ · ▶ "lesson" · ▶▶ "all" · ⌄ (no back, no times/speed chips). ⚙ = window.LSETS.open() (the app's intro.js: its
      learning-setup card in a sheet). ▶ / ▶▶ press the lesson's own Play lesson (.wrepB) / Play all buttons, which the phone no longer shows.
@@ -148,11 +148,13 @@ function lhPost(b){
    - 찾기 · 번역 (apps with window.XLATE): the main top's search box moves to the top of the page card, shown while the 번역 page is open or a
      search is typed; emptying the box goes back to 번역 (not while a Hangul syllable is still being put together). Apps without 번역 (PhasaKAO):
      the dock gets a 🔍 that opens the same box at the top of the page card (title + line), focused; it goes away when left empty.
+     v1.2 (RYU 2026-12-08, = SpeakWorld v1.107.10): ✕ beside the title, or 🔍 again, goes back to the lesson (window.APP_LEAVE if the app
+     has 번역, else the box is emptied); 🔍 shows filled while open; no 번역 icon in the phone box (번역 is right below).
    - The lesson list (#bselList) dims the page around it while it is open.
    Labels: APPCFG.phone.labels {set, lesson, all, sq, sqp, sqdiv}; JeyCampus's label swapper (ui.tsv) translates the English ones. */
 (function(){
   const PH = matchMedia("(max-width:600px)"), R = document.documentElement, CF = (window.APPCFG && APPCFG.phone) || {};
-  const L = Object.assign({set: "Settings", lesson: "Lesson", all: "All", sq: "Search · Translate", sqp: "Find words and sentences you learned. Translate anything else below.", sqdiv: "Not in the app? Translate it"}, CF.labels || {});
+  const L = Object.assign({set: "Settings", lesson: "Lesson", all: "All", sq: "Search · Translate", close: "Close", sqp: "Find words and sentences you learned. Translate anything else below.", sqdiv: "Not in the app? Translate it"}, CF.labels || {});
   const GEAR = '<span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>';
   const PLAY = '<span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></span>';
   const DBL = '<span class="ico" aria-hidden="true"><svg viewBox="0 0 30 24"><path d="M2 4.5v15l13-7.5z" fill="currentColor" opacity=".42"/><path d="M11 4.5v15l13-7.5z" fill="currentColor" stroke="var(--dkpb,#fff)" stroke-width="1.8" stroke-linejoin="round"/></svg></span>';
@@ -176,7 +178,7 @@ function lhPost(b){
     else if (tg && tg.classList.contains("tipfl")){ tg.classList.remove("tipfl"); const t = bd.querySelector(".lht"); if (t) t.prepend(tg); }
     const tt = bd.querySelector("#bselBtn .bh-tt");
     if (tt){ tt.classList.remove("one"); if (PH.matches){ tt.classList.add("one"); const k = tt.firstElementChild, o = tt.lastElementChild;
-      if (!k || !o || k === o || o.getBoundingClientRect().top >= k.getBoundingClientRect().bottom - 2 || tt.scrollWidth > tt.clientWidth + 1) tt.classList.remove("one"); } } }
+      if (!k || !o || k === o || o.getBoundingClientRect().top >= k.getBoundingClientRect().bottom - 2 || tt.scrollWidth > tt.clientWidth + 1 || o.scrollWidth > o.clientWidth + 1 || o.getBoundingClientRect().right > tt.getBoundingClientRect().right + 1) tt.classList.remove("one"); } } }
   if (typeof lhPost === "function"){ const _l = lhPost; lhPost = function(b){ _l(b); try { head(); } catch (e) {} }; }
   try { PH.addEventListener("change", head); } catch (e) {}
   /* the lesson list dims the page */
@@ -186,9 +188,9 @@ function lhPost(b){
   const start = () => {
     const lab = document.querySelector("#app header label.search"), sheet = document.getElementById("sheet"), q = document.getElementById("q"); if (!lab || !sheet || !q) return;
     const hd = lab.parentNode, nx = lab.nextSibling, host = document.createElement("div"); host.id = "sqhost";
-    host.innerHTML = '<h2 class="sqh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span></span></h2><p class="sqp"></p><div class="sqbox"></div><div class="sqdiv"><span></span></div>';
+    host.innerHTML = '<h2 class="sqh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span></span><button type="button" class="sqx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2><p class="sqp"></p><div class="sqbox"></div><div class="sqdiv"><span></span></div>';
     host.querySelector(".sqh span").textContent = L.sq; host.querySelector(".sqp").textContent = L.sqp; host.querySelector(".sqdiv span").textContent = L.sqdiv;
-    sheet.prepend(host); const box = host.querySelector(".sqbox");
+    host.querySelector(".sqx").setAttribute("aria-label", L.close || "Close"); sheet.prepend(host); const box = host.querySelector(".sqbox");
     let comp = false, ct = 0, pg = false;
     const place = () => { if (PH.matches){ if (lab.parentNode !== box) box.appendChild(lab); } else if (lab.parentNode !== hd) hd.insertBefore(lab, nx && nx.parentNode === hd ? nx : null); };
     const sync = () => { place(); if (pg && (!PH.matches || q.value.trim())) pg = false; if (R.classList.contains("sqpage") !== pg) R.classList.toggle("sqpage", pg);
@@ -202,6 +204,12 @@ function lhPost(b){
     document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#sqhost .xl-hbtn"); if (!b) return; const t = q.value.trim(); if (!t) return;
       setTimeout(() => { const i = document.querySelector("#view .xl .xl-in"); if (i){ i.value = t; i.dispatchEvent(new Event("input", {bubbles: true})); } }, 60); }, true);
     try { PH.addEventListener("change", sync); } catch (e) {}
+    const leave = () => { pg = false; clearTimeout(ct);
+      if (window.APP_LEAVE) APP_LEAVE(); else if (q.value){ q.value = ""; q.dispatchEvent(new Event("input", {bubbles: true})); }
+      clearTimeout(ct); try { q.blur(); } catch (e) {} sync();
+      requestAnimationFrame(() => { const h = document.getElementById("lhead") || sheet; const y = h.getBoundingClientRect().top + scrollY - 70; scrollTo({top: Math.max(0, y)}); }); };
+    host.querySelector(".sqx").addEventListener("click", e => { e.preventDefault(); leave(); });
+    document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#dock .dksrch"); if (!b || !PH.matches || !R.classList.contains("sqon")) return; e.preventDefault(); e.stopPropagation(); leave(); }, true);
     if (!window.XLATE){
       q.addEventListener("blur", () => setTimeout(() => { if (pg && !q.value.trim() && document.activeElement !== q){ pg = false; sync(); } }, 250));
       (function ds(n){ const hm = document.querySelector("#dock .dkhome"); if (!hm){ if (n < 60) setTimeout(() => ds(n + 1), 200); return; } if (hm.parentNode.querySelector(".dksrch")) return;
