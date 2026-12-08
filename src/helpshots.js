@@ -1,4 +1,5 @@
 // help screenshots: phone width, light, cropped to the part each help page talks about
+// v2.17.0 (2026-12-08): dock, sets, menu, search, cards, quiz, keys now come from kor-app tools/help_shots2.js (APP=kao LESSON=3-02-01, Q=deposit for search); dialog, hide, pn still from here.
 const {chromium}=require('playwright');const fs=require('fs');(async()=>{const b=await chromium.launch();const out=(process.argv[2]||__dirname)+'/hshots/';fs.mkdirSync(out,{recursive:true});
 const U='file:///mnt/project-files/hotel-english-app/site/index.html#';
 const open=async(code,w=390,ph=true)=>{const p=await b.newPage({viewport:{width:w,height:1600},deviceScaleFactor:2,colorScheme:'light',isMobile:ph,hasTouch:ph});p.on('pageerror',e=>console.log('ERR',e.message));await p.goto(U+code);if(ph)await p.addStyleTag({content:'.kc,.kbinfo{display:none!important}'});await p.waitForTimeout(1500);return p;};
