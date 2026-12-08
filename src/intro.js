@@ -295,7 +295,11 @@ function setsOpen(){ setsCss(); if (!sbox){ sbox = document.createElement("div")
     sbox.innerHTML = '<div class="lsbg" data-sets-close></div><div class="lsp" role="dialog" aria-modal="true" aria-label="' + x.pass + '"></div>'; document.body.appendChild(sbox); }
   setsDraw(); document.documentElement.classList.add("lsetson"); }
 function setsClose(){ stopSample(); if (sbox){ sbox.remove(); sbox = null; } document.documentElement.classList.remove("lsetson"); }
-document.addEventListener("keydown", ev => { if (sbox && ev.key === "Escape"){ ev.stopImmediatePropagation(); setsClose(); } }, true);
+/* v2.19.0 RYU 2026-12-08 (= core keys v1.5): while the sheet is open, O or Esc closes it; Tab, and Enter / Space on its own controls, still work; other keys wait */
+document.addEventListener("keydown", ev => { if (!sbox) return;
+  if (ev.key === "Escape" || (!ev.ctrlKey && !ev.metaKey && !ev.altKey && (ev.code === "KeyO" || /^[oOㅐ]$/.test(ev.key || "")))){ ev.preventDefault(); ev.stopImmediatePropagation(); setsClose(); return; }
+  if (ev.key === "Tab" || ((ev.key === "Enter" || ev.key === " ") && ev.target.closest && ev.target.closest("#lsets"))) return;
+  ev.stopImmediatePropagation(); }, true);
 window.LSETS = {open: setsOpen, close: setsClose};
 /* while the intro is open, the app's keys stay off; Esc closes it */
 document.addEventListener("keydown", ev => { if (!box) return; if (ev.key === "Escape") close(); else if (!/^(Tab|Enter| )$/.test(ev.key) && !ev.target.closest("#intro input")) ev.stopImmediatePropagation(); }, true);
