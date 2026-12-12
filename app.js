@@ -1,4 +1,4 @@
-const HE_VER = "v2.20.0";
+const HE_VER = "v2.21.0";
 /* app-config (HotelEng v2.0): the values the shared PhasaKAO parts in src/kao/ read (stick, menu) */
 window.APPCFG = {
   app: "HotelEng",
