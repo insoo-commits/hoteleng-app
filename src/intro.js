@@ -294,6 +294,7 @@ function setsDraw(){ if (!sbox) return; const p = sbox.querySelector(".lsp"), y 
 function setsOpen(){ setsCss(); if (!sbox){ sbox = document.createElement("div"); sbox.id = "lsets";
     sbox.innerHTML = '<div class="lsbg" data-sets-close></div><div class="lsp" role="dialog" aria-modal="true" aria-label="' + x.pass + '"></div>'; document.body.appendChild(sbox); }
   setsDraw(); document.documentElement.classList.add("lsetson"); }
+window.LSETS = {open: () => setsOpen(), close: () => setsClose()};   /* v2.22.0: for 기기 연결 / voice commands (src/side.js, src/vc.js), as PhasaKAO */
 function setsClose(){ stopSample(); if (sbox){ sbox.remove(); sbox = null; } document.documentElement.classList.remove("lsetson"); }
 /* v2.19.0 RYU 2026-12-08 (= core keys v1.5): while the sheet is open, O or Esc closes it; Tab, and Enter / Space on its own controls, still work; other keys wait */
 document.addEventListener("keydown", ev => { if (!sbox) return;
@@ -309,6 +310,9 @@ let st = null; try { st = sessionStorage.getItem("he-intro"); } catch (e) {}
 const h0 = window.HE_HASH0 != null ? window.HE_HASH0 : location.hash;   // the address as it was before app.js added the bundle
 if (st === "open" || (h0.length <= 1 && st !== "closed")) open();
 HE.intro = open;
+/* v2.22.0: for the voice commands (src/vc.js, as PhasaKAO intro.js): 크게/작게 and 문장 · 단어 · 퀴즈 · 찾기 from the intro */
+HE.fzStep = d => { const L = [0.9, 1, 1.15, 1.3]; let i = L.indexOf(fz()); if (i < 0) i = 1; const j = Math.max(0, Math.min(L.length - 1, i + d)); if (j !== i){ S.fz = L[j]; HE.save(); HE.applyPrefs(); if (box || sbox) render(); } return ["A−", "A", "A+", "A++"][j]; };
+HE.introClose = () => { if (box) close(); };
 /* v2.20.0 RYU 2026-12-08 (= SpeakWorld v1.114–1.116, Jey v1.131.0, KAO v3.112.0): the department character on the intro hops (깡총) twice under the mouse;
    a click or a finger tap → hop + "Hello! Welcome to our hotel!" in a child's voice (img/intro/hi-en.mp3, Edge TTS en-US-AnaNeural) and its speech bubble pops.
    The hop plays even with "reduce motion" on (it only comes when the user points or taps). No blink: this picture has no closed-eye twin. */

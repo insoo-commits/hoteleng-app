@@ -245,10 +245,10 @@ function follow(el){   /* = PhasaKAO core play v1.5 / SpeakWorld v1.44.0 (RYU 20
   let d = r.top + r.height / 2 - (t0 + (H - t0) / 3); if (r.top - d < t0 + 8) d = r.top - t0 - 8;
   mv(d);
 }
-async function playEls(els, chain, loop){
-  const was = !!P.mode; stopPlay(); const tok = ++P.tok; P.mode = els.length > 1 || chain || loop ? "seq" : "single";
+async function playEls(els, chain, loop, from){
+  const was = !!P.mode; stopPlay(); const tok = ++P.tok; P.mode = els.length > 1 || chain || loop ? "seq" : "single"; P.chain = !!chain;
   if (was){ await sleep(150); if (tok !== P.tok) return; }   // speak() right after cancel() is sometimes dropped (Chrome, Safari)
-  let i = 0; P.els = els; const one = P.mode === "single";
+  let i = Math.max(0, Math.min(els.length - 1, from | 0)); P.els = els; const one = P.mode === "single";   // v2.22.0: from = start line (voice 시작)
   while (i < els.length){
     if (tok !== P.tok) return;
     const el = els[i]; P.i = i;
@@ -268,6 +268,7 @@ async function playEls(els, chain, loop){
       if (P.skip) break;
     }
     /* v2.18.0 (RYU 2026-12-08): a tap on another line or ← → while a line is held moves the hold there (the list stays alive) */
+    if (P.jumpEl){ const j = els.indexOf(P.jumpEl); P.jumpEl = null; if (j >= 0){ i = j; P.skip = 0; continue; } }   // v2.22.0 voice 다시: this line again from its start
     if (P.skip){ i = Math.max(0, Math.min(els.length - 1, i + P.skip)); P.skip = 0; continue; }
     if (P.hold){ P.hold = false; pauseLabel(); }   // a tapped line played its count: the list goes on
     i++;
@@ -301,7 +302,7 @@ function groupRep(ev, els){
   playEls(els, false, true); P.mode = "seq"; GRP = b; b.classList.add("on");
 }
 const bundleEls = () => $$("#view [data-say]").filter(x => !x.closest(".tq"));
-function playBundle(chain){
+function playBundle(chain, fromEl){
   const cr = $("ctlrep");
   if (query || isInfo(S.code) || isMock(S.code)) return;
   ST.log("play", S.code, chain ? "all" : "lesson");   // usage statistics (v1.68)
@@ -309,8 +310,13 @@ function playBundle(chain){
   if (S.mode !== "learn") return;
   const els = bundleEls();
   if (!els.length){ if (chain) chainOn(); return; }
-  playEls(els, chain, !chain); if (cr) cr.dataset.on = chain ? "chain" : "bundle";
+  playEls(els, chain, !chain, fromEl ? Math.max(0, els.indexOf(fromEl)) : 0); if (cr) cr.dataset.on = chain ? "chain" : "bundle";
 }
+/* v2.22.0 (RYU 2026-12-12): the player for the voice commands (src/vc.js, = PhasaKAO window.PK_PL / core play) */
+window.HE_PL = {P, stopPlay, togglePause, quiet, skipBy: d => { if (P.mode === "seq") return skipBy(d); if (P.mode === "single" && P.els && P.els[0]){ const L = bundleEls(), j = L.indexOf(P.els[0]) + d; if (L[j]){ playEls([L[j]], false, false); LINE = L[j]; } } }   /* one line: 다음/이전 = the next/previous line alone, the same count */, playBundle,
+  playSingle: el => { stopPlay(); playEls([el], false, false); LINE = el; }, playCard: c => { stopPlay(); playCard(c); },
+  mark: el => { document.querySelectorAll(".now").forEach(x => x.classList.remove("now")); if (el) el.classList.add("now"); },
+  speakOne: t => new Promise(ok => { try { const u = new SpeechSynthesisUtterance(t), v = synth && synth.getVoices().find(x => /^ko([-_]|$)/i.test(x.lang)); u.lang = "ko-KR"; if (v) u.voice = v; u.onend = u.onerror = () => ok(); synth.cancel(); synth.speak(u); } catch (e) { ok(); } })};
 $("pstop").addEventListener("click", stopPlay);
 $("ppause").addEventListener("click", togglePause);
 /* for make_audio: every [voice, text] this bundle can say */
@@ -423,12 +429,13 @@ function hw(sent, word){   // headword inside an example, underlined
 }
 /* ※ key words of a sentence as chips (word bold, meaning grey), beside the box on wide screens, under it on phones (as PhasaKAO) */
 const glChips = g => g && g.length ? h("div", {class: "gl chips"}, g.map(x => h("span", {class: "ni"}, h("span", {class: "ko en"}, x[0]), h("span", {class: "gm"}, x[1])))) : null;
-const sec = (title, extra, ...kids) => kids.flat(9).filter(Boolean).length ? h("section", {class: "sec"}, h("h3", null, title, extra), kids) : null;
+/* v2.22.0 (RYU 2026-12-12, = SpeakWorld / PhasaKAO card heads): the title sits in .kosm, so kao/fam.css makes it the big card-head title (+ faint watermark .mgw) */
+const sec = (title, extra, ...kids) => kids.flat(9).filter(Boolean).length ? h("section", {class: "sec"}, h("h3", null, h("span", {class: "ko kosm"}, title), extra), kids) : null;
 const lbl = (b, k) => (b.wl || ["손님", "직원"])[k];
 /* one card row: speaker first, then the sentence box (.lm) and the key-word chips */
 const cline = (attrs, lm, g) => h("div", Object.assign({}, attrs, {class: "line cl " + (attrs.class || "") + (g && g.length ? " hn" : "")}), spk(), h("div", {class: "lm"}, lm), glChips(g));
 function wordBox(b, w){
-  const head = h("div", {class: "line head wh", "data-say": w[0], "data-v": "f", "data-head": "1"}, spk(),
+  const head = h("div", {class: "line head wh", "data-say": w[0], "data-v": "f", "data-head": "1", "data-w": w[0]}, spk(),   // data-w: faint big headword (kao/fam.css)
     h("div", {class: "whb"}, h("div", {class: "k"}, w[0]), h("div", {class: "ehs"}, w[1] ? h("span", {class: "p"}, w[1]) : null, h("span", {class: "m"}, w[2]), w[3] ? h("span", {class: "hint lvl"}, LV[w[3]] || w[3]) : null)),
     h("button", {class: "wrep", type: "button", title: "단어 반복", "aria-label": "단어 반복", onclick: ev => { ev.stopPropagation(); groupRep(ev, [...ev.currentTarget.closest(".word").querySelectorAll("[data-say]")]); }}, ico("rep"), h("span", {class: "wl"}, "단어 반복")));
   const wa = (b.ww || ["G", "S"]), wi = (b.w || []).indexOf(w);

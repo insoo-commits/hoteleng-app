@@ -1,4 +1,4 @@
-const HE_VER = "v2.21.0";
+const HE_VER = "v2.22.0";
 /* app-config (HotelEng v2.0): the values the shared PhasaKAO parts in src/kao/ read (stick, menu) */
 window.APPCFG = {
   app: "HotelEng",
@@ -775,10 +775,10 @@ function follow(el){   /* = PhasaKAO core play v1.5 / SpeakWorld v1.44.0 (RYU 20
   let d = r.top + r.height / 2 - (t0 + (H - t0) / 3); if (r.top - d < t0 + 8) d = r.top - t0 - 8;
   mv(d);
 }
-async function playEls(els, chain, loop){
-  const was = !!P.mode; stopPlay(); const tok = ++P.tok; P.mode = els.length > 1 || chain || loop ? "seq" : "single";
+async function playEls(els, chain, loop, from){
+  const was = !!P.mode; stopPlay(); const tok = ++P.tok; P.mode = els.length > 1 || chain || loop ? "seq" : "single"; P.chain = !!chain;
   if (was){ await sleep(150); if (tok !== P.tok) return; }   // speak() right after cancel() is sometimes dropped (Chrome, Safari)
-  let i = 0; P.els = els; const one = P.mode === "single";
+  let i = Math.max(0, Math.min(els.length - 1, from | 0)); P.els = els; const one = P.mode === "single";   // v2.22.0: from = start line (voice 시작)
   while (i < els.length){
     if (tok !== P.tok) return;
     const el = els[i]; P.i = i;
@@ -798,6 +798,7 @@ async function playEls(els, chain, loop){
       if (P.skip) break;
     }
     /* v2.18.0 (RYU 2026-12-08): a tap on another line or ← → while a line is held moves the hold there (the list stays alive) */
+    if (P.jumpEl){ const j = els.indexOf(P.jumpEl); P.jumpEl = null; if (j >= 0){ i = j; P.skip = 0; continue; } }   // v2.22.0 voice 다시: this line again from its start
     if (P.skip){ i = Math.max(0, Math.min(els.length - 1, i + P.skip)); P.skip = 0; continue; }
     if (P.hold){ P.hold = false; pauseLabel(); }   // a tapped line played its count: the list goes on
     i++;
@@ -831,7 +832,7 @@ function groupRep(ev, els){
   playEls(els, false, true); P.mode = "seq"; GRP = b; b.classList.add("on");
 }
 const bundleEls = () => $$("#view [data-say]").filter(x => !x.closest(".tq"));
-function playBundle(chain){
+function playBundle(chain, fromEl){
   const cr = $("ctlrep");
   if (query || isInfo(S.code) || isMock(S.code)) return;
   ST.log("play", S.code, chain ? "all" : "lesson");   // usage statistics (v1.68)
@@ -839,8 +840,13 @@ function playBundle(chain){
   if (S.mode !== "learn") return;
   const els = bundleEls();
   if (!els.length){ if (chain) chainOn(); return; }
-  playEls(els, chain, !chain); if (cr) cr.dataset.on = chain ? "chain" : "bundle";
+  playEls(els, chain, !chain, fromEl ? Math.max(0, els.indexOf(fromEl)) : 0); if (cr) cr.dataset.on = chain ? "chain" : "bundle";
 }
+/* v2.22.0 (RYU 2026-12-12): the player for the voice commands (src/vc.js, = PhasaKAO window.PK_PL / core play) */
+window.HE_PL = {P, stopPlay, togglePause, quiet, skipBy: d => { if (P.mode === "seq") return skipBy(d); if (P.mode === "single" && P.els && P.els[0]){ const L = bundleEls(), j = L.indexOf(P.els[0]) + d; if (L[j]){ playEls([L[j]], false, false); LINE = L[j]; } } }   /* one line: 다음/이전 = the next/previous line alone, the same count */, playBundle,
+  playSingle: el => { stopPlay(); playEls([el], false, false); LINE = el; }, playCard: c => { stopPlay(); playCard(c); },
+  mark: el => { document.querySelectorAll(".now").forEach(x => x.classList.remove("now")); if (el) el.classList.add("now"); },
+  speakOne: t => new Promise(ok => { try { const u = new SpeechSynthesisUtterance(t), v = synth && synth.getVoices().find(x => /^ko([-_]|$)/i.test(x.lang)); u.lang = "ko-KR"; if (v) u.voice = v; u.onend = u.onerror = () => ok(); synth.cancel(); synth.speak(u); } catch (e) { ok(); } })};
 $("pstop").addEventListener("click", stopPlay);
 $("ppause").addEventListener("click", togglePause);
 /* for make_audio: every [voice, text] this bundle can say */
@@ -953,12 +959,13 @@ function hw(sent, word){   // headword inside an example, underlined
 }
 /* ※ key words of a sentence as chips (word bold, meaning grey), beside the box on wide screens, under it on phones (as PhasaKAO) */
 const glChips = g => g && g.length ? h("div", {class: "gl chips"}, g.map(x => h("span", {class: "ni"}, h("span", {class: "ko en"}, x[0]), h("span", {class: "gm"}, x[1])))) : null;
-const sec = (title, extra, ...kids) => kids.flat(9).filter(Boolean).length ? h("section", {class: "sec"}, h("h3", null, title, extra), kids) : null;
+/* v2.22.0 (RYU 2026-12-12, = SpeakWorld / PhasaKAO card heads): the title sits in .kosm, so kao/fam.css makes it the big card-head title (+ faint watermark .mgw) */
+const sec = (title, extra, ...kids) => kids.flat(9).filter(Boolean).length ? h("section", {class: "sec"}, h("h3", null, h("span", {class: "ko kosm"}, title), extra), kids) : null;
 const lbl = (b, k) => (b.wl || ["손님", "직원"])[k];
 /* one card row: speaker first, then the sentence box (.lm) and the key-word chips */
 const cline = (attrs, lm, g) => h("div", Object.assign({}, attrs, {class: "line cl " + (attrs.class || "") + (g && g.length ? " hn" : "")}), spk(), h("div", {class: "lm"}, lm), glChips(g));
 function wordBox(b, w){
-  const head = h("div", {class: "line head wh", "data-say": w[0], "data-v": "f", "data-head": "1"}, spk(),
+  const head = h("div", {class: "line head wh", "data-say": w[0], "data-v": "f", "data-head": "1", "data-w": w[0]}, spk(),   // data-w: faint big headword (kao/fam.css)
     h("div", {class: "whb"}, h("div", {class: "k"}, w[0]), h("div", {class: "ehs"}, w[1] ? h("span", {class: "p"}, w[1]) : null, h("span", {class: "m"}, w[2]), w[3] ? h("span", {class: "hint lvl"}, LV[w[3]] || w[3]) : null)),
     h("button", {class: "wrep", type: "button", title: "단어 반복", "aria-label": "단어 반복", onclick: ev => { ev.stopPropagation(); groupRep(ev, [...ev.currentTarget.closest(".word").querySelectorAll("[data-say]")]); }}, ico("rep"), h("span", {class: "wl"}, "단어 반복")));
   const wa = (b.ww || ["G", "S"]), wi = (b.w || []).indexOf(w);
@@ -1537,6 +1544,448 @@ window.HE = {logo: (document.querySelector(".hmlogo-a") || {}).outerHTML, S, sav
   go: code => go(code), groups: G.map((g, i) => [i + 1, g[0], g[1][0][1][0]]), ver: HE_VER,
   n: (() => { let w = 0, s = 0; const L = ORDER.filter(c => !isInfo(c)); for (const c of L){ const b = B[c]; w += (b.w || []).length; s += (b.w || []).reduce((t, x) => t + x[4].length * 2, 0) + (b.d || []).length + (b.dr || []).reduce((t, x) => t + x[2].length, 0); } return {b: L.length, w, s, m: G.length - 1}; })()};
 
+/* ---------- HotelEng v2.22.0 (RYU 2026-12-12 "world 의 디자인, 통계, 음성인식, 기기연결을 Hotel 에 이식"): PC side panels, ranking, 기기 연결 and the
+   grouped 사용 통계 page. Made by tools/port/mkside.py from PhasaKAO v3.115 src/side.js (= JeyCampus v1.152 / SpeakWorld v1.120–v1.156), Korean words.
+   HotelEng's app.js is one top-level script, so this sees S, P, ORDER, at, go, stopPlay, save, drawMine, render, ST, STATS_URL directly. ---------- */
+(() => {
+const LG = "ko";
+window.SIDE_TX = {ko: {"Check the code. e.g. {c}": "코드를 확인해 주세요. 예: {c}", "Checking…": "확인 중…", "Close": "닫기", "Combined record": "모두 합친 기록", "Connect another device": "다른 기기 더 연결", "Connect devices": "기기 연결", "Connect this device?": "이 기기를 연결할까요?", "Connect": "연결", "Connected devices: {n}": "연결된 기기 {n}대", "Connected · {n}": "연결됨 · {n}대", "Connecting joins the records of both devices.": "연결하면 두 기기의 기록이 합쳐져요.", "Connecting…": "연결하는 중…", "Copied": "복사됨", "Copy": "복사", "Disconnect this device": "이 기기 연결 끊기", "Enter the other device's code": "다른 기기의 코드 넣기", "If you have a code from another device": "다른 기기에서 받은 코드가 있으면", "If you study in the app on your home screen: on iPhone and iPad the installed app and Safari keep separate records. Open the installed app and enter this code under ⚙ My learning setup › Connect devices.": "홈 화면에 설치한 앱으로 공부한다면, 아이폰·아이패드는 설치한 앱과 사파리의 기록이 따로 있어요. 설치한 앱을 열고 ⚙ 학습 설정 › 기기 연결 칸에 이 코드를 넣어 주세요.", "In the home-screen app, a QR photo opens Safari, not this app. Enter here the code shown on your PC under ⚙ My learning setup › Connect devices.": "홈 화면 앱은 카메라로 QR을 찍으면 사파리로 열려서 이 앱에는 연결되지 않아요. PC에서 ⚙ 학습 설정 › 기기 연결에 보이는 코드를 여기에 넣어 주세요.", "It joins the record of {n} other device(s). This device keeps its own record too.": "다른 기기 {n}대의 기록과 합쳐져요. 이 기기의 기록도 그대로 남아요.", "It leaves the code {c} it is connected to now.": "지금 연결된 코드 {c}에서는 빠져요.", "Later": "나중에", "No device uses this code. Please check it.": "이 코드로 연결된 기기가 없어요. 코드를 다시 확인해 주세요.", "No name or e-mail is collected. Only devices that know the code can see this record, so do not share it.": "이름·이메일은 받지 않아요. 코드를 아는 기기만 이 기록을 볼 수 있으니 다른 사람에게 알려 주지 마세요.", "Not connected": "연결 안 됨", "On the other device, open the app and enter it under ⚙ My learning setup › Connect devices.": "다른 기기에서 앱을 열고 ⚙ 학습 설정 › 기기 연결 아래 칸에 넣어요.", "One record for PC, tablet and phone": "PC·패드·폰 기록을 하나로", "Opened the lesson you were studying on {d}": "{d}에서 보던 묶음으로 왔어요", "Or enter this code": "또는 이 코드를 넣으세요", "Please try again when you are online.": "인터넷에 연결된 뒤 다시 해 주세요.", "Please wait a moment": "잠시만 기다려 주세요", "Record code": "기록 코드", "Remove": "빼기", "Scan with the other device's camera": "다른 기기의 카메라로 찍으세요", "Tap again to disconnect": "한 번 더 누르면 끊어요", "Tap again to remove": "한 번 더 누르면 빼요", "The app opens and asks “Connect this device?”. Do it once; after that the devices keep in step by themselves.": "앱이 열리고 “이 기기를 연결할까요?”라고 물어요. 한 번만 하면 그 뒤로는 저절로 맞춰져요.", "The record code joins your devices": "기록 코드로 기기를 하나로 맞춰요", "This device is disconnected. The joined record stays on this device.": "이 기기의 연결을 끊었어요. 지금까지 합친 기록은 이 기기에 남아요.", "This device": "이 기기", "This is this device's code. Enter it on the other device.": "이 기기의 코드예요. 다른 기기에서 넣어 주세요.", "To connect this device first": "이 기기를 먼저 연결하려면", "Windows PC": "Windows 컴퓨터", "Your record after joining": "합친 뒤 내 기록", "another device": "다른 기기", "computer": "컴퓨터", "days studied": "공부한 날", "e.g. {c}": "예: {c}", "lessons studied": "공부한 묶음", "now": "지금", "study time": "공부 시간", "synced {t}": "{t} 맞춤", "yesterday {t}": "어제 {t}", "{h} h {m} min": "{h}시간 {m}분", "{h} h": "{h}시간", "{m} min": "{m}분", "{n} h ago": "{n}시간 전", "{n} min ago": "{n}분 전", "Android phone": "Android 폰", "phone": "휴대폰", "Android tablet": "Android 태블릿", "tablet": "태블릿", "this computer": "이 컴퓨터", "this tablet": "이 태블릿", "this phone": "이 휴대폰"}};
+const MINE = {day: d => dayStr(d), fresh: () => todayRec(), streak: () => streak(),
+  prog: (Lo, f) => { const n = Lo.filter(f).length, all = Lo.length; return {n, all, bar: all ? Math.max(n ? 1.5 : 0, Math.round(1000 * n / all) / 10) : 0}; }};
+const IDX = ORDER.map(c => [c, B[c].t, "", isInfo(c) ? "info" : ""]), byCode = at;
+const setSayLo = () => {}, drawAll = () => { try { render(); } catch (e) {} };
+const H = document.documentElement, LK = "he-", TL = "en";
+const TXL = (window.SIDE_TX || {})[LG] || {};
+const tx = (s, o) => { let v = TXL[s] || s; if (o) for (const k in o) v = v.split("{" + k + "}").join(o[k]); return v; };
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const LOC = {en: "en-US", zh: "zh-CN", vi: "vi-VN", my: "my-MM", uz: "uz-Latn-UZ", bn: "bn-BD", ne: "ne-NP", mn: "mn-MN", hi: "hi-IN", lo: "lo-LA"}[LG] || "en-US";
+const NF = n => Number(n || 0).toLocaleString("en-US");
+const store = {get: (k, d) => { try { const v = localStorage.getItem(LK + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set: (k, v) => { try { if (v == null) localStorage.removeItem(LK + k); else localStorage.setItem(LK + k, JSON.stringify(v)); } catch (e) {} }};
+const day = () => MINE.day(new Date());
+const local = () => /^(localhost|127\.)/.test(location.hostname);
+const playing = () => !!P.mode && !P.paused;
+const lessons = () => IDX.filter(r => r[3] !== "info");
+const today = () => MINE.fresh(S.td, () => ({l: 0, q: 0, s: {}}));
+/* "1 h 5 min", "12 min" in the explanation language */
+const fmt = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+  return h ? (m ? tx("{h} h {m} min", {h, m}) : tx("{h} h", {h})) : tx("{m} min", {m: Math.max(m, s > 0 ? 1 : 0)}); };
+const p2 = n => String(n).padStart(2, "0");
+
+/* v1.137.4 RYU 2026-12-10 ("한국어 앱이니까 국가 관계없이 한국어로"): the side panels speak Korean in every explanation language */
+const KO = {"{h} h {m} min": "{h}시간 {m}분", "{h} h": "{h}시간", "{m} min": "{m}분", "Me": "나", "Today": "오늘", "7 days": "최근 7일", "All": "전체", "Loading the ranking…": "순위를 불러오는 중이에요.", "The ranking shows when you are online.": "인터넷에 연결되면 순위가 보여요.", "of {n} learners in all languages": "모든 언어 학습자 {n}명 중", "of {n} who studied in the last 7 days": "최근 7일 동안 공부한 {n}명 중", "of {n} who studied today": "오늘 공부한 {n}명 중", "Not ranked yet · study 1 minute to join": "아직 순위에 없어요 · 1분 이상 공부하면 들어가요", "{t} more to reach #{n}": "{t} 더 하면 {n}위", "{t} ahead of #{n}": "{n}위와 {t} 차이", "Others show as Korean animal nicknames, never names.": "이름 대신 동물 별명만 보여요.", "A new count starts at midnight.": "매일 0시에 새로 세요.", "Same days as the 7-day chart on the right.": "오른쪽 최근 7일과 같은 기간이에요.", "My ranking": "나의 순위", "{t} left to pass #{n} today": "오늘 {n}위까지 {t} 남았어요", "You are {b}#1{/b} today": "오늘 {b}1위{/b}예요", "h": "시간", "min": "분", "Today's study": "오늘 공부", "My study time": "나의 공부 시간", "goal 1,000 h": "1천 시간까지", "{p} of 1,000 hours": "1천 시간의 {p}", "about {n} days to {m} h": "{m}시간까지 약 {n}일", "Days studied": "공부한 날", "days": "일", "In a row": "연속", "Lessons": "묶음", "{n} learners studied today": "오늘 {n}명이 함께 공부했어요", "counted from {d}": "{d}부터 센 기록", "(earlier {n} min from usage records)": "(예전 {n}분은 사용 기록으로 계산)", "Time now": "지금 시각", "Today: {n} lessons": "오늘 {n}묶음", "{n} quizzes": "퀴즈 {n}번", "Last 7 days": "최근 7일", "total {t}": "합계 {t}", "studying": "공부 중", "resting": "쉬는 중"};
+const tk = (s, o) => { let v = KO[s] || s; if (o) for (const k in o) v = v.split("{" + k + "}").join(o[k]); return v; };
+const fk = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+  return h ? (m ? tk("{h} h {m} min", {h, m}) : tk("{h} h", {h})) : tk("{m} min", {m: Math.max(m, s > 0 ? 1 : 0)}); };
+/* ===== study time, ranking and the side panels ===== */
+const TK = "time", VK = "visit", IDLE = 60e3, PLAYMAX = 30 * 60e3, AWAY = 30 * 60e3;
+let T = store.get(TK, null); if (!T || typeof T.t !== "number") T = {t: 0, d: {}, s: day(), since: Date.now()};
+if (!T.since) T.since = Date.now();
+/* the time before this device timed itself, once from the stats sheet (Code.gs ?mytime: this device's own events, sittings under 10 min apart + 2 min) */
+function past(){ if (T.pd || !STATS_URL || !navigator.onLine || local()) return; const id = ST.meta().id; if (!id) return;
+  fetch(STATS_URL + "?mytime=1&id=" + encodeURIComponent(id) + "&before=" + T.since, {cache: "no-store"}).then(r => r.json()).then(o => { if (!o || !o.ok || T.pd) return;
+    const sec = Math.max(0, Math.round(+o.sec || 0)); T.past = sec; T.t += sec; T.pd = 1;
+    Object.keys(o.d || {}).forEach(k => { if (/^\d{4}-\d\d-\d\d$/.test(k)){ T.d[k] = (T.d[k] || 0) + (+o.d[k] || 0); if (k < T.s) T.s = k; } });
+    dirty++; save(); key = ""; draw(); }).catch(() => {}); }
+setTimeout(past, 6000);
+/* 나의 순위 (Code.gs rank_): today / last 7 days / all; linked devices = one learner (the record code); others are Korean animal nicknames */
+const RKK = "rank", RMK = "rkm", RKMS = {d: "Today", w: "7 days", a: "All"};
+let RK = store.get(RKK, null), RM = store.get(RMK, "w"), rkAt = 0, rkBusy = 0; const rk0 = Date.now(); if (!RKMS[RM]) RM = "w";
+const last7 = () => { const o = []; for (let i = 6; i >= 0; i--){ const x = new Date(); x.setDate(x.getDate() - i); o.push(MINE.day(x)); } return o; };
+let O = {t: 0, n: 0, d: {}};   // other linked devices' own time / days / visits (sync below)
+const allDays = () => { const DD = Object.assign({}, T.d); for (const k in O.d) DD[k] = (DD[k] || 0) + O.d[k]; return DD; };
+const mySec = () => { const td = day(), DD = allDays(), dd = {}; let w = 0; last7().forEach(k => { if (DD[k]){ dd[k] = Math.round(DD[k]); w += DD[k]; } }); return {d: DD[td] || 0, w, a: T.t + O.t, dd}; };
+function rank(f){ if (rkBusy || !STATS_URL || !navigator.onLine || local() || (!f && (!L || L.hidden))) return;
+  const id = ST.meta().id, g = syncState(), k = okCode(g.code) ? g.code : id; if (!k) return; const m = mySec(); rkBusy = 1; rkAt = Date.now();
+  fetch(STATS_URL + "?rank=1&tl=" + TL + "&k=" + encodeURIComponent(k) + "&id=" + encodeURIComponent(id || "") + "&dk=" + day() + "&ds=" + Math.round(m.d) + "&dd=" + encodeURIComponent(JSON.stringify(m.dd)) + "&t=" + Math.round(m.a), {cache: "no-store"})
+    .then(r => r.json()).then(o => { rkBusy = 0; if (!o || !o.ok) return; RK = {at: Date.now(), dk: day(), v: 2, d: o.d, w: o.w, a: o.a}; store.set(RKK, RK); key = ""; draw(); document.dispatchEvent(new Event("herank")); }).catch(() => { rkBusy = 0; }); }
+/* all JeyCampus learners (the 학습 통계 "All languages" number), asked at most every 6 h */
+const CNT = "sidecnt"; let CN = store.get(CNT, null);
+function count(){ if (!STATS_URL || !navigator.onLine || local() || (CN && Date.now() - CN.at < 6 * 3600e3)) return;
+  CN = Object.assign(CN || {n: 0, td: null}, {at: Date.now()});
+  fetch(STATS_URL + "?stats=1", {cache: "no-store"}).then(r => r.json()).then(d => { if (!d || !d.totals) return; const dl = d.daily || [], last = dl[dl.length - 1];
+    CN = {at: Date.now(), n: +d.totals.devices || 0, td: last ? [String(last[0]), +last[1] || 0] : null}; store.set(CNT, CN); key = ""; draw(); }).catch(() => {}); }
+function rkList(md){ if (!RK || !RK[md]) return null; if ((md === "d" || md === "w") && RK.dk !== day()) return null;
+  const me = mySec()[md], o = RK[md]; return {n: o.n, me: o.me, rows: (o.rows || []).map(r => ({no: r[0], nm: r[3] ? tk("Me") : r[1], t: r[3] ? Math.max(me, r[2]) : r[2], me: !!r[3]}))}; }
+function rkCard(){ const md = RM, x = rkList(md);
+  const seg = `<span class="rkseg">${Object.keys(RKMS).map(m => `<button type="button" data-rkm="${m}" class="${m === md ? "on" : ""}" aria-pressed="${m === md}">${esc(tk(RKMS[m]))}</button>`).join("")}</span>`;
+  let body;
+  if (!x) body = `<div class="s">${esc(tk(navigator.onLine ? "Loading the ranking…" : "The ranking shows when you are online."))}</div>`;
+  else { const ln = Math.max(x.n, CN && CN.n || 0);
+    const of = md === "a" ? tk("of {n} learners in all languages", {n: NF(ln)}).replace("모든 언어 학습자", "전체 학습자") : tk(md === "w" ? "of {n} who studied in the last 7 days" : "of {n} who studied today", {n: NF(x.n)});
+    const head = x.me ? `<div class="rkh"><span class="big"><em>#</em>${x.me}</span><span class="of">${esc(of)}</span></div>` : `<div class="rkh"><span class="of">${esc(tk("Not ranked yet · study 1 minute to join"))}</span></div>`;
+    const li = []; x.rows.forEach((r, i) => { const nx = x.rows[i + 1];
+      li.push(`<li class="${r.me ? "me " : ""}r${r.no}"><span class="no">${r.no}</span><span class="nm${r.me ? "" : " ko"}">${esc(r.nm)}</span><span class="tm">${esc(fk(r.t))}</span></li>`);
+      if (nx && nx.me) li.push(`<li class="gap">${tk("{t} more to reach #{n}", {t: "<b>" + esc(fk(r.t - nx.t + 60)) + "</b>", n: r.no})}</li>`);
+      else if (r.me && nx) li.push(`<li class="gap">${tk("{t} ahead of #{n}", {t: "<b>" + esc(fk(r.t - nx.t)) + "</b>", n: nx.no})}</li>`); });
+    body = head + (li.length ? `<ul class="rk">${li.join("")}</ul>` : "") + `<div class="note">${esc(tk("Others show as Korean animal nicknames, never names."))}${md === "d" ? " " + esc(tk("A new count starts at midnight.")) : md === "w" ? " " + esc(tk("Same days as the 7-day chart on the right.")) : ""}</div>`; }
+  return `<div class="sc rkc"><div class="hd">${esc(tk("My ranking"))}${seg}</div>${body}</div>`; }
+/* right panel: time left to pass the learner just above today (or the lead over 2nd when 1st) */
+function rkNext(){ const x = rkList("d"); if (!x || !x.me) return ""; const i = x.rows.findIndex(r => r.me); if (i < 0) return ""; const me = mySec().d, up = x.rows[i - 1], dn = x.rows[i + 1];
+  if (up){ const left = Math.max(0, up.t - me + 60); return left > 0 ? `<div class="nxt">${tk("{t} left to pass #{n} today", {t: `<b>${Math.floor(left / 3600)}:${p2(Math.floor(left / 60) % 60)}:${p2(Math.floor(left % 60))}</b>`, n: up.no})}</div><div class="pbar"><i style="width:${Math.min(100, me / (up.t + 60) * 100).toFixed(1)}%"></i></div>` : ""; }
+  return `<div class="nxt">${tk("You are {b}#1{/b} today", {b: "<b>", "/b": "</b>"})}${dn ? " · " + tk("{t} ahead of #{n}", {t: esc(fk(me - dn.t)), n: 2}) : ""}</div>`; }
+let VS = store.get(VK, null); if (!VS || typeof VS.n !== "number") VS = {n: 0, at: 0};
+let lastIn = Date.now(), dirty = 0, on = false;
+const visit = () => { const n = Date.now(); if (n - (VS.at || 0) > AWAY) VS.n++; VS.at = n; store.set(VK, VS); }; visit();
+const save = () => { if (!dirty) return; dirty = 0; const ks = Object.keys(T.d).sort(); while (ks.length > 60) delete T.d[ks.shift()];
+  if (T.r){ const lo = Math.floor(Date.now() / 60e3) - 60 * 1440; T.r = T.r.filter(x => x[1] >= lo).slice(-3000); } store.set(TK, T); store.set(VK, VS); };
+["pointerdown", "keydown", "wheel", "scroll", "touchstart"].forEach(t => addEventListener(t, () => { lastIn = Date.now(); }, {passive: true, capture: true}));
+document.addEventListener("visibilitychange", () => { if (document.hidden) save(); else { visit(); lastIn = Date.now(); } }); addEventListener("pagehide", save);
+const active = () => { if (document.hidden || H.classList.contains("introon") || H.classList.contains("introwait")) return false; const n = Date.now(); return n - lastIn < IDLE || (playing() && n - lastIn < PLAYMAX); };
+const hm = s => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${h}<em>${esc(tk("h"))}</em> ${m}<em>${esc(tk("min"))}</em>` : `${m}<em>${esc(tk("min"))}</em>`; };
+const MS = [1, 10, 100, 1000];
+const mq = matchMedia("(hover:hover) and (pointer:fine) and (min-width:900px)");
+const mqT = matchMedia("(hover:none) and (pointer:coarse) and (orientation:landscape) and (min-width:1100px)");
+let L = null, R = null, key = "";
+function build(){ if (L) return; L = document.createElement("aside"); R = document.createElement("aside"); L.className = "sidep sidel notr"; R.className = "sidep sider notr";
+  L.setAttribute("aria-label", tk("My ranking")); R.setAttribute("aria-label", tk("Today's study")); document.body.append(L, R);
+  L.addEventListener("click", e => { const rb = e.target.closest("[data-rkm]"); if (!rb) return; RM = rb.dataset.rkm; store.set(RMK, RM); key = ""; draw(); if (Date.now() - rkAt > 60e3) rank(); }); }
+function left(){ if (window.GDSIDE && GDSIDE.on()) return GDSIDE.left();   /* 학습안내 (src/guide.js, = SW v1.157.0): a learner new to Jey sees everyone's numbers */
+  const Lo = lessons(), seen = S.seen || {}, pr = MINE.prog(Lo, r => seen[r[0]]), TT = T.t + O.t, hrs = TT / 3600;
+  const tdn = CN && CN.td && CN.td[0] === day() ? CN.td[1] : null;
+  const lp = Math.min(100, Math.max(0, Math.log10(Math.max(hrs, 1)) / 3 * 100)), nx = MS.find(m => m > hrs) || 1000;
+  const DD = allDays(), ds = Object.keys(DD).sort().slice(-14), avg = ds.length ? ds.reduce((a, k) => a + DD[k], 0) / ds.length : 0, eta = avg > 60 ? Math.ceil((nx - hrs) * 3600 / avg) : 0;
+  const tile = (k, v, u) => `<div><div class="k">${esc(k)}</div><div class="n sm">${v}<em>${esc(u)}</em></div></div>`, st = MINE.streak(S.days);
+  return rkCard() + `<div class="sc"><div class="hd">${esc(tk("My study time"))}<small>${esc(tk("goal 1,000 h"))}</small></div><div class="n">${hm(TT)}</div><div class="lad" style="--lp:${lp.toFixed(1)}%">${MS.map(m => `<span class="${hrs >= m ? "ok" : ""}"><i></i>${m === 1000 ? "1천" : m}</span>`).join("")}</div>` +
+    `<div class="s">${tk("{p} of 1,000 hours", {p: `<b>${(hrs / 10).toFixed(1)}%</b>`})}${eta ? " · " + esc(tk("about {n} days to {m} h", {n: NF(eta), m: NF(nx)})) : ""}</div></div>` +
+    `<div class="sc g2 g3">${tile(tk("Days studied"), NF((S.days || []).length), tk("days"))}${tile(tk("In a row"), st, tk("days"))}${tile(tk("Lessons"), NF(pr.n), "/ " + NF(pr.all))}` +
+    `<div class="w"><div class="bar"><i style="width:${pr.bar}%"></i></div></div>` +
+    `<div class="s w">${tdn ? esc(tk("{n} learners studied today", {n: NF(tdn)})) + " · " : ""}${esc(tk("counted from {d}", {d: new Date(T.s + "T12:00:00").toLocaleDateString("ko-KR", {month: "short", day: "numeric"})}))}${T.past >= 60 ? " " + esc(tk("(earlier {n} min from usage records)", {n: NF(Math.round(T.past / 60))})) : ""}</div></div>`; }
+const wd = x => { try { return x.toLocaleDateString("ko-KR", {weekday: "narrow"}); } catch (e) { return "SMTWTFS"[x.getDay()]; } };
+function right(){ if (window.GDSIDE && GDSIDE.on()) return `<div class="sc"><div class="hd">${esc(tk("Time now"))}<span class="sdt" data-sdate></span></div><div class="clk" data-sclk></div></div>` + GDSIDE.right();   /* … and the path they chose */
+  const t = today(), td = day(), wk = []; for (let i = 6; i >= 0; i--){ const x = new Date(); x.setDate(x.getDate() - i); const k = MINE.day(x); wk.push([wd(x), ((T.d[k] || 0) + (O.d[k] || 0)) / 60, k === td]); }
+  const mx = Math.max(10, ...wk.map(w => w[1])), wsum = wk.reduce((a, w) => a + w[1], 0) * 60, nl = Object.keys(t.s || {}).length;
+  return `<div class="sc"><div class="hd">${esc(tk("Time now"))}<span class="sdt" data-sdate></span></div><div class="clk" data-sclk></div></div>` +
+    `<div class="sc"><div class="hd">${esc(tk("Today's study"))}<span class="live" data-slive></span></div><div class="tmr" data-stmr></div><div class="s">${esc(tk("Today: {n} lessons", {n: nl}))}${t.q ? " · " + esc(tk("{n} quizzes", {n: t.q})) : ""}</div><div data-snxt>${rkNext()}</div></div>` +
+    `<div class="sc"><div class="hd">${esc(tk("Last 7 days"))}<small>${esc(wsum >= 60 ? tk("total {t}", {t: fk(wsum)}) : tk("min"))}</small></div><div class="wk">${wk.map(w => `<span class="${w[2] ? "td" : ""}" title="${Math.round(w[1])}"><b>${w[1] < 1 ? "" : Math.round(w[1])}</b><i style="height:${Math.max(3, w[1] / mx * 30).toFixed(1)}px"></i>${esc(w[0])}</span>`).join("")}</div></div>`; }
+const cls = v => { if (H.classList.contains("hasside") !== v) H.classList.toggle("hasside", v); };
+/* sideways tablet (= SpeakWorld v1.123.2): the whole page drawn at 92% (html.tabz) so the narrower body keeps more room and its text is a little smaller */
+let PZ = 1; const tz = v => { if (H.classList.contains("tabz") !== v) H.classList.toggle("tabz", v); }, off = () => { cls(false); tz(false); if (L){ L.hidden = R.hidden = true; } };
+/* widths in screen px, the same as SpeakWorld's (body at most 1,144 px; no panels when the body would be under 910 px, tablets 590) */
+function place(){ const tab = !mq.matches && mqT.matches; if ((!mq.matches && !tab) || H.classList.contains("introon")){ off(); return; }
+  tz(tab); const z = parseFloat(getComputedStyle(H).zoom) || 1, vw = (window.visualViewport && visualViewport.width) || innerWidth, side = tab ? Math.max(190, vw * .145) : Math.max(226, vw * .16), appW = Math.min(tab ? 810 : 1144, vw - 2 * side);
+  if (appW < (tab ? 590 : 910)){ off(); return; }
+  build(); H.style.setProperty("--sidepw", (appW / z) + "px"); cls(true);
+  PZ = tab ? .9 : 1; const pz = PZ, sd = (vw - appW) / 2, w = Math.min(290, sd - (tab ? 22 : 36));
+  [L, R].forEach(e => { const was = e.hidden; e.hidden = false; if (was) key = ""; e.style.zoom = pz / z; e.style.width = (w / pz) + "px"; e.classList.toggle("nar", w / pz < 240); e.classList.toggle("tb", tab); });
+  L.style.left = Math.max(8, sd - w - (tab ? 11 : 18)) / pz + "px"; R.style.left = (vw - sd + (tab ? 11 : 18)) / pz + "px"; pos(); }
+function draw(){ if (!L || L.hidden) return; const t = today(); const k = [T.t >> 6, O.t, VS.n, (S.days || []).length, Object.keys(S.seen || {}).length, Object.keys(t.s || {}).length, t.q, CN && CN.at, RK && RK.at, RM, day(), window.GDSIDE ? GDSIDE.k() : ""].join(); if (k === key) return; key = k;
+  L.innerHTML = left(); R.innerHTML = right(); fit(); tick(1); }
+/* at most 2/3 of the screen height: the small notes give way first */
+function fit(){ const lim = innerHeight * 2 / 3 - 92, over = () => L.getBoundingClientRect().height > lim; [".g2>.s.w", ".rkc .note"].forEach(q => { const e = L.querySelector(q); if (e && over()) e.remove(); }); }
+/* the clock = 7-segment LCD digits (unlit segments faint), as SpeakWorld v1.135.0 */
+const SEGS = {0: "abcdef", 1: "bc", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgedc", 7: "abc", 8: "abcdefg", 9: "abcdfg"}, SEGP = {a: "M3 1h12l-2 3H5z", b: "M16 2v13l-2.5-2V5z", c: "M16 17v13l-2.5-2v-8z", d: "M3 31h12l-2-3H5z", e: "M2 17v13l2.5-2v-8z", f: "M2 2v13l2.5-2V5z", g: "M3.5 16l2-1.8h7l2 1.8-2 1.8h-7z"};
+const SEG = n => `<svg class="sg" viewBox="0 0 18 32">${Object.keys(SEGP).map(k => `<path d="${SEGP[k]}"${SEGS[n].includes(k) ? ' class="on"' : ""}/>`).join("")}</svg>`;
+function tick(only){ const d = new Date(), h = d.getHours(), m = d.getMinutes(), s = d.getSeconds();
+  if (!only){ const a = active(); if (a){ const k = day(); T.d[k] = (T.d[k] || 0) + 1; T.t++; dirty++;
+      /* active minutes as ranges T.r [[from, to]] (minute numbers), so linked devices open at the same time count once */
+      const mi = Math.floor(Date.now() / 60e3), rr = T.r || (T.r = []), l = rr[rr.length - 1]; if (l && mi - l[1] <= 1 && mi >= l[0]) l[1] = mi; else rr.push([mi, mi]); if (dirty >= 15) save(); }
+    if (a !== on){ on = a; if (R) R.classList.toggle("on", a); } }
+  if (!R || R.hidden) return; const q = x => R.querySelector(x);
+  const c = q("[data-sclk]"); if (c){ const dw = ["SUN","MON","TUE","WED","THU","FRI","SAT"][d.getDay()], v = p2(h) + p2(m) + p2(s) + dw;  /* = SW v1.151.2 (RYU chose C): English weekday under the seconds, date in the title */ if (c.dataset.v !== v){ c.dataset.v = v; c.setAttribute("aria-label", `${p2(h)}:${p2(m)}:${p2(s)}`); c.innerHTML = `<span class="lcd" aria-hidden="true"><span class="hm">${SEG(v[0])}${SEG(v[1])}<svg class="sgc" viewBox="0 0 6 32"><circle cx="3" cy="10" r="1.8" class="on"/><circle cx="3" cy="22" r="1.8" class="on"/></svg>${SEG(v[2])}${SEG(v[3])}</span><span class="sw"><span class="ss">${SEG(v[4])}${SEG(v[5])}</span><i class="dw">${dw}</i></span></span>`; } }
+  const dt = q("[data-sdate]"); if (dt){ let s2 = ""; try { s2 = `${d.getMonth() + 1}월 ${d.getDate()}일`; } catch (e) { s2 = d.toDateString(); } if (dt.textContent !== s2) dt.textContent = s2; }
+  const tm = q("[data-stmr]"), ts = (T.d[day()] || 0) + (O.d[day()] || 0); if (tm) tm.textContent = `${Math.floor(ts / 3600)}:${p2(Math.floor(ts / 60) % 60)}:${p2(ts % 60)}`;
+  const lv = q("[data-slive]"), lh = on ? "<i></i>" + esc(tk("studying")) : esc(tk("resting")); if (lv && lv.innerHTML !== lh) lv.innerHTML = lh;
+  const nx = q("[data-snxt]"); if (nx && on){ const x = rkNext(); if (nx.innerHTML !== x) nx.innerHTML = x; }
+  if (Date.now() - rkAt > (RK ? 5 * 60e3 : 30e3) && Date.now() - rk0 > 8e3){ rank(); count(); } }
+/* on the page top the panels start under the title band, then move up with the page and stay at the sticky-bar place */
+let pq = 0; const pos = () => { pq = 0; if (!L || L.hidden) return; const hd = document.querySelector("#app header.top"), hb = hd && hd.offsetParent ? hd.getBoundingClientRect().bottom : 0, t = Math.round(Math.max(PZ < 1 ? 84 : 92, hb + 16) / PZ) + "px"; if (L.style.top !== t){ L.style.top = R.style.top = t; } };
+addEventListener("scroll", () => { if (!pq){ pq = 1; requestAnimationFrame(pos); } }, {passive: true});
+place(); pos(); addEventListener("resize", () => { place(); key = ""; draw(); pos(); }); mq.addEventListener && mq.addEventListener("change", place); mqT.addEventListener && mqT.addEventListener("change", () => { place(); key = ""; draw(); pos(); });
+new MutationObserver(place).observe(H, {attributes: true, attributeFilter: ["class"]});
+let s5 = 0; setInterval(() => { tick(); if (s5++ % 5 === 0) draw(); }, 1000); draw();
+const SIDEP = window.SIDEP = {time: () => T, visits: () => VS, redraw: () => { key = ""; draw(); }, others: o => { O = o || {t: 0, n: 0, d: {}}; key = ""; draw(); }, rec: () => ({t: T.t, d: T.d, n: VS.n, r: T.r || []})};
+
+/* ===== 기기 연결 (connect devices): one learner's PC, tablet and phone share one record (SpeakWorld v1.122.0–v1.124.0, 시안 B: QR + code).
+   A device makes a record code (e.g. sagwa-gorae-482: two Korean words in Latin letters, so every keyboard can type it) under
+   ⚙ My learning setup › Connect devices; the other device scans its QR (the app opens with ?sync=<code> and asks "Connect this device?") or types it.
+   Each device keeps ONE row in the stats sheet's "sync" tab (Code.gs syncGet_ / syncPut_): lessons opened (+ first day), study days, ☆ words
+   (with add / remove times), its own study time, days and visits, the lesson it is on and the shared settings. On open (after ~7 s), every 3 min
+   while on screen, and when hidden: send this device's row and take the others'. Opened lessons / days / ☆ are joined into this device
+   (mistakes stay per device); study time and visits stay per device and are added up for the side panels; a minute two devices share counts once.
+   kolearn-sync {code, id (this device), devs, at, ok}. No names or e-mails. ===== */
+const GK = "sync", SK = "systar", OK = "syo", EVERY = 3 * 60e3;
+const WA = "sagwa bada haneul gureum namu noeul baram hosu deulkkot yeonpil usan gicha pungseon moja sigye deungdae gangmul dalbit byeolbit supgil pado nunkkot danpung bori gamja ttalgi subak gyul bam solbang".split(" "),
+  WB = "gorae tokki sasum yeou chamsae sudal penguin panda geobuk ori nabi hama girin saja gom daram dolgorae bueong kokkiri goyangi gangaji haemseuteo aengmu durumi bandi gaeguri munoe haema neoguri ossori".split(" ");
+const okCode = c => /^[a-z]{2,9}-[a-z]{2,9}-\d{3}$/.test(c || "");
+function syncState(){ return store.get(GK, null) || {}; }
+if (!STATS_URL){ window.HE_SYNC = null; return; }
+const gget = syncState, gput = g => store.set(GK, g);
+let G = gget(); if (!G.id){ G.id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/-/g, "").slice(0, 16); gput(G); }
+const M = ST.meta(), rnd = n => Math.floor(Math.random() * n);
+const mkCode = () => WA[rnd(WA.length)] + "-" + WB[rnd(WB.length)] + "-" + (100 + rnd(900));
+/* typed codes: "sagwa gorae 482", "SagwaGorae482", "sagwa-gorae-482" → "sagwa-gorae-482" */
+function norm(s){ s = String(s || "").toLowerCase(); const d = (s.match(/\d{3}/) || [])[0], w = s.match(/[a-z]+/g) || []; if (!d) return "";
+  if (w.length === 2) return w[0] + "-" + w[1] + "-" + d;
+  if (w.length === 1){ const x = w[0]; for (let i = 2; i < x.length - 1; i++) if (WA.includes(x.slice(0, i)) && WB.includes(x.slice(i))) return x.slice(0, i) + "-" + x.slice(i) + "-" + d; }
+  return ""; }
+/* ☆ words with times: SS[k] = +t (starred at t) / −t (removed at t); the newer time wins between devices. The word itself rides along in sd. */
+let SS = store.get(SK, {});
+function stamp(){ const n = Date.now(), ST0 = S.star || {}; let ch = 0; for (const k in ST0) if (!(SS[k] > 0)){ SS[k] = n; ch = 1; } for (const k in SS) if (SS[k] > 0 && !ST0[k]){ SS[k] = -n; ch = 1; }
+  const ks = Object.keys(SS).filter(k => SS[k] < 0); if (ks.length > 1500){ ks.sort((a, b) => SS[b] - SS[a]).slice(1500).forEach(k => delete SS[k]); ch = 1; } if (ch) store.set(SK, SS); }
+/* the lesson being studied and the shared settings (times · speed · explanation voice; theme, text size and volume stay per device); newest wins */
+const setNow = () => ({rep: String(S.rep), rate: String(S.rate), lo: true}), sj = o => JSON.stringify([o.rep, o.rate, o.lo]);
+let SET = store.get("syset", null); if (!SET || !SET.at) SET = Object.assign(setNow(), {at: 0}); let setK = sj(setNow());
+let PS = store.get("sypos", null); if (!PS || !PS.b) PS = {b: S.code, at: 0}; let lastB = S.code, fresh = 1;
+setInterval(() => { const k = sj(setNow()); if (k !== setK){ setK = k; SET = Object.assign(setNow(), {at: Date.now()}); store.set("syset", SET); }
+  if (S.code !== lastB){ lastB = S.code; PS = {b: lastB, at: Date.now()}; store.set("sypos", PS); } }, 1500);
+function applySet(x){ const sel = (id, v) => { const e = document.getElementById(id); if (e && String(e.value) !== String(v)){ e.value = String(v); e.dispatchEvent(new Event("change", {bubbles: true})); } };
+  if (/^[0-5]$/.test(x.rep)) sel("repSel", x.rep); if (+x.rate >= .7 && +x.rate <= 2) sel("rateSel", x.rate); if (typeof x.lo === "boolean" && x.lo !== (S.sayLo !== false)) setSayLo(x.lo);
+  SET = Object.assign(setNow(), {at: x.at}); setK = sj(setNow()); store.set("syset", SET); }
+function follow(recs, devs){ let best = null; (recs || []).forEach(x => { if (!x || x.id === G.id || !x.d) return; const p = x.d.pos, st = x.d.set;
+    if (st && +st.at > SET.at) applySet(st); if (p && byCode.has(p.b) && +p.at > PS.at && (!best || +p.at > +best.p.at)) best = {p, id: x.id}; });
+  const go1 = fresh; fresh = 0; if (!best || !go1 || best.p.b === S.code || playing()) return;
+  PS = {b: best.p.b, at: +best.p.at}; lastB = best.p.b; store.set("sypos", PS); if (P.mode) stopPlay(); go(best.p.b);
+  const d = (devs || []).find(v => v.id === best.id); tip(tx("Opened the lesson you were studying on {d}", {d: d ? dname(d.dev, d.os) : tx("another device")})); }
+document.addEventListener("visibilitychange", () => { if (!document.hidden) fresh = 1; });
+function mine(){ stamp(); const r = SIDEP.rec(), sd = {}; for (const k in S.star || {}) sd[k] = S.star[k];
+  return {v: 1, seen: S.seen || {}, days: S.days || [], star: SS, sd, t: Math.round(r.t || 0), td: r.d || {}, n: r.n || 0, r: (r.r || []).slice(-1200), pos: PS, set: SET, gd: store.get("guide", null), gk: store.get("guideck", {}), gt: store.get("guidet", {})}; }   /* 학습안내 choices + path ticks travel too (= SW v1.157.13) */
+/* join other devices' rows into this one; O = their own time / days / visits */
+function join(recs){ let ch = 0, sc = 0; const O2 = {t: 0, n: 0, d: {}}, dd = new Set(S.days || []); S.seen = S.seen || {}; S.star = S.star || {};
+  (recs || []).forEach(x => { if (!x || x.id === G.id || !x.d) return; const d = x.d;
+    for (const k in d.seen || {}){ if (!byCode.has(k) || !d.seen[k]) continue; if (!S.seen[k]){ S.seen[k] = 1; ch = 1; }   /* HotelEng: seen = 1 */ }
+    (d.days || []).forEach(v => { if (/^\d{4}-\d\d-\d\d$/.test(v) && !dd.has(v)){ dd.add(v); ch = 1; } });
+    for (const k in d.star || {}){ const v = +d.star[k]; if (v && Math.abs(v) > Math.abs(SS[k] || 0)){
+        if (v > 0){ const w = (d.sd || {})[k]; if (!Array.isArray(w)) continue; S.star[k] = w; } else delete S.star[k]; SS[k] = v; sc = 1; } }
+    O2.t += Math.max(0, +d.t || 0); O2.n += Math.max(0, +d.n || 0); for (const k in d.td || {}) if (/^\d{4}-\d\d-\d\d$/.test(k)) O2.d[k] = (O2.d[k] || 0) + Math.max(0, +d.td[k] || 0); });
+  /* a minute that 2+ devices were studying in counts once; overlap per day is kept in kolearn-syov (it stays off after the ranges age out) */
+  { const OV = Object.assign(store.get("syov", {}), overlap(recs, O2.d)); store.set("syov", OV); let tot = 0; for (const k in OV){ tot += OV[k]; if (O2.d[k]) O2.d[k] = Math.max(0, O2.d[k] - OV[k]); } O2.t = Math.max(0, O2.t - tot); }
+  /* 학습안내 (= SW v1.157.13): the newer choices win; each tick / untick carries its time (kolearn-guidet), the newer one wins per lesson */
+  { let gc = 0; const GD = store.get("guide", null), GK = store.get("guideck", {}), GT = store.get("guidet", {});
+    (recs || []).forEach(x => { if (!x || x.id === G.id || !x.d) return; const d = x.d;
+      if (d.gd && d.gd.o && (!GD || +d.gd.at > +GD.at)){ store.set("guide", d.gd); gc = 1; }
+      const rk = d.gk || {}, rt = d.gt || {}; new Set(Object.keys(rk).concat(Object.keys(rt))).forEach(b => { if (!byCode.has(b)) return; const r = +rt[b] || 0, l = +GT[b] || 0;
+        if (r > l){ if (rk[b]) GK[b] = rk[b]; else delete GK[b]; GT[b] = r; gc = 1; } else if (!r && !l && rk[b] && !GK[b]){ GK[b] = rk[b]; gc = 1; } }); });
+    if (gc){ store.set("guideck", GK); store.set("guidet", GT); try { window.GDSYNC && GDSYNC(); } catch (e) {} } }
+  if (ch) S.days = [...dd].sort().slice(-400); if (sc) store.set(SK, SS); if (ch || sc){ save0(); try { drawMine(); drawAll(); } catch (e) {} }
+  store.set(OK, O2); SIDEP.others(O2); return O2; }
+const save0 = () => save();
+/* seconds per day that 2+ devices were studying in the same minute (counted once): {day: seconds}, at most the others' time that day */
+function overlap(recs, od){ const per = {}, self = SIDEP.rec().r, out = {}, add = (rs, i) => (Array.isArray(rs) ? rs : []).slice(-3000).forEach(x => { const a = Math.floor(+x[0]), b = Math.min(Math.floor(+x[1]), a + 1440); if (!(a > 0) || !(b >= a)) return;
+    for (let m = a; m <= b; m++){ const k = MINE.day(new Date(m * 60e3)), o = per[k] || (per[k] = new Map()); o.set(m, (o.get(m) || 0) | (1 << i)); } });
+  add(self, 0); (recs || []).filter(x => x && x.id !== G.id && x.d).slice(0, 20).forEach((x, i) => add(x.d.r, i + 1));
+  for (const k in per){ let ov = 0; per[k].forEach(v => { let c = 0; while (v){ c += v & 1; v >>>= 1; } if (c > 1) ov += (c - 1) * 60; }); out[k] = Math.min(ov, od[k] || 0); } return out; }
+const body = d => JSON.stringify({sync: d});
+function push(beacon){ if (!okCode(G.code) || !navigator.onLine) return; const b = body({code: G.code, id: G.id, tl: TL, dev: M.dev, os: M.os, d: mine()});
+  if (beacon && navigator.sendBeacon){ navigator.sendBeacon(STATS_URL, new Blob([b], {type: "text/plain"})); return; }
+  return fetch(STATS_URL, {method: "POST", mode: "no-cors", body: b, keepalive: b.length < 60000}).then(() => 1, () => 0); }
+const get = c => fetch(STATS_URL + "?sync=1&code=" + encodeURIComponent(c) + "&tl=" + TL, {cache: "no-store"}).then(r => r.json()).then(o => { if (!o || !o.ok) throw 0; return o; });
+/* one at a time; a call while one runs waits for it and then runs again */
+let cur = null;
+function sync(){ if (cur) return cur.then(() => sync()); if (!okCode(G.code) || !navigator.onLine) return Promise.resolve();
+  return cur = get(G.code).then(o => { /* this device was taken off the list on another device (Remove) → stop syncing here (its record stays) */
+      if (G.ok && !(o.devs || []).some(d => d.id === G.id)){ G = Object.assign(gget(), {code: "", devs: [], at: 0, ok: 0}); gput(G); store.set(OK, null); store.set("syov", {}); SIDEP.others(null); if (box) sheet(); return; }
+      join(o.recs); try { follow(o.recs, o.devs); } catch (e) {} const dv = (o.devs || []).filter(d => d.id !== G.id).concat([{id: G.id, dev: M.dev, os: M.os, at: Date.now()}]); G = Object.assign(gget(), {devs: dv, at: Date.now()}); gput(G); return push(); })
+    .then(r => { if (r && !G.ok){ G = Object.assign(gget(), {ok: 1}); gput(G); } }).catch(() => {}).then(() => { cur = null; redraw(); }); }
+if (okCode(G.code)){ const o = store.get(OK, null); if (o) SIDEP.others(o); setTimeout(sync, 7000); }
+setInterval(() => { if (!document.hidden) sync(); }, EVERY);
+document.addEventListener("visibilitychange", () => { if (document.hidden) push(true); else if (okCode(G.code) && Date.now() - (G.at || 0) > 60e3) sync(); });
+addEventListener("online", () => sync());
+/* ---- the sheet ---- */
+const QRJ = "lib/qrcode.js?v=2.0.4"; let qrP = null;
+const loadQR = () => qrP || (qrP = new Promise((ok, no) => { if (window.qrcode) return ok(); const s = document.createElement("script"); s.src = QRJ; s.onload = ok; s.onerror = () => { qrP = null; no(); }; document.head.appendChild(s); }));
+const link = c => location.origin + location.pathname + "?sync=" + encodeURIComponent(c);
+function qrSvg(t){ const q = qrcode(0, "M"); q.addData(t); q.make(); const n = q.getModuleCount(); let p = ""; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) p += `M${c} ${r}h1v1h-1z`;
+  return `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges" aria-label="QR"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${p}" fill="#111"/></svg>`; }
+const IC = {computer: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>', phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>', tablet: '<rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M11 18.5h2"/>'};
+const svg = (p, s = 20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const LINK = '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>';
+const dname = (dev, os) => os === "iOS" ? (dev === "tablet" ? "iPad" : "iPhone") : dev === "phone" ? tx(os === "Android" ? "Android phone" : "phone") : dev === "tablet" ? tx(os === "Android" ? "Android tablet" : "tablet") : (os === "Mac" ? "Mac" : os === "Windows" ? tx("Windows PC") : tx("computer"));
+const ago = t => { if (!t) return ""; const s = (Date.now() - t) / 1000; if (s < 90) return tx("now"); if (s < 3600) return tx("{n} min ago", {n: Math.round(s / 60)}); const a = new Date(t), n = new Date();
+  if (a.toDateString() === n.toDateString()) return tx("{n} h ago", {n: Math.round(s / 3600)}); const y = new Date(n); y.setDate(n.getDate() - 1); if (a.toDateString() === y.toDateString()) return tx("yesterday {t}", {t: p2(a.getHours()) + ":" + p2(a.getMinutes())});
+  try { return a.toLocaleDateString(LOC, {month: "short", day: "numeric"}); } catch (e) { return a.toDateString(); } };
+function sums(extra){ /* lessons, time, days after joining (extra = rows not joined yet, for the "Connect this device?" preview) */
+  const seen = new Set(Object.keys(S.seen || {})), dd = new Set(S.days || []); let t = SIDEP.rec().t + (extra ? 0 : ((store.get(OK, {}) || {}).t || 0));
+  (extra || []).forEach(x => { if (!x || x.id === G.id || !x.d) return; Object.keys(x.d.seen || {}).forEach(k => { if (byCode.has(k)) seen.add(k); }); (x.d.days || []).forEach(v => dd.add(v)); t += Math.max(0, +x.d.t || 0); });
+  if (extra){ const od = {}; extra.forEach(x => { if (x && x.id !== G.id && x.d) for (const k in x.d.td || {}) od[k] = (od[k] || 0) + Math.max(0, +x.d.td[k] || 0); }); const ov = overlap(extra, od); for (const k in ov) t -= ov[k]; }
+  const LL = new Set(lessons().map(r => r[0])); return {b: [...seen].filter(k => LL.has(k)).length, t, d: dd.size}; }
+const sumH = s => `<div class="sy-sum"><div><b>${NF(s.b)}</b><span>${esc(tx("lessons studied"))}</span></div><div><b>${esc(fmt(s.t))}</b><span>${esc(tx("study time"))}</span></div><div><b>${NF(s.d)}</b><span>${esc(tx("days studied"))}</span></div></div>`;
+/* an iPhone camera opens the QR link in Safari, and a home-screen app on iPhone / iPad keeps its own storage apart from Safari → say so there */
+const IOSWEB = M.os === "iOS" && !M.pwa;
+let box = null, view = "";
+/* while the sheet shows the QR / code (no other device yet), look every 5 s; once the other device has joined, take its record */
+let wT = 0; const wait = () => { clearInterval(wT); wT = setInterval(() => { if (!box || !okCode(G.code) || (G.devs || []).some(d => d.id !== G.id) || document.hidden){ if (!box) clearInterval(wT); return; }
+  get(G.code).then(o => { if ((o.devs || []).some(d => d.id !== G.id)){ clearInterval(wT); sync(); } }, () => {}); }, 5000); };
+function close(){ clearInterval(wT); if (box){ box.remove(); box = null; } H.classList.remove("syon"); }
+function open(v, arg){ if (window.LSETS) LSETS.close();
+  if (!box){ box = document.createElement("div"); box.id = "sysh"; box.className = "notr"; box.innerHTML = '<div class="sybg" data-syx></div><div class="syp" role="dialog" aria-modal="true"></div>'; document.body.appendChild(box);
+    box.querySelector(".syp").setAttribute("aria-label", tx("Connect devices"));
+    box.addEventListener("click", click); box.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Escape") close(); if (e.key === "Enter" && e.target.matches(".sy-in input")) enter(); }); box.addEventListener("keyup", e => e.stopPropagation()); }
+  H.classList.add("syon"); view = v; sheet(arg); if (v !== "ask") wait(); }
+const head = (t, s) => `<div class="syh"><span class="syi">${svg(LINK, 26)}</span><div><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ""}</div></div>`;
+const codeH = (c, cp) => `<div class="sy-code"><b>${esc(c)}</b>${cp ? `<button type="button" class="sy-btn" data-sycp>${esc(tx("Copy"))}</button>` : ""}</div>`;
+const inBox = () => `<div class="sy-in"><input type="text" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="${esc(tx("e.g. {c}", {c: "sagwa-gorae-482"}))}" aria-label="${esc(tx("Record code"))}"><button type="button" class="sy-btn" data-syin>${esc(tx("Connect"))}</button></div><p class="sy-err" hidden></p>`;
+const NOTE = () => `<p class="sy-note">${esc(tx("No name or e-mail is collected. Only devices that know the code can see this record, so do not share it."))}</p>`;
+const foot = () => `<div class="syf"><button type="button" class="sy-x" data-syx>${esc(tx("Close"))}</button></div>`;
+const isDk = () => H.dataset.theme === "dark" || (H.dataset.theme !== "light" && matchMedia("(prefers-color-scheme:dark)").matches);
+function sheet(arg){ if (!box) return; const p = box.querySelector(".syp"); box.classList.toggle("dk", isDk());
+  const devs = (G.devs || []).slice().sort((a, b) => (b.id === G.id) - (a.id === G.id) || b.at - a.at), con = okCode(G.code) && devs.filter(d => d.id !== G.id).length > 0;
+  if (view === "ask"){ const c = arg.code, o = arg.o; p.innerHTML = head(tx("Connect this device?"), tx("The record code joins your devices")) + codeH(c, false) +
+      `<p class="sy-note sy-n0">${esc(o ? tx("It joins the record of {n} other device(s). This device keeps its own record too.", {n: Math.max(1, (o.devs || []).filter(d => d.id !== G.id).length)}) : tx("Connecting joins the records of both devices."))}</p>` +
+      (o ? `<div class="sy-h">${esc(tx("Your record after joining"))}</div>` + sumH(sums(o.recs)) : "") +
+      (G.code && G.code !== c && con ? `<p class="sy-note">${esc(tx("It leaves the code {c} it is connected to now.", {c: G.code}))}</p>` : "") +
+      (IOSWEB ? `<p class="sy-note sy-ios">${esc(tx("If you study in the app on your home screen: on iPhone and iPad the installed app and Safari keep separate records. Open the installed app and enter this code under ⚙ My learning setup › Connect devices."))}</p>` : "") +
+      `<button type="button" class="sy-main" data-syok="${esc(c)}">${esc(tx("Connect"))}</button><div class="sy-c"><button type="button" class="sy-link" data-syx>${esc(tx("Later"))}</button></div>`; return; }
+  if (!okCode(G.code)){ G.code = mkCode(); G.devs = []; G.ok = 0; gput(G); push(); }
+  const v0 = view, qr = window.qrcode ? qrSvg(link(G.code)) : '<i class="sy-qw"></i>'; if (!window.qrcode) loadQR().then(() => { if (box && view === v0) sheet(); }, () => {});
+  const qrH = `<div class="sy-qr"><div class="sy-qi">${qr}</div><div><div class="big">${esc(tx("Scan with the other device's camera"))}</div><div class="sm">${esc(tx("The app opens and asks “Connect this device?”. Do it once; after that the devices keep in step by themselves."))}</div></div></div>`;
+  const sub = tx("One record for PC, tablet and phone");
+  if (con && view !== "add"){ p.innerHTML = head(tx("Connect devices"), sub) +
+      `<div class="sy-h">${esc(tx("Connected devices: {n}", {n: devs.length}))}${G.at ? ` <span class="sy-ok">· ${esc(tx("synced {t}", {t: ago(G.at)}))}</span>` : ""}</div><ul class="sy-dev">` +
+      devs.map(d => `<li><div class="ic">${svg(IC[d.dev] || IC.computer)}</div><span>${esc(d.id === G.id ? tx(M.dev === "computer" ? "this computer" : M.dev === "tablet" ? "this tablet" : "this phone") : dname(d.dev, d.os))}<small>${esc(d.id === G.id ? dname(M.dev, M.os) + " · " + tx("now") : ago(d.at))}</small></span>${d.id === G.id ? `<em>${esc(tx("This device"))}</em>` : `<button type="button" class="sy-rm" data-syrm="${esc(d.id)}">${esc(tx("Remove"))}</button>`}</li>`).join("") + "</ul>" +
+      `<div class="sy-h">${esc(tx("Combined record"))}</div>` + sumH(sums()) +
+      `<div class="sy-h">${esc(tx("Record code"))}</div>` + codeH(G.code, true) +
+      `<div class="sy-row2"><button type="button" class="sy-btn" data-syadd>${esc(tx("Connect another device"))}</button><button type="button" class="sy-link" data-syoff>${esc(tx("Disconnect this device"))}</button></div>` + foot(); return; }
+  /* on iPhone / iPad the camera opens the QR link in Safari, and a home-screen app keeps its own record → the installed app shows the code box FIRST */
+  if (M.os === "iOS" && M.pwa && view !== "add"){ p.innerHTML = head(tx("Connect devices"), sub) +
+      `<div class="sy-h">${esc(tx("Enter the other device's code"))}</div>` + inBox() +
+      `<p class="sy-note sy-ios">${esc(tx("In the home-screen app, a QR photo opens Safari, not this app. Enter here the code shown on your PC under ⚙ My learning setup › Connect devices."))}</p>` +
+      `<div class="sy-or">${esc(tx("To connect this device first"))}</div>` + qrH + codeH(G.code, true) + NOTE() + foot(); return; }
+  p.innerHTML = head(tx("Connect devices"), sub) + qrH + `<div class="sy-h">${esc(tx("Or enter this code"))}</div>` + codeH(G.code, true) +
+    `<p class="sy-note sy-n0">${esc(tx("On the other device, open the app and enter it under ⚙ My learning setup › Connect devices."))}</p>` +
+    (view === "add" ? "" : `<div class="sy-or">${esc(tx("If you have a code from another device"))}</div>` + inBox()) + NOTE() + foot(); }
+function err(t){ const e = box && box.querySelector(".sy-err"); if (e){ e.hidden = !t; e.textContent = t || ""; } }
+function enter(){ const i = box.querySelector(".sy-in input"), c = norm(i && i.value); if (!c){ err(tx("Check the code. e.g. {c}", {c: "sagwa-gorae-482"})); return; } if (c === G.code){ err(tx("This is this device's code. Enter it on the other device.")); return; } ask(c); }
+function ask(c){ const b = box && box.querySelector("[data-syin]"); if (b){ b.disabled = true; b.textContent = tx("Checking…"); }
+  get(c).then(o => { if (!(o.devs || []).some(d => d.id !== G.id)){ if (box && view !== "ask"){ err(tx("No device uses this code. Please check it.")); if (b){ b.disabled = false; b.textContent = tx("Connect"); } return; } open("ask", {code: c, o: null}); return; } open("ask", {code: c, o}); },
+    () => { if (b){ b.disabled = false; b.textContent = tx("Connect"); } if (box && view !== "ask") err(tx("Please try again when you are online.")); else open("ask", {code: c, o: null}); }); }
+function connect(c){ const old = G.code; if (old && old !== c) fetch(STATS_URL, {method: "POST", mode: "no-cors", body: body({code: old, id: G.id, del: 1})}).catch(() => {});
+  G = Object.assign(gget(), {code: c, devs: [], at: 0, ok: 0}); gput(G); view = ""; if (box) box.querySelector(".syp").innerHTML = head(tx("Connecting…"), tx("Please wait a moment"));
+  sync().then(() => { if (!box) open(""); else sheet(); }); }
+function offDev(){ if (!okCode(G.code)) return; fetch(STATS_URL, {method: "POST", mode: "no-cors", body: body({code: G.code, id: G.id, del: 1})}).catch(() => {});
+  G = Object.assign(gget(), {code: "", devs: [], at: 0, ok: 0}); gput(G); store.set(OK, null); store.set("syov", {}); SIDEP.others(null); close(); tip(tx("This device is disconnected. The joined record stays on this device.")); }
+function click(e){ const t = e.target.closest("button,[data-syx]"); if (!t) return;
+  if (t.hasAttribute("data-syx")){ close(); return; }
+  if (t.hasAttribute("data-sycp")){ const c = G.code; (navigator.clipboard ? navigator.clipboard.writeText(c) : Promise.reject()).then(() => { t.textContent = tx("Copied"); }, () => { const r = document.createRange(), b = box.querySelector(".sy-code b"); r.selectNodeContents(b); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }); return; }
+  if (t.hasAttribute("data-syin")){ enter(); return; }
+  if (t.hasAttribute("data-syok")){ connect(t.dataset.syok); return; }
+  if (t.hasAttribute("data-syadd")){ view = "add"; sheet(); return; }
+  /* take another device off the code (e.g. the Safari copy on an iPhone): press twice */
+  if (t.hasAttribute("data-syrm")){ if (!t.dataset.sure){ t.dataset.sure = 1; t.textContent = tx("Tap again to remove"); return; } const id = t.dataset.syrm;
+    fetch(STATS_URL, {method: "POST", mode: "no-cors", body: body({code: G.code, id, del: 1})}).catch(() => {}).then(() => setTimeout(sync, 1500));
+    G = Object.assign(gget(), {devs: (G.devs || []).filter(d => d.id !== id)}); gput(G); sheet(); redraw(); return; }
+  if (t.hasAttribute("data-syoff")){ if (t.dataset.sure){ offDev(); return; } t.dataset.sure = 1; t.textContent = tx("Tap again to disconnect"); } }
+function tip(t){ const d = document.createElement("div"); d.className = "sytip notr"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.classList.add("out"), 2600); setTimeout(() => d.remove(), 3000); }
+function redraw(){ document.querySelectorAll("[data-syst]").forEach(b => { const x = stTxt(); if (b.innerHTML !== x) b.innerHTML = x; }); if (box && view === "") sheet(); }
+const stTxt = () => { const n = okCode(G.code) ? (G.devs || []).length : 0; return n >= 2 ? `<span class="ok">${esc(tx("Connected · {n}", {n}))}</span> <i>›</i>` : `${esc(tx("Not connected"))} <i>›</i>`; };
+/* the ⚙ sheet and the intro's settings card get the row "Connect devices" before the sample row; both redraw their card, so it is put back each time */
+const ROW = () => `<div class="row syrow"><div class="lab">${esc(tx("Connect devices"))}<small>PC·패드·폰 기록을 하나로</small></div><button type="button" class="sy-st" data-syst>${stTxt()}</button></div>`;
+new MutationObserver(() => { document.querySelectorAll("#lsets .passbody,#intro .pass .passbody").forEach(b => { if (b.querySelector(".syrow")) return; const sm = b.querySelector(":scope>.sample"); if (sm) sm.insertAdjacentHTML("beforebegin", ROW()); else b.insertAdjacentHTML("beforeend", ROW()); }); }).observe(document.body, {childList: true, subtree: true});
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-syst]"); if (!b) return; e.preventDefault(); e.stopPropagation(); open(""); }, true);
+/* opened from a QR / link: ?sync=<code> (waits until the intro / wait screen is gone) */
+{ const m = /[?&]sync=([^&#]*)/.exec(location.search); if (m){ let c = ""; try { c = norm(decodeURIComponent(m[1])); } catch (e) {}
+  try { history.replaceState(null, "", location.pathname + location.search.replace(/[?&]sync=[^&#]*/, "").replace(/^&/, "?") + location.hash); } catch (e) {}
+  if (okCode(c)){ const go2 = () => { if (c === G.code){ open(""); return; } open("ask", {code: c, o: null}); get(c).then(o => { if (box && view === "ask") sheet({code: c, o}); }, () => {}); };
+    const w = () => H.classList.contains("introwait") || H.classList.contains("introon") || document.getElementById("boot"); const t0 = Date.now(), iv = setInterval(() => { if (!w() || Date.now() - t0 > 8000){ clearInterval(iv); go2(); } }, 200); } } }
+window.HE_SYNC = {open: () => open(""), sync, state: () => G, join, mine};
+/* ---------- v1.148.0 (RYU 2026-12-11, = SpeakWorld v1.156.0–v1.156.2, chose A 시상대): 학습 통계 grouped into titled cards (lit head, no left line;
+   explanation-language title + Korean small, like the page's cards) and a 학습 시간 순위 card on top: podium 1·2·3 + my rank + my numbers.
+   The core stats page (src/core/stats.js) is shared with PhasaKAO, so the regrouping happens here, after core draws (#statsPage gets a fresh .stwrap).
+   The ranking card speaks Korean like the side panels (RYU 2026-12-10). The page asks for the ranking itself (rank(1)), so phones get it too. */
+(() => {
+  const GR = [["who", "학습자", "", ["학습자", "다시 온 학습자"], ["날마다", "달마다", "공부하는 시간"]],
+    ["what", "무엇을 공부하나", "", ["묶음 열람", "1인당 묶음", "음성 재생"], ["많이 본 묶음", "메뉴별 열람"]],
+    ["quiz", "퀴즈·TOEIC·면접", "", ["퀴즈 완료", "퀴즈 평균", "TOEIC 문제 세트", "모의 면접 질문"], ["퀴즈 점수 분포"]],
+    ["dev", "기기", "", [], ["기기", "운영체제"]],
+    ["sv", "만족도 설문", "", [], ["만족도 설문", "가장 도움 된 메뉴", "응답자 구성", "학습자 한마디"]]];
+  const RKN = {d: "오늘", w: "최근 7일", a: "전체"};
+  const ko = e => { if (!e) return ""; const h = e.querySelector(":scope > h3"); if (h) return (h.firstChild && h.firstChild.textContent || "").trim(); const k = e.querySelector(":scope > span"); return k ? k.textContent.trim() : ""; };   /* HotelEng stats.js: card title = h3's first text, tile label = its span */
+  const head = (en, k) => `<div class="stgh"><b>${esc(en)}</b>${k ? `<span>${esc(k)}</span>` : ""}</div>`;
+  const mk = (id, en, k) => { const g = document.createElement("section"); g.className = "stgrp"; g.dataset.g = id; g.innerHTML = head(en, k) + `<div class="stgb"></div>`; return g; };
+  const hm = s => fk(s);
+  function rankBody(){ const R = RK, md = RM, md0 = md;
+    let o = R && R[md]; if (o && (md === "d" || md === "w") && R.dk !== day()) o = null;
+    const seg = `<div class="strkhd"><span class="strkseg" role="group" aria-label="순위 기간">${Object.keys(RKN).map(m => `<button type="button" data-strk="${m}" class="${m === md0 ? "on" : ""}" aria-pressed="${m === md0}">${RKN[m]}</button>`).join("")}</span></div>`;
+    let b;
+    if (!o) b = `<p class="stnote">${esc(tk(navigator.onLine ? "Loading the ranking…" : "The ranking shows when you are online."))}</p>`;
+    else { const me = mySec()[md], fix = r => r[3] ? [r[0], "나", Math.max(me, r[2]), 1] : r, near = (o.rows || []).map(fix), top = (o.top || near.filter(r => r[0] <= 3)).map(fix), mine = near.find(r => r[3]), by = n => top.find(r => r[0] === n);
+      const med = n => `<i class="stmd m${n}">${n}</i>`, ln = md === "a" ? Math.max(o.n, CN && CN.n || 0) : o.n;
+      const of = md === "a" ? tk("of {n} learners in all languages", {n: NF(ln)}).replace("모든 언어 학습자", "전체 학습자") : tk(md === "w" ? "of {n} who studied in the last 7 days" : "of {n} who studied today", {n: NF(o.n)});
+      const up = mine && o.me > 1 ? near.find(r => r[0] === o.me - 1) : null;
+      b = (top.length ? `<div class="stpod">${[2, 1, 3].map(n => { const r = by(n); return r ? `<div class="pd p${n}${r[3] ? " me" : ""}">${med(n)}<span class="nm">${esc(r[1])}</span><span class="t">${esc(hm(r[2]))}</span><span class="st"></span></div>` : `<div class="pd p${n} empty"><span class="st"></span></div>`; }).join("")}</div>` : "") +
+        (mine ? `<div class="strkme"><span class="no"><b>${o.me}</b>위</span><span class="of">${esc(of)}</span><span class="tm">${esc(hm(mine[2]))}</span>${up ? `<span class="stgap">${tk("{t} more to reach #{n}", {t: "<b>" + esc(hm(up[2] - mine[2] + 60)) + "</b>", n: up[0]})}</span>` : ""}</div>`
+          : `<p class="stnote">${esc(tk("Not ranked yet · study 1 minute to join"))}</p>`); }
+    const my = mySec(), t = my.a;
+    return seg + b + `<div class="sttiles stmy">${[[t >= 36000 ? Math.floor(t / 3600) + "시간" : hm(t), "내 공부 시간"], [NF((S.days || []).length), "공부한 날"], [NF(VS.n + (O.n || 0)), "접속 횟수"]].map(x => `<div class="sttile"><b>${esc(x[0])}</b><span>${x[1]}</span></div>`).join("")}</div>`; }
+  function regroup(box){ const w = box.querySelector(":scope > .stwrap"); if (!w || w.classList.contains("stg")) return; w.classList.add("stg");
+    const kids = [...w.children], tiles = kids.find(e => e.classList.contains("sttiles")), cards = kids.filter(e => e.classList.contains("stcard")), notes = kids.filter(e => e.tagName === "P");
+    const rg = mk("rank", "학습 시간 순위", ""); rg.querySelector(".stgb").innerHTML = rankBody();
+    const out = [rg], used = new Set();
+    GR.forEach(([id, en, k, tl, cl]) => { const g = mk(id, en, k), gb = g.querySelector(".stgb");
+      const ts = tiles ? [...tiles.children].filter(t => tl.includes(ko(t))) : [];
+      if (ts.length){ const tw = document.createElement("div"); tw.className = "sttiles"; ts.forEach(t => { tw.append(t); used.add(t); }); gb.append(tw); }
+      cards.filter(c => cl.includes(ko(c))).forEach(c => { c.classList.add("stsub"); gb.append(c); used.add(c); });
+      if (gb.children.length) out.push(g); });
+    const rest = cards.filter(c => !used.has(c)), restT = tiles ? [...tiles.children] : [];
+    if (rest.length || restT.length){ const g = mk("etc", "기타", ""), gb = g.querySelector(".stgb"); if (restT.length){ const tw = document.createElement("div"); tw.className = "sttiles"; tw.append(...restT); gb.append(tw); } rest.forEach(c => { c.classList.add("stsub"); gb.append(c); }); out.push(g); }
+    if (tiles) tiles.remove(); w.replaceChildren(...notes.filter(p => p.classList.contains("stlang")), ...out, ...notes.filter(p => !p.classList.contains("stlang"))); }
+  const redo = () => { const w = document.querySelector("#statsPage .stwrap.stg .stgrp[data-g=rank] .stgb"); if (w) w.innerHTML = rankBody(); };
+  document.addEventListener("herank", redo);
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#statsPage [data-strk]"); if (!b || b.dataset.strk === RM) return; RM = b.dataset.strk; store.set(RMK, RM); key = ""; draw(); redo(); });
+  let seen = null;
+  const look = () => { const box = document.getElementById("statsPage"); if (!box){ seen = null; return; } regroup(box);
+    if (box !== seen){ seen = box; try { new MutationObserver(() => regroup(box)).observe(box, {childList: true}); } catch (e) {} if (window.__RANK_DEMO){ RK = window.__RANK_DEMO; redo(); } else if (Date.now() - rkAt > 60e3) rank(1); } };
+  const v = document.getElementById("view"); if (v) try { new MutationObserver(look).observe(v, {childList: true, subtree: true}); } catch (e) {}
+  look();
+})();
+})();
+
+/* v1.137.0 (= SpeakWorld v1.135.1): with the PC side panels the page menu box is narrower than the sticky bar's inner box, so the sticky tab
+   row takes the page tab row's left and right edges */
+(() => { const H = document.documentElement; let raf = 0;
+  const fit = () => { raf = 0; const si = document.querySelector("#stick .stin"), g = document.querySelector("#stickG"), mb = document.querySelector("#app .menubox #groups"); if (!si || !g || !mb) return;
+    if (!H.classList.contains("hasside")){ if (si.style.paddingLeft){ si.style.removeProperty("padding-left"); si.style.removeProperty("padding-right"); } return; }
+    for (let i = 0; i < 3; i++){ const a = mb.getBoundingClientRect(), b = g.getBoundingClientRect(); if (!a.width || !b.width) return; const dl = a.left - b.left, dr = b.right - a.right; if (Math.abs(dl) < .6 && Math.abs(dr) < .6) return;
+      const cs = getComputedStyle(si), pl = parseFloat(cs.paddingLeft), pr = parseFloat(cs.paddingRight), z = (si.getBoundingClientRect().width / (parseFloat(cs.width) || 1)) || 1;
+      si.style.setProperty("padding-left", Math.max(0, pl + dl / z) + "px", "important"); si.style.setProperty("padding-right", Math.max(0, pr + dr / z) + "px", "important"); } };
+  const go = () => { if (!raf) raf = requestAnimationFrame(fit); };
+  addEventListener("scroll", go, {passive: true}); addEventListener("resize", () => { const si = document.querySelector("#stick .stin"); if (si){ si.style.removeProperty("padding-left"); si.style.removeProperty("padding-right"); } go(); });
+  new MutationObserver(go).observe(H, {attributes: true, attributeFilter: ["class"]}); })();
+/* v1.137.0 (= SpeakWorld v1.135.2): when the tab row or the sub row changes size (side panels, zoom, fonts), the chosen one is brought into view again */
+(() => { if (!window.ResizeObserver) return; let t = 0; const again = () => { clearTimeout(t); t = setTimeout(() => { try { showIn(document.querySelector('#groups [aria-pressed="true"]')); showIn(document.querySelector('#subs [aria-selected="true"]')); } catch (e) {} }, 60); };
+  const ro = new ResizeObserver(again); ["groups", "subs"].forEach(s => { const e = document.getElementById(s); if (e) ro.observe(e); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(again); })();
+/* v1.137.0 (= SpeakWorld v1.139.0): on PC the notes panel of an example / dialogue line starts level with the Korean sentence */
+(() => { let q = 0; function run(){ q = 0; const on = innerWidth >= 900; document.querySelectorAll("#view :is(.word.wc,.dlg.dc) .line.cl>.gl.chips").forEach(n => { n.style.removeProperty("margin-top"); if (!on) return;
+    const t = n.parentElement.querySelector(".lm>.k"); if (!t) return; const nr = n.getBoundingClientRect(), z = (nr.height / (n.offsetHeight || 1)) || 1, d = (t.getBoundingClientRect().top - nr.top) / z;
+    if (Math.abs(d) > .5) n.style.setProperty("margin-top", (parseFloat(getComputedStyle(n).marginTop) + d).toFixed(1) + "px", "important"); }); }
+  function sched(){ if (!q) q = requestAnimationFrame(() => setTimeout(run, 60)); }
+  const v = document.getElementById("view"); if (v) new MutationObserver(sched).observe(v, {childList: true, subtree: true}); addEventListener("resize", sched); if (document.fonts && document.fonts.ready) document.fonts.ready.then(sched); sched(); })();
+/* v1.137.5 RYU 2026-12-10 (= SpeakWorld v1.139.3): the sticky band's end | lines sit the same distance from the first and last tab TEXT as the
+   inner | lines (tab buttons are equal width, so 4-letter 기초회화 vs 3-letter 도움말 looked uneven). When the row is wider than the band (› arrow; Jey PC today) only the left line moves, and only while the row is at its start. */
+(() => { let q = 0;
+  const txt = b => { for (const n of b.childNodes){ if (n.nodeType === 3 && n.textContent.trim()){ const r = document.createRange(); r.selectNodeContents(n); const R = r.getBoundingClientRect(); if (R.width) return R; } }
+    const s = b.querySelector("span,b"); return (s || b).getBoundingClientRect(); };
+  function run(){ q = 0; const hs = document.querySelector("#stick .hs"), G = document.getElementById("stickG"), g = [...document.querySelectorAll("#stickG .group")].filter(x => x.offsetWidth);
+    if (!hs || !G || g.length < 2) return; const off = () => { hs.style.removeProperty("--hsl"); hs.style.removeProperty("--hsr"); };
+    const ov = G.scrollWidth > G.clientWidth + 1; if (ov && G.scrollLeft > 1) return off();
+    const R = hs.getBoundingClientRect(); if (!R.width || !hs.offsetWidth) return; const z = R.width / hs.offsetWidth, a = txt(g[0]), b = txt(g[g.length - 1]), d = g[1].getBoundingClientRect().left - a.right;
+    if (!(d > 0)) return off(); hs.style.setProperty("--hsl", ((a.left - d - R.left) / z).toFixed(1) + "px"); if (ov) hs.style.removeProperty("--hsr"); else hs.style.setProperty("--hsr", ((R.right - b.right - d) / z).toFixed(1) + "px"); }
+  function sched(){ if (!q) q = requestAnimationFrame(() => { run(); setTimeout(run, 400); }); }
+  addEventListener("scroll", sched, {passive: true, capture: true}); addEventListener("resize", sched); if (document.fonts && document.fonts.ready) document.fonts.ready.then(sched); })();
+/* v1.139.0 (RYU 2026-12-11): 묶음 목록 height = room left on screen below the button, above the dock (min 220 px) */
+(() => { const fit = () => { const l = document.getElementById("bselList"); if (!l || l.hidden) return; l.style.maxHeight = "";
+    const r = l.getBoundingClientRect(), z = r.height && l.offsetHeight ? r.height / l.offsetHeight : 1, dk = document.querySelector(".dock,#dock"), dt = dk && dk.getBoundingClientRect().top > innerHeight / 2 ? dk.getBoundingClientRect().top : innerHeight;
+    const room = Math.max(220, dt - r.top - 12) / z; if (l.scrollHeight > room) l.style.setProperty("max-height", room.toFixed(0) + "px", "important");
+    const on = l.querySelector('[aria-selected="true"]'); if (on) l.scrollTop = on.offsetTop - l.clientHeight / 2 + on.offsetHeight / 2; };
+  (function w(n){ const l = document.getElementById("bselList"); if (!l){ if (n < 60) setTimeout(() => w(n + 1), 200); return; }
+    new MutationObserver(() => requestAnimationFrame(fit)).observe(l, {attributes: true, attributeFilter: ["hidden"]}); addEventListener("resize", fit); })(0); })();
+
+/* v1.144.0 = SW v1.151.5: faint big Korean watermark in the section card heads (짝말 / 대화 / 확인 문제 / 관련 묶음) */
+(function(){
+  let tm = 0;
+  function mark(){
+    document.querySelectorAll("#view .sec>h3, #view .relbox>.relhd").forEach(h => {
+      const nx = h.nextElementSibling; if (!h.classList.contains("relhd") && !(nx && nx.matches(".pairs,.dlg,.qa"))) return;
+      if (h.querySelector(".mgw")) return; const k = h.querySelector(".kosm"); if (!k) return;
+      const w = document.createElement("span"); w.className = "mgw"; w.setAttribute("aria-hidden", "true"); w.textContent = k.textContent; h.appendChild(w);
+    });
+  }
+  const v = document.getElementById("view"); if (!v) return;
+  try { new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(mark, 60); }).observe(v, {childList: true, subtree: true}); } catch (e) {}
+  mark();
+})();
+
+
 /* v2.0 lesson dock (RYU 2026-12-05: everything from SpeakWorld / PhasaKAO; = PhasaKAO v3.52.0 / JeyCampus v1.63.0, RYU 시안 A안 2026-12-02):
    one bar at the bottom of the lesson screens, never on the intro: home · back | 횟수 · 속도 | 묶음 재생 (playing: pause/resume · stop) · ⌄.
    It takes the player bar's place (the player stays in the page, invisible, with the dock's height, so the playing line is still placed above it).
@@ -1915,6 +2364,7 @@ function setsDraw(){ if (!sbox) return; const p = sbox.querySelector(".lsp"), y 
 function setsOpen(){ setsCss(); if (!sbox){ sbox = document.createElement("div"); sbox.id = "lsets";
     sbox.innerHTML = '<div class="lsbg" data-sets-close></div><div class="lsp" role="dialog" aria-modal="true" aria-label="' + x.pass + '"></div>'; document.body.appendChild(sbox); }
   setsDraw(); document.documentElement.classList.add("lsetson"); }
+window.LSETS = {open: () => setsOpen(), close: () => setsClose()};   /* v2.22.0: for 기기 연결 / voice commands (src/side.js, src/vc.js), as PhasaKAO */
 function setsClose(){ stopSample(); if (sbox){ sbox.remove(); sbox = null; } document.documentElement.classList.remove("lsetson"); }
 /* v2.19.0 RYU 2026-12-08 (= core keys v1.5): while the sheet is open, O or Esc closes it; Tab, and Enter / Space on its own controls, still work; other keys wait */
 document.addEventListener("keydown", ev => { if (!sbox) return;
@@ -1930,6 +2380,9 @@ let st = null; try { st = sessionStorage.getItem("he-intro"); } catch (e) {}
 const h0 = window.HE_HASH0 != null ? window.HE_HASH0 : location.hash;   // the address as it was before app.js added the bundle
 if (st === "open" || (h0.length <= 1 && st !== "closed")) open();
 HE.intro = open;
+/* v2.22.0: for the voice commands (src/vc.js, as PhasaKAO intro.js): 크게/작게 and 문장 · 단어 · 퀴즈 · 찾기 from the intro */
+HE.fzStep = d => { const L = [0.9, 1, 1.15, 1.3]; let i = L.indexOf(fz()); if (i < 0) i = 1; const j = Math.max(0, Math.min(L.length - 1, i + d)); if (j !== i){ S.fz = L[j]; HE.save(); HE.applyPrefs(); if (box || sbox) render(); } return ["A−", "A", "A+", "A++"][j]; };
+HE.introClose = () => { if (box) close(); };
 /* v2.20.0 RYU 2026-12-08 (= SpeakWorld v1.114–1.116, Jey v1.131.0, KAO v3.112.0): the department character on the intro hops (깡총) twice under the mouse;
    a click or a finger tap → hop + "Hello! Welcome to our hotel!" in a child's voice (img/intro/hi-en.mp3, Edge TTS en-US-AnaNeural) and its speech bubble pops.
    The hop plays even with "reduce motion" on (it only comes when the user points or taps). No blink: this picture has no closed-eye twin. */
@@ -1940,6 +2393,346 @@ HE.intro = open;
   document.addEventListener("click", ev => { const e = pic(ev.target); if (!e) return; e.classList.remove("hehop"); void e.offsetWidth; hop(e);
     try { if (hiA) hiA.pause(); hiA = new Audio("img/intro/hi-en.mp3"); hiA.setAttribute("playsinline", ""); const p = hiA.play(); if (p && p.catch) p.catch(() => {}); } catch (x) {}
     const b = e.parentElement.querySelector(".bub"); if (b){ b.classList.remove("say"); void b.offsetWidth; b.classList.add("say"); } }); }
+})();
+
+/* HotelEng v2.22.0 (RYU 2026-12-12 "world 의 … 음성인식 … Hotel 에 이식", wake word chosen by RYU: "호경아" = 호텔경영): voice commands, made by
+   tools/port/mkvc.py from PhasaKAO v3.115 src/vc.js (= JeyCampus v1.132–v1.135 = SpeakWorld v1.117–v1.128). Korean commands, Korean notice.
+   window.HE_PL = HotelEng's player (src/app.js), HE.fzStep / HE.introClose (src/intro.js). Answers = img/vc/ans/*.mp3 (the cute child-voice clips
+   of JeyCampus / PhasaKAO). Mascot = the 호텔경영학과 mascot (img/intro/mascot.png). Storage he-vc / he-vc-ok.
+   ---- PhasaKAO / JeyCampus notes below ---- */
+/* PhasaKAO v3.115.0 (RYU 2026-12-12 "jey 의 … 음성인식(명령) 기능 … KAO에 이식", wake word chosen by RYU: "호!경!아!"): JeyCampus v1.132–v1.135
+   src/vc.js with the elephant. Commands are the same Korean words; the notice, list and pill in Lao. window.PK_PL = core play (src/app.js),
+   PK.fzStep / PK.introClose (src/intro.js). Answers = img/vc/ans/*.mp3 (JeyCampus's cute child-voice clips). Storage pk-vc / pk-vc-ok.
+   The wake word has three syllables, so the sound-by-sound check allows two jamo off (Jey's two-syllable 제이 allowed one).
+   ---- JeyCampus notes below ---- */
+/* v1.132.3 RYU 2026-12-09: the name is shown as “호!경!아!” everywhere (= SpeakWorld “말!랑!아!”: said syllable by syllable it is heard far better).
+   v1.132.0 RYU 2026-12-09 ("이 기능을 그대로 Jey에도 넣자", "제이는 제이야 라고 부르면 됨"): 음성 명령 시험판, ported from SpeakWorld
+   v1.117.0–v1.117.3 (world app.js, window.SW_VC). Off by default; turned on in ⚙ 나의 학습 설정 (the intro card and the #lsets sheet,
+   row after 뜻 음성). The first time a notice (mic only while the app is open, speech goes to the browser maker, earphones help, iPhone may
+   not work), then the browser's own mic question. On/off lasts this visit only (sessionStorage jc-vc): closing the app turns it off;
+   the notice-seen mark (localStorage jc-vc-ok) stays.
+   Web Speech API in Korean (ko-KR): the commands are Korean words, the same as SpeakWorld (for JeyCampus learners also a speaking
+   practice); the notice, list and pill are in the explanation language (VT below), the Korean words stay Korean.
+   "제이야" (the mascot's name) first, always: playback pauses, the page dims, 제이 hops up above the dock and answers (네! / 부르셨어요? …,
+   device Korean voice, raised pitch), then waits ~8 s for a command; no command → playback goes on. "제이야 다음" in one breath works too.
+   Commands: 다음 · 이전 · 다시 · 멈춰 · 계속 · 시작 · 다음 묶음 · 이전 묶음.
+   시작 = from the first line that starts on screen, the way the user was listening (one line by the 횟수 setting / 묶음 / 연속).
+   계속 = the paused line, only if it is still on screen; otherwise = 시작. Nothing playing + 다음 / 이전 / 다시 / 계속 = 시작.
+   While on: the dock gets a red edge and a pill above it (tap = command list, Off); the playing line's 🔊 is a small 제이.
+   Earphone / lock-screen ⏭ ⏮ = next / previous sentence: already so in core play (msSync → skipBy). Needs window.PK_PL (src/app.js). */
+(function(){
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition, H = document.documentElement, KEY = "he-vc", OK = "he-vc-ok", RED = "#D9363E";
+const PL = window.HE_PL; if (!PL) return;
+const P = PL.P, LG = "ko";
+const VT = {
+ ko: {nm:"음성 명령", trial:"시험판", nosup:"이 브라우저에서는 쓸 수 없어요 (Chrome · Edge · 삼성 인터넷)", off:"끄기", wait:"말씀하세요", helpT:"이렇게 말해요",
+  h:["먼저 불러요. 멈추고 대답한 뒤 기다려요","다음 문장","이전 문장","이 문장 한 번 더","멈춤 (그만 · 정지)","지금 화면에 보이는 곳부터","멈춘 곳부터 계속","이 묶음 첫 문장부터","다음 묶음","이전 묶음"],
+  helpP:"“호!경!아! 다음”처럼 한 번에 말해도 돼요. 🎧 이어폰을 쓰면 더 잘 알아들어요.",
+  askT:"음성 명령을 켤까요?", askL:"묶음을 듣다가 “호!경!아!” 하고 부르면 멈추고 대답해요. 그다음 “다음”, “이전”, “다시”, “멈춰”라고 말하면 손을 쓰지 않고 넘길 수 있어요.",
+  li:["마이크는 <b>이 앱이 열려 있을 때만</b> 들어요. 끄면 바로 멈춰요.","말을 글자로 바꾸려고 <b>브라우저 회사(Chrome = Google)</b>로 보내요. 앱은 녹음을 저장하지 않아요.","앱이 읽는 영어 소리를 명령으로 잘못 들을 수 있어요. <b>이어폰</b>을 쓰면 정확해요.","아이폰·아이패드(Safari)에서는 아직 잘 안 될 수 있어요."],
+  nx:"다음에 브라우저가 마이크 허용을 물어요.", later:"나중에", on:"켜기", ok:"확인", nomic:"여기서는 마이크를 쓸 수 없어서 음성 명령을 껐어요."},
+ en: {nm:"Voice commands", trial:"Trial", nosup:"Not available in this browser (use Chrome · Edge · Samsung Internet)", off:"Off", wait:"Speak now", helpT:"Say it like this",
+  h:["Call first. The elephant stops, answers and waits","Next sentence","Previous sentence","This sentence once more","Stop (그만 · 정지)","Play from what is on the screen now","Go on from where it stopped","From the first sentence of this lesson","Next lesson","Previous lesson"],
+  helpP:"You can say it in one go, like “코!끼!리!야! 다음”. 🎧 Earphones help it hear you.",
+  askT:"Turn on voice commands?", askL:"While a lesson plays, call “호!경!아!” and The elephant stops and answers. Then say “다음”, “이전”, “다시” or “멈춰” to move on without your hands. The commands are Korean words, so it is speaking practice too.",
+  li:["The mic listens <b>only while this app is open</b>. Turning it off stops it at once.","To turn speech into text it is sent to <b>the browser maker (Chrome = Google)</b>. The app saves no recordings.","It may take the app’s own voice for a command. <b>Earphones</b> make it accurate.","On iPhone / iPad (Safari) it may not work well yet."],
+  nx:"Next, the browser asks to allow the microphone.", later:"Later", on:"Turn on", ok:"OK", nomic:"The microphone can’t be used here, so voice commands are off."},
+ zh: {nm:"语音指令", trial:"试用版", nosup:"此浏览器不支持（请用 Chrome · Edge · 三星浏览器）", off:"关闭", wait:"请说", helpT:"这样说",
+  h:["先叫它。Jey 会停下、回答并等待","下一句","上一句","这一句再来一次","停止（그만 · 정지）","从现在屏幕上看到的地方播放","从停下的地方继续","从本课第一句开始","下一课","上一课"],
+  helpP:"也可以一口气说，例如“코!끼!리!야! 다음”。🎧 戴耳机更容易听清。",
+  askT:"要打开语音指令吗？", askL:"课程播放时叫一声“호!경!아!”，Jey 会停下并回答。接着说“다음”“이전”“다시”或“멈춰”，不用手也能操作。指令都是韩语，也是口语练习。",
+  li:["麦克风<b>只在本应用打开时</b>收听。关闭后立即停止。","为了把语音变成文字，声音会发送给<b>浏览器公司（Chrome 为 Google）</b>。本应用不保存录音。","应用自己的声音可能被误听为指令。使用<b>耳机</b>更准确。","在 iPhone / iPad（Safari）上可能还不太好用。"],
+  nx:"接下来浏览器会询问是否允许使用麦克风。", later:"以后再说", on:"打开", ok:"确定", nomic:"这里无法使用麦克风，语音指令已关闭。"},
+ vi: {nm:"Lệnh bằng giọng nói", trial:"Bản thử", nosup:"Trình duyệt này không hỗ trợ (hãy dùng Chrome · Edge · Samsung Internet)", off:"Tắt", wait:"Hãy nói", helpT:"Hãy nói như sau",
+  h:["Gọi trước. Jey dừng lại, trả lời và chờ","Câu tiếp theo","Câu trước","Câu này thêm một lần","Dừng (그만 · 정지)","Phát từ phần đang thấy trên màn hình","Tiếp tục từ chỗ đã dừng","Từ câu đầu tiên của bài này","Bài tiếp theo","Bài trước"],
+  helpP:"Có thể nói liền một lần, ví dụ “코!끼!리!야! 다음”. 🎧 Dùng tai nghe sẽ nghe rõ hơn.",
+  askT:"Bật lệnh bằng giọng nói?", askL:"Khi bài học đang phát, hãy gọi “호!경!아!”, Jey sẽ dừng và trả lời. Sau đó nói “다음”, “이전”, “다시” hoặc “멈춰” để điều khiển mà không cần tay. Lệnh là từ tiếng Hàn nên cũng là luyện nói.",
+  li:["Micrô <b>chỉ nghe khi ứng dụng đang mở</b>. Tắt là dừng ngay.","Để chuyển lời nói thành chữ, âm thanh được gửi đến <b>hãng trình duyệt (Chrome là Google)</b>. Ứng dụng không lưu bản ghi.","Có thể nhầm giọng của chính ứng dụng là lệnh. Dùng <b>tai nghe</b> sẽ chính xác hơn.","Trên iPhone / iPad (Safari) có thể chưa hoạt động tốt."],
+  nx:"Tiếp theo, trình duyệt sẽ hỏi cho phép dùng micrô.", later:"Để sau", on:"Bật", ok:"OK", nomic:"Không dùng được micrô ở đây nên lệnh giọng nói đã tắt."},
+ uz: {nm:"Ovozli buyruqlar", trial:"Sinov", nosup:"Bu brauzerda ishlamaydi (Chrome · Edge · Samsung Internet dan foydalaning)", off:"Oʻchirish", wait:"Gapiring", helpT:"Shunday deng",
+  h:["Avval chaqiring. Jey toʻxtaydi, javob beradi va kutadi","Keyingi gap","Oldingi gap","Shu gapni yana bir marta","Toʻxtatish (그만 · 정지)","Hozir ekranda koʻringan joydan ijro","Toʻxtagan joydan davom ettirish","Shu darsning birinchi gapidan","Keyingi dars","Oldingi dars"],
+  helpP:"Bir nafasda ham aytish mumkin: “코!끼!리!야! 다음”. 🎧 Quloqchin bilan yaxshiroq eshitadi.",
+  askT:"Ovozli buyruqlar yoqilsinmi?", askL:"Dars ijro etilayotganda “호!경!아!” deb chaqiring — Jey toʻxtab javob beradi. Keyin “다음”, “이전”, “다시” yoki “멈춰” desangiz, qoʻl tegizmasdan boshqarasiz. Buyruqlar koreyscha soʻzlar, demak bu gapirish mashqi ham.",
+  li:["Mikrofon <b>faqat ilova ochiq paytda</b> eshitadi. Oʻchirsangiz darhol toʻxtaydi.","Nutqni matnga aylantirish uchun ovoz <b>brauzer kompaniyasiga (Chrome — Google)</b> yuboriladi. Ilova yozuvni saqlamaydi.","Ilovaning oʻz ovozini buyruq deb oʻylashi mumkin. <b>Quloqchin</b> bilan aniqroq.","iPhone / iPad (Safari) da hali yaxshi ishlamasligi mumkin."],
+  nx:"Keyin brauzer mikrofonga ruxsat soʻraydi.", later:"Keyinroq", on:"Yoqish", ok:"OK", nomic:"Bu yerda mikrofondan foydalanib boʻlmaydi, ovozli buyruqlar oʻchirildi."},
+ bn: {nm:"ভয়েস কমান্ড", trial:"পরীক্ষামূলক", nosup:"এই ব্রাউজারে চলে না (Chrome · Edge · Samsung Internet ব্যবহার করুন)", off:"বন্ধ", wait:"এখন বলুন", helpT:"এভাবে বলুন",
+  h:["আগে ডাকুন। Jey থেমে উত্তর দিয়ে অপেক্ষা করবে","পরের বাক্য","আগের বাক্য","এই বাক্য আরেকবার","থামান (그만 · 정지)","এখন স্ক্রিনে যা দেখা যাচ্ছে সেখান থেকে বাজান","যেখানে থেমেছিল সেখান থেকে চালান","এই পাঠের প্রথম বাক্য থেকে","পরের পাঠ","আগের পাঠ"],
+  helpP:"একবারে বলতেও পারেন, যেমন “코!끼!리!야! 다음”। 🎧 ইয়ারফোন থাকলে ভালো শোনে।",
+  askT:"ভয়েস কমান্ড চালু করবেন?", askL:"পাঠ বাজার সময় “호!경!아!” বলে ডাকুন, Jey থেমে উত্তর দেবে। তারপর “다음”, “이전”, “다시” বা “멈춰” বললে হাত ছাড়াই চালাতে পারবেন। কমান্ডগুলো কোরিয়ান শব্দ, তাই এটা কথা বলার অনুশীলনও।",
+  li:["মাইক <b>শুধু অ্যাপ খোলা থাকলে</b> শোনে। বন্ধ করলে সঙ্গে সঙ্গে থামে।","কথাকে লেখায় বদলাতে শব্দ <b>ব্রাউজার কোম্পানির (Chrome হলে Google)</b> কাছে পাঠানো হয়। অ্যাপ কোনো রেকর্ডিং রাখে না।","অ্যাপের নিজের শব্দকে কমান্ড ভাবতে পারে। <b>ইয়ারফোন</b> দিলে ঠিকঠাক হয়।","iPhone / iPad (Safari)-এ এখনো ভালো না চলতে পারে।"],
+  nx:"এরপর ব্রাউজার মাইক ব্যবহারের অনুমতি চাইবে।", later:"পরে", on:"চালু করুন", ok:"ঠিক আছে", nomic:"এখানে মাইক ব্যবহার করা যাচ্ছে না, তাই ভয়েস কমান্ড বন্ধ।"},
+ mn: {nm:"Дуут тушаал", trial:"Туршилт", nosup:"Энэ хөтөч дэмжихгүй (Chrome · Edge · Samsung Internet ашиглана уу)", off:"Унтраах", wait:"Хэлээрэй", helpT:"Ингэж хэлээрэй",
+  h:["Эхлээд дууд. Jey зогсоод хариулж хүлээнэ","Дараагийн өгүүлбэр","Өмнөх өгүүлбэр","Энэ өгүүлбэрийг дахин нэг удаа","Зогсоох (그만 · 정지)","Одоо дэлгэц дээр харагдаж буй хэсгээс тоглуулах","Зогссон газраас үргэлжлүүлэх","Энэ хичээлийн эхний өгүүлбэрээс","Дараагийн хичээл","Өмнөх хичээл"],
+  helpP:"“코!끼!리!야! 다음” гэх мэтээр нэг дор хэлж болно. 🎧 Чихэвчтэй бол илүү сайн сонсоно.",
+  askT:"Дуут тушаалыг асаах уу?", askL:"Хичээл тоглож байхад “호!경!아!” гэж дуудвал Jey зогсоод хариулна. Дараа нь “다음”, “이전”, “다시”, “멈춰” гэвэл гар хүрэхгүйгээр удирдана. Тушаалууд солонгос үг тул ярианы дасгал ч болно.",
+  li:["Микрофон <b>зөвхөн апп нээлттэй үед</b> сонсоно. Унтраавал шууд зогсоно.","Яриаг бичвэр болгохын тулд дуу <b>хөтчийн компанид (Chrome бол Google)</b> илгээгдэнэ. Апп бичлэг хадгалахгүй.","Аппын өөрийн дууг тушаал гэж андуурч болно. <b>Чихэвч</b> хэрэглэвэл илүү зөв.","iPhone / iPad (Safari) дээр одоогоор сайн ажиллахгүй байж магадгүй."],
+  nx:"Дараа нь хөтөч микрофон зөвшөөрөхийг асууна.", later:"Дараа", on:"Асаах", ok:"OK", nomic:"Энд микрофон ашиглах боломжгүй тул дуут тушаал унтарлаа."},
+ ne: {nm:"आवाज आदेश", trial:"परीक्षण", nosup:"यो ब्राउजरमा चल्दैन (Chrome · Edge · Samsung Internet प्रयोग गर्नुहोस्)", off:"बन्द", wait:"अब बोल्नुहोस्", helpT:"यसरी भन्नुहोस्",
+  h:["पहिले बोलाउनुहोस्। Jey रोकिन्छ, जवाफ दिन्छ र पर्खन्छ","अर्को वाक्य","अघिल्लो वाक्य","यही वाक्य फेरि एक पटक","रोक्नुहोस् (그만 · 정지)","अहिले स्क्रिनमा देखिएको ठाउँबाट बजाउनुहोस्","रोकिएको ठाउँबाट जारी राख्नुहोस्","यो पाठको पहिलो वाक्यबाट","अर्को पाठ","अघिल्लो पाठ"],
+  helpP:"“코!끼!리!야! 다음” जस्तै एकैचोटि पनि भन्न सकिन्छ। 🎧 इयरफोनले राम्रो सुन्छ।",
+  askT:"आवाज आदेश खोल्ने?", askL:"पाठ बजिरहेको बेला “호!경!아!” भनेर बोलाउनुहोस्, Jey रोकिएर जवाफ दिन्छ। त्यसपछि “다음”, “이전”, “다시” वा “멈춰” भन्दा हात नचलाई अघि बढ्न सकिन्छ। आदेशहरू कोरियाली शब्द हुन्, त्यसैले बोल्ने अभ्यास पनि हुन्छ।",
+  li:["माइकले <b>यो एप खुला हुँदा मात्र</b> सुन्छ। बन्द गर्नासाथ रोकिन्छ।","बोलीलाई अक्षरमा बदल्न आवाज <b>ब्राउजर कम्पनी (Chrome भए Google)</b> मा पठाइन्छ। एपले रेकर्डिङ राख्दैन।","एपकै आवाजलाई आदेश ठान्न सक्छ। <b>इयरफोन</b> लगाउँदा सही हुन्छ।","iPhone / iPad (Safari) मा अझै राम्रोसँग नचल्न सक्छ।"],
+  nx:"त्यसपछि ब्राउजरले माइक अनुमति माग्छ।", later:"पछि", on:"खोल्नुहोस्", ok:"ठिक छ", nomic:"यहाँ माइक प्रयोग गर्न मिलेन, त्यसैले आवाज आदेश बन्द भयो।"},
+ hi: {nm:"आवाज़ कमांड", trial:"ट्रायल", nosup:"इस ब्राउज़र में नहीं चलता (Chrome · Edge · Samsung Internet इस्तेमाल करें)", off:"बंद", wait:"अब बोलिए", helpT:"ऐसे बोलिए",
+  h:["पहले बुलाइए। Jey रुककर जवाब देगा और इंतज़ार करेगा","अगला वाक्य","पिछला वाक्य","यही वाक्य एक बार और","रोकें (그만 · 정지)","अभी स्क्रीन पर दिख रही जगह से चलाएँ","जहाँ रुका था वहीं से चलाएँ","इस पाठ के पहले वाक्य से","अगला पाठ","पिछला पाठ"],
+  helpP:"“코!끼!리!야! 다음” की तरह एक साथ भी बोल सकते हैं। 🎧 ईयरफ़ोन से बेहतर सुनता है।",
+  askT:"आवाज़ कमांड चालू करें?", askL:"पाठ चलते समय “호!경!아!” कहकर बुलाइए, Jey रुककर जवाब देगा। फिर “다음”, “이전”, “다시” या “멈춰” कहें तो हाथ लगाए बिना आगे बढ़ सकते हैं। कमांड कोरियाई शब्द हैं, इसलिए यह बोलने का अभ्यास भी है।",
+  li:["माइक <b>सिर्फ़ ऐप खुला रहने तक</b> सुनता है। बंद करते ही रुक जाता है।","बोली को लिखावट में बदलने के लिए आवाज़ <b>ब्राउज़र कंपनी (Chrome में Google)</b> को भेजी जाती है। ऐप कोई रिकॉर्डिंग नहीं रखता।","ऐप की अपनी आवाज़ को कमांड समझ सकता है। <b>ईयरफ़ोन</b> से सही चलता है।","iPhone / iPad (Safari) पर अभी ठीक से न चले ऐसा हो सकता है।"],
+  nx:"इसके बाद ब्राउज़र माइक की अनुमति माँगेगा।", later:"बाद में", on:"चालू करें", ok:"ठीक है", nomic:"यहाँ माइक इस्तेमाल नहीं हो सकता, इसलिए आवाज़ कमांड बंद है।"},
+ my: {nm:"အသံဖြင့် ညွှန်ကြားချက်", trial:"စမ်းသပ်", nosup:"ဤဘရောက်ဇာတွင် မရပါ (Chrome · Edge · Samsung Internet သုံးပါ)", off:"ပိတ်", wait:"ပြောပါ", helpT:"ဤသို့ ပြောပါ",
+  h:["အရင်ခေါ်ပါ။ Jey ရပ်ပြီး ဖြေကာ စောင့်မည်","နောက်စာကြောင်း","ရှေ့စာကြောင်း","ဒီစာကြောင်း နောက်တစ်ခါ","ရပ်ရန် (그만 · 정지)","ယခု မျက်နှာပြင်ပေါ်ရှိ နေရာမှ ဖွင့်ရန်","ရပ်ခဲ့သည့်နေရာမှ ဆက်ရန်","ဤသင်ခန်းစာ၏ ပထမဆုံးစာကြောင်းမှ","နောက်သင်ခန်းစာ","ရှေ့သင်ခန်းစာ"],
+  helpP:"“코!끼!리!야! 다음” ကဲ့သို့ တစ်ခါတည်း ပြောလည်း ရသည်။ 🎧 နားကြပ်သုံးလျှင် ပိုကြားသည်။",
+  askT:"အသံဖြင့် ညွှန်ကြားချက် ဖွင့်မလား?", askL:"သင်ခန်းစာ ဖွင့်နေစဉ် “호!경!아!” ဟု ခေါ်လျှင် Jey ရပ်ပြီး ဖြေမည်။ ထို့နောက် “다음”, “이전”, “다시” သို့မဟုတ် “멈춰” ဟုပြောလျှင် လက်မသုံးဘဲ ထိန်းနိုင်သည်။ ညွှန်ကြားချက်များမှာ ကိုရီးယားစကားလုံးဖြစ်၍ စကားပြောလေ့ကျင့်မှုလည်း ဖြစ်သည်။",
+  li:["မိုက်သည် <b>ဤအက်ပ် ဖွင့်ထားစဉ်သာ</b> နားထောင်သည်။ ပိတ်လျှင် ချက်ချင်းရပ်သည်။","စကားကို စာအဖြစ်ပြောင်းရန် အသံကို <b>ဘရောက်ဇာ ကုမ္ပဏီ (Chrome ဆိုလျှင် Google)</b> သို့ ပို့သည်။ အက်ပ်က အသံသွင်းချက် မသိမ်းပါ။","အက်ပ်၏ ကိုယ်ပိုင်အသံကို ညွှန်ကြားချက်ဟု ထင်နိုင်သည်။ <b>နားကြပ်</b>သုံးလျှင် ပိုမှန်သည်။","iPhone / iPad (Safari) တွင် မကောင်းသေးနိုင်ပါ။"],
+  nx:"ထို့နောက် ဘရောက်ဇာက မိုက်ခွင့်ပြုရန် မေးမည်။", later:"နောက်မှ", on:"ဖွင့်မည်", ok:"OK", nomic:"ဤနေရာတွင် မိုက်မသုံးနိုင်၍ အသံညွှန်ကြားချက် ပိတ်ထားသည်။"},
+ lo: {nm:"ຄຳສັ່ງດ້ວຍສຽງ", trial:"ທົດລອງ", nosup:"ບຣາວເຊີນີ້ໃຊ້ບໍ່ໄດ້ (ໃຊ້ Chrome · Edge · Samsung Internet)", off:"ປິດ", wait:"ເວົ້າໄດ້ເລີຍ", helpT:"ເວົ້າແບບນີ້",
+  h:["ເອີ້ນກ່ອນ. ຊ້າງນ້ອຍຈະຢຸດ, ຕອບ ແລ້ວລໍຖ້າ","ປະໂຫຍກຕໍ່ໄປ","ປະໂຫຍກກ່ອນ","ປະໂຫຍກນີ້ອີກເທື່ອໜຶ່ງ","ຢຸດ (그만 · 정지)","ຫຼິ້ນຈາກບ່ອນທີ່ເຫັນໃນໜ້າຈໍຕອນນີ້","ຫຼິ້ນຕໍ່ຈາກບ່ອນທີ່ຢຸດ","ຈາກປະໂຫຍກທຳອິດຂອງບົດນີ້","ບົດຕໍ່ໄປ","ບົດກ່ອນ"],
+  helpP:"ເວົ້າເທື່ອດຽວກໍໄດ້ ເຊັ່ນ “코!끼!리!야! 다음”. 🎧 ໃສ່ຫູຟັງຈະໄດ້ຍິນຊັດກວ່າ.",
+  askT:"ເປີດຄຳສັ່ງດ້ວຍສຽງບໍ?", askL:"ຕອນບົດຮຽນກຳລັງຫຼິ້ນ ໃຫ້ເອີ້ນ “호!경!아!” ແລ້ວຊ້າງນ້ອຍຈະຢຸດ ແລະຕອບ. ຈາກນັ້ນເວົ້າ “다음”, “이전”, “다시” ຫຼື “멈춰” ກໍຄວບຄຸມໄດ້ໂດຍບໍ່ໃຊ້ມື. ຄຳສັ່ງເປັນຄຳເກົາຫຼີ ຈຶ່ງເປັນການຝຶກເວົ້ານຳ.",
+  li:["ໄມຟັງ <b>ສະເພາະຕອນເປີດແອັບນີ້</b>. ປິດແລ້ວຢຸດທັນທີ.","ເພື່ອປ່ຽນສຽງເປັນຕົວໜັງສື ສຽງຈະຖືກສົ່ງໄປ <b>ບໍລິສັດບຣາວເຊີ (Chrome ແມ່ນ Google)</b>. ແອັບບໍ່ເກັບການບັນທຶກ.","ອາດຟັງສຽງຂອງແອັບເອງເປັນຄຳສັ່ງ. ໃຊ້ <b>ຫູຟັງ</b> ຈະຖືກຕ້ອງກວ່າ.","ໃນ iPhone / iPad (Safari) ອາດຍັງໃຊ້ບໍ່ດີ."],
+  nx:"ຕໍ່ໄປ ບຣາວເຊີຈະຖາມອະນຸຍາດໄມ.", later:"ໄວ້ກ່ອນ", on:"ເປີດ", ok:"ຕົກລົງ", nomic:"ໃຊ້ໄມບ່ອນນີ້ບໍ່ໄດ້ ຈຶ່ງປິດຄຳສັ່ງດ້ວຍສຽງ."}
+};
+const X = VT[LG] || VT.en;
+/* v1.134.0 RYU 2026-12-10 (= SpeakWorld v1.127.0): 중지 (full stop) + screens 문장 · 단어 · 퀴즈 · 홈 · 설정 · 찾기. Their list lines: [중지, 홈, 설정, 찾기]
+   and the two group names; 문장 · 단어 · 퀴즈 take the mode buttons' own words */
+const VT2 = {ko: [["재생을 완전히 멈춤", "첫 화면", "학습 설정 (한 번 더 = 닫기)", "찾기"], ["재생", "화면"]], en: [["Stop playing completely", "Home screen", "Study settings (say again = close)", "Search · Translate"], ["Playback", "Screens"]],
+ zh: [["完全停止播放", "首页", "学习设置（再说一次 = 关闭）", "查找 · 翻译"], ["播放", "画面"]],
+ vi: [["Dừng hẳn việc phát", "Màn hình đầu", "Cài đặt học (nói lại = đóng)", "Tìm · Dịch"], ["Phát", "Màn hình"]],
+ uz: [["Ijroni butunlay toʻxtatish", "Bosh ekran", "Oʻqish sozlamalari (yana = yopish)", "Qidirish · Tarjima"], ["Ijro", "Ekranlar"]],
+ bn: [["বাজানো পুরোপুরি বন্ধ", "শুরুর পাতা", "শেখার সেটিংস (আবার বললে বন্ধ)", "খোঁজা · অনুবাদ"], ["বাজানো", "পাতা"]],
+ mn: [["Тоглуулахыг бүрэн зогсоох", "Нүүр хуудас", "Суралцах тохиргоо (дахин = хаах)", "Хайх · Орчуулах"], ["Тоглуулах", "Дэлгэц"]],
+ ne: [["बजाउन पूरै बन्द", "सुरुको पृष्ठ", "सिकाइ सेटिङ (फेरि भने बन्द)", "खोज · अनुवाद"], ["बजाउने", "पृष्ठ"]],
+ hi: [["चलाना पूरी तरह बंद", "शुरुआती पेज", "सीखने की सेटिंग (फिर कहें = बंद)", "खोज · अनुवाद"], ["चलाना", "पेज"]],
+ my: [["ဖွင့်ခြင်းကို လုံးဝရပ်", "ပင်မစာမျက်နှာ", "လေ့လာမှု ဆက်တင် (ထပ်ပြော = ပိတ်)", "ရှာ · ဘာသာပြန်"], ["ဖွင့်ခြင်း", "စာမျက်နှာ"]],
+ lo: [["ຢຸດການຫຼິ້ນທັງໝົດ", "ໜ້າທຳອິດ", "ຕັ້ງຄ່າການຮຽນ (ເວົ້າອີກ = ປິດ)", "ຊອກ · ແປ"], ["ຫຼິ້ນ", "ໜ້າຈໍ"]]};
+const X2 = VT2[LG] || VT2.en;
+/* v1.135.0 RYU 2026-12-10 ("모두 넣어줘"): group 설정 — 빠르게·느리게, 한 번…다섯 번, 뜻, 크게·작게 */
+const VT3 = {ko: ["설정", ["배속 한 단계", "반복 횟수 (“무한” = ∞)", "이 문장 뜻 한 번", "글자 크기 한 단계"]], en: ["Settings", ["Speed one step", "Repeat count (“무한” = ∞)", "Meaning of this sentence once", "Text size one step"]],
+ zh: ["设置", ["语速调一档", "重复次数（“무한” = ∞）", "这一句的意思说一次", "字体大小调一档"]],
+ vi: ["Cài đặt", ["Tốc độ một nấc", "Số lần lặp (“무한” = ∞)", "Nghĩa của câu này một lần", "Cỡ chữ một nấc"]],
+ uz: ["Sozlamalar", ["Tezlik bir pogʻona", "Takrorlar soni (“무한” = ∞)", "Shu gapning maʼnosi bir marta", "Matn oʻlchami bir pogʻona"]],
+ bn: ["সেটিংস", ["গতি এক ধাপ", "কতবার বাজবে (“무한” = ∞)", "এই বাক্যের অর্থ একবার", "লেখার আকার এক ধাপ"]],
+ mn: ["Тохиргоо", ["Хурд нэг шат", "Давтах тоо (“무한” = ∞)", "Энэ өгүүлбэрийн утга нэг удаа", "Үсгийн хэмжээ нэг шат"]],
+ ne: ["सेटिङ", ["गति एक तह", "दोहोर्याउने पटक (“무한” = ∞)", "यो वाक्यको अर्थ एक पटक", "अक्षरको आकार एक तह"]],
+ hi: ["सेटिंग", ["गति एक कदम", "दोहराने की गिनती (“무한” = ∞)", "इस वाक्य का अर्थ एक बार", "अक्षरों का आकार एक कदम"]],
+ my: ["ဆက်တင်", ["အမြန်နှုန်း တစ်ဆင့်", "ထပ်ခါ အရေအတွက် (“무한” = ∞)", "ဒီစာကြောင်း၏ အဓိပ္ပာယ် တစ်ခါ", "စာလုံးအရွယ် တစ်ဆင့်"]],
+ lo: ["ຕັ້ງຄ່າ", ["ຄວາມໄວ ໜຶ່ງຂັ້ນ", "ຈຳນວນເທື່ອຊ້ຳ (“무한” = ∞)", "ຄວາມໝາຍຂອງປະໂຫຍກນີ້ ໜຶ່ງເທື່ອ", "ຂະໜາດຕົວໜັງສື ໜຶ່ງຂັ້ນ"]]};
+const X3 = VT3[LG] || VT3.en;
+const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg>';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
+const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+const sget = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, sput = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} };
+const IMG = "img/intro/mascot.png";
+const st = document.createElement("style"); st.textContent =
+ '.vctag{display:inline-block;vertical-align:2px;margin-left:5px;font-size:11.5px;font-weight:700;line-height:1;padding:3px 7px;border-radius:99px;border:1px solid color-mix(in srgb,#E07A00 55%,transparent);color:#C76A00;background:transparent}' +
+ 'html.vcon #dock .dkbar{box-shadow:0 -6px 22px rgba(10,30,60,.10),0 0 0 2px color-mix(in srgb,' + RED + ' 45%,transparent)}' +
+ '#vcpill{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--vcb,70px) + 10px);z-index:31;align-items:center;gap:8px;padding:5px 6px 5px 5px;border-radius:999px;background:var(--sheet);color:var(--ink);border:1.5px solid color-mix(in srgb,' + RED + ' 45%,var(--line));box-shadow:0 8px 24px rgba(10,30,60,.18);white-space:nowrap;font-size:13px;max-width:calc(100vw - 24px);box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+ 'html.vcon.dkon:not(.introon):not(.introwait):not(.lsetson) #vcpill{display:flex}' +
+ '#vcpill .vci{width:28px;height:28px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,' + RED + ' 13%,transparent);color:' + RED + ';font-weight:800;font-size:15px}#vcpill .vci svg{width:15px;height:15px}' +
+ '#vcpill.live .vci{animation:vcpulse 1.6s ease-in-out infinite}@keyframes vcpulse{50%{box-shadow:0 0 0 5px color-mix(in srgb,' + RED + ' 16%,transparent)}}' +
+ '#vcpill .vct{overflow:hidden;text-overflow:ellipsis;min-width:0}#vcpill .vct b{font-weight:700}#vcpill .vct small{color:var(--muted);font-size:12.5px;margin-left:5px}' +
+ '#vcpill .vcoff{flex:none;height:28px;padding:0 11px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}' +
+ '#vcpill.ok{border-color:color-mix(in srgb,#1F9D55 55%,var(--line))}#vcpill.ok .vci{background:color-mix(in srgb,#1F9D55 15%,transparent);color:#1F9D55;animation:none}#vcpill.ok .vct b{color:#1F9D55}' +
+ '#vcpill.wait{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}#vcpill.wait .vci{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}' +
+ '#vchelp{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--vcb,70px) + 58px);z-index:32;width:min(360px,calc(100vw - 32px));max-height:calc(100vh - var(--vcb,70px) - 80px);overflow:auto;box-sizing:border-box;background:var(--sheet);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 40px rgba(10,30,60,.22);padding:12px 16px 10px;font-size:14px}' +
+ '#vchelp .h{display:flex;align-items:center;gap:7px;margin-bottom:6px;font-weight:700;font-size:15.5px}#vchelp .h svg{width:17px;height:17px;color:' + RED + '}' +
+ '#vchelp{max-height:calc(100vh - var(--vcb,70px) - 74px);overflow:auto;overscroll-behavior:contain}#vchelp .g{margin:10px 0 2px;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em}' +
+ '@media (min-width:700px){#vchelp{width:min(640px,calc(100vw - 32px))}#vchelp .cols{display:grid;grid-template-columns:1.15fr 1fr;gap:0 22px}}' +
+ '#vchelp .r{display:flex;gap:10px;padding:6px 0;border-top:1px dashed var(--line);color:var(--muted)}#vchelp .r b{min-width:84px;flex:none;color:var(--accent)}#vchelp p{margin:7px 0 0;font-size:12.5px;color:var(--muted)}#vchelp p.hd{font-style:italic}' +
+ '#vcdim{position:fixed;inset:0;z-index:29;background:rgba(10,20,40,.32);opacity:0;pointer-events:none;transition:opacity .25s}html.vcwait #vcdim{opacity:1}html[data-theme=dark] #vcdim{background:rgba(0,0,0,.5)}@media (prefers-color-scheme:dark){html:not([data-theme=light]) #vcdim{background:rgba(0,0,0,.5)}}' +
+ '#vcmas{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(var(--vcb,70px) + 52px);z-index:33;width:76px;pointer-events:none;animation:vcin .25s ease-out both}@keyframes vcin{from{opacity:0;translate:0 24px}}' +
+ '#vcmas.out{animation:vcout .3s ease-in both}@keyframes vcout{to{opacity:0;translate:0 24px}}' +
+ '#vcmas img{width:76px;height:auto;display:block;filter:drop-shadow(0 6px 10px rgba(10,30,60,.25));transform-origin:50% 100%}#vcmas img.hop{animation:vcjump .75s ease-out}' +
+ '@keyframes vcjump{0%{transform:none}20%{transform:translateY(4%) scale(1.06,.92)}45%{transform:translateY(-30%) scale(.95,1.06)}70%{transform:translateY(0) scale(1.05,.95)}85%{transform:translateY(-6%)}100%{transform:none}}' +
+ 'html.vcwait #vcmas img:not(.hop){animation:vcglow 1.6s ease-in-out infinite}@keyframes vcglow{50%{filter:drop-shadow(0 0 14px rgba(255,214,90,.9)) drop-shadow(0 6px 10px rgba(10,30,60,.25))}}' +
+ '#vcmas .bb{position:absolute;right:70px;bottom:78px;background:var(--sheet);color:var(--ink);border:1.5px solid var(--accent);border-radius:16px 16px 4px 16px;padding:7px 12px;font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 6px 18px rgba(10,30,60,.16)}' +
+ '.vcask{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center}.vcask .bg{position:absolute;inset:0;background:rgba(10,20,40,.45)}' +
+ '.vcask .bx{position:relative;width:min(400px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;background:var(--sheet);color:var(--ink);border-radius:22px;padding:20px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.3)}' +
+ '.vcask .ic{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,' + RED + ' 12%,transparent);color:' + RED + ';margin-bottom:10px}.vcask .ic svg{width:26px;height:26px}' +
+ '.vcask h3{margin:0 0 6px;font-size:19px}.vcask .ld{margin:0 0 8px;font-size:14.5px;line-height:1.5}.vcask ul{margin:0;padding:0 0 0 18px;font-size:13.5px;line-height:1.5;color:var(--muted)}.vcask li{margin:3px 0}.vcask li b{color:var(--ink)}' +
+ '.vcask .nx{font-size:12.5px;color:var(--muted);margin:10px 0;text-align:center}.vcask .bt{display:flex;gap:10px}.vcask .bt button{flex:1;height:46px;border-radius:14px;font:inherit;font-size:16px;font-weight:700;background:transparent;cursor:pointer}' +
+ '.vcask .no{border:1px solid var(--line);color:var(--muted)}.vcask .yes{border:2px solid var(--accent);color:var(--accent)}' +
+ '#lsets .row.vcrow .lab small.vcno,#intro .row.vcrow .lab small.vcno{color:' + RED + '}' +
+ /* the playing line's 🔊 = small 제이, hopping onto each new line it follows (only while 음성 명령 is on) */
+ 'html.vcon #view .now>.spk{position:relative;overflow:visible!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important}' +
+ 'html.vcon #view .now>.spk>*{opacity:0}' +
+ 'html.vcon #view .now>.spk::after{content:"";position:absolute;left:-14%;right:-14%;top:-48%;bottom:-6%;background:url(' + IMG + ') center bottom/contain no-repeat;transform-origin:50% 100%;animation:vchop .7s ease-out both;filter:drop-shadow(0 3px 4px rgba(10,30,60,.22));pointer-events:none}' +
+ '@keyframes vchop{0%{transform:translateY(-70%) scale(.85,1.1);opacity:.2}45%{transform:translateY(0) scale(1.12,.86);opacity:1}65%{transform:translateY(-14%) scale(.96,1.05)}85%{transform:translateY(0) scale(1.04,.96)}100%{transform:none}}';
+document.head.appendChild(st);
+/* the pill, list and 제이 stand on the dock's real top edge */
+setInterval(() => { if (!H.classList.contains("vcon")) return; const d = document.querySelector("#dock .dkbar"); if (!d || !d.offsetParent) return; const k = parseFloat(getComputedStyle(H).zoom) || 1, v = Math.max(0, Math.round(innerHeight - d.getBoundingClientRect().top / k)) + "px"; if (H.style.getPropertyValue("--vcb") !== v) H.style.setProperty("--vcb", v); }, 300);
+/* the last way of listening (one line / 묶음 / 연속), for 시작 */
+const mdOf = () => P.mode === "single" ? "one" : P.chain ? "chain" : "bundle";   /* HotelEng: P.mode single / seq, P.chain set by playEls */
+let lastMd = "one"; setInterval(() => { if (P.mode) lastMd = mdOf(); }, 400);
+let noPhr = false, recT = 0, resT = 0, on = false, rec = null, live = false, ends = [], waitT = 0, wasPlay = false, mas = null, okT = 0, sess = 0;
+const dim = document.createElement("div"); dim.id = "vcdim"; document.body.appendChild(dim);
+const pill = document.createElement("div"); pill.id = "vcpill"; pill.setAttribute("role", "status"); document.body.appendChild(pill);
+const IDLE = '<b lang="ko">“호!경!아!”</b><small lang="ko">→ 다음 · 이전 · 다시 · 멈춰</small>';
+const pset = (cls, ico, html) => { pill.className = (live ? "live " : "") + cls; pill.innerHTML = '<span class="vci">' + ico + '</span><span class="vct">' + html + '</span><button type="button" class="vcoff">' + esc(X.off) + '</button>'; };
+const idle = () => { if (waitT) return; pset("", MIC, IDLE); };
+const flash = t => { clearTimeout(okT); pset("ok", "✓", '<b lang="ko">“' + t + '”</b>'); okT = setTimeout(idle, 1600); };
+pill.addEventListener("click", e => { if (e.target.closest(".vcoff")){ setOn(false); return; } const hp = document.getElementById("vchelp"); if (hp){ hp.remove(); return; }
+ const W = ["호!경!아!", "다음", "이전", "다시", "멈춰", "시작", "계속", "처음", "건너", "돌아"], row = (w, t) => '<div class="r"><b lang="ko">“' + w + '”</b><span>' + esc(t) + '</span></div>';
+ const ml = (m, f) => { const b = document.querySelector('.seg button[data-mode="' + m + '"] .ll'); return (b && b.textContent.trim()) || f; };
+ const d = document.createElement("div"); d.id = "vchelp"; d.innerHTML = '<div class="h">' + MIC + esc(X.helpT) + ' <span class="vctag">' + esc(X.trial) + '</span></div>' +
+  row(W[0], X.h[0]) + '<div class="cols"><div><div class="g">' + esc(X2[1][0]) + '</div>' + [1, 2, 3, 4, 6].map(i => row(W[i], X.h[i])).join("") + row("중지", X2[0][0]) + [5, 7, 8, 9].map(i => row(W[i], X.h[i])).join("") + '</div>' +
+  '<div><div class="g">' + esc(X2[1][1]) + '</div>' + row("문장", ml("learn", "Sentences")) + row("단어", ml("cards", "Words")) + row("퀴즈", ml("quiz", "Quiz")) + row("홈", X2[0][1]) + row("설정", X2[0][2]) + row("찾기", X2[0][3]) + '<div class="g">' + esc(X3[0]) + '</div>' + row("빠르게 · 느리게", X3[1][0]) + row("한 번 … 다섯 번", X3[1][1]) + row("뜻", X3[1][2]) + row("크게 · 작게", X3[1][3]) + '</div></div>' + '<p>' + esc(X.helpP) + '</p>' + (HEARD.length ? '<p class="hd">🎙 ' + HEARD.map(x => '“' + esc(x) + '”').join(" · ") + '</p>' : '');
+ d.addEventListener("click", () => d.remove()); document.body.appendChild(d); });
+/* commands (Korean; a few English-sounding words as the Korean recogniser writes them) */
+/* v1.132.4 RYU 2026-12-09 (= SpeakWorld v1.117.8): 다음 묶음 / 이전 묶음 → 건너 / 돌아 ("다음 묶음" ran 다음 at once: words act while still being said);
+   처음 = the first sentence of this lesson, the way of listening kept (like 시작) */
+const CMD = [["nb", /^(건너|건너가|건너뛰어|건너뛰기|건너요)$/], ["pb", /^(돌아|돌아가|돌아가기|돌아와)$/], ["first", /^(처음|처음부터|맨처음|첨)$/], ["next", /^(다음|다음거|다음문장|넘겨|넘어가|넥스트|next)$/], ["prev", /^(이전|이전거|이전문장|앞에|앞으로|뒤로|전|백|back)$/],
+ ["again", /^(다시|다시해|한번더|또|다시듣기|반복|어게인|again)$/], ["stop", /^(멈춰|멈춤|그만|정지|스톱|stop|잠깐|잠깐만)$/], ["start", /^(시작|시작해|여기부터|여기서부터|스타트|start)$/], ["go", /^(계속|재생|플레이|play|계속해)$/],
+ /* v1.134.0 RYU 2026-12-10: 중지 = full stop (멈춰 only pauses) + screens */
+ ["halt", /^(중지|중지해|완전정지|끝|끝내|끝내기|종료)$/], ["m_learn", /^(문장|문장연습|문장으로|문장연습으로|문장화면)$/], ["m_cards", /^(단어|단어카드|단어로|단어카드로|단어화면|카드)$/], ["m_quiz", /^(퀴즈|확인퀴즈|퀴즈로|퀴즈화면|문제)$/],
+ ["home", /^(홈|홈으로|홈화면|인트로|처음화면|첫화면)$/], ["sets", /^(설정|학습설정|설정화면|세팅|옵션)$/], ["srch", /^(찾기|번역|검색|찾기화면|번역화면|찾아|찾아줘)$/],
+ /* v1.135.0 RYU 2026-12-10 ("모두 넣어줘", = SpeakWorld v1.128.0): 빠르게/느리게 (speed one step), 한 번…다섯 번/무한 (count), 뜻 (the line's meaning once), 크게/작게 (text size) */
+ ["fast", /^(빠르게|빨리|더빨리|더빠르게|빠르게해)$/], ["slow", /^(느리게|천천히|더천천히|더느리게|느리게해)$/], ["mean", /^(뜻|뜻은|뜻이뭐야|무슨뜻|무슨뜻이야|뜻알려)$/], ["big", /^(크게|더크게|글자크게|글씨크게)$/], ["small", /^(작게|더작게|글자작게|글씨작게)$/],
+ ["r1", /^(한번|1번|일번|한번만|1회|일회)$/], ["r2", /^(두번|2번|2회|이회)$/], ["r3", /^(세번|3번|삼번|3회|삼회)$/], ["r4", /^(네번|4번|사번|4회|사회)$/], ["r5", /^(다섯번|5번|오번|5회|오회)$/], ["r0", /^(무한|무한반복|무한대|끝없이|계속반복)$/]];
+const LAB = {nb: "건너", pb: "돌아", first: "처음", next: "다음", prev: "이전", again: "다시", stop: "멈춰", go: "계속", start: "시작", halt: "중지", m_learn: "문장", m_cards: "단어", m_quiz: "퀴즈", home: "홈", sets: "설정", srch: "찾기", fast: "빠르게", slow: "느리게", mean: "뜻", big: "크게", small: "작게", r1: "한 번", r2: "두 번", r3: "세 번", r4: "네 번", r5: "다섯 번", r0: "무한"};
+/* RYU: "제이야". The recogniser may write it 제이야 / 제이 야 / J야 / 재이야 / 제이아 */
+/* v1.132.2 RYU 2026-12-09 (= SpeakWorld v1.117.5, "특히 제이는 반응을 안 해"): the name is found more loosely. The recogniser often writes a short
+   name a little wrong (재이야, 제이 아, 제야, J야 …), so the words are also compared sound by sound (자모): two syllables in a row within one sound
+   of 제·이, followed by a calling ending (아/야), a command or nothing; every alternative is checked; Chrome 140+ is told to expect the name
+   (SpeechRecognitionPhrase, dropped on "phrases-not-supported"); a fresh listening session every ~25 s at a quiet moment (long Chrome sessions
+   drift while they write down the lesson's own sound); the command list shows what was heard lately. */
+const WAKE = /(호경|호겸|호견|후경|호결|호교|hokyung|hogyeong)\s?(아|야|이야)/i, VOC = /^[아야]/;   /* HotelEng: 호경아 (the ending is required: 호경 alone is too short) */
+const jm = c => { const k = c.charCodeAt(0) - 0xAC00; return k < 0 || k > 11171 ? null : [Math.floor(k / 588), Math.floor(k % 588 / 28), k % 28]; }, WJ = ["호", "경"].map(jm), WN = WJ.length;
+function wk(t){ const w = t.match(WAKE); if (w) return t.indexOf(w[0]) + w[0].length;
+ const H = []; for (let i = 0; i < t.length; i++){ const j = jm(t[i]); if (j) H.push([j, i]); }
+ for (let i = 0; i + WN - 1 < H.length; i++){ if (H[i + WN - 1][1] - H[i][1] > 2 * (WN - 1)) continue; let d = 0, d2 = 0; for (let q = 0; q < WN; q++){ let e = 0; for (let r = 0; r < 3; r++) if (H[i + q][0][r] !== WJ[q][r]) e++; d += e; if (e > 1) d2 = 1; }
+  if (d > 1 || d2) continue;   /* HotelEng: two syllables (like Jey's 제이) = one jamo off at most */ const L1 = H[i + WN - 1][1], nx = H[i + WN] && H[i + WN][1] === L1 + 1 ? t[H[i + WN][1]] : "", voc = VOC.test(nx), e = L1 + 1 + (voc ? 1 : 0), tail = t.slice(e).trim();
+  const ws = tail.split(/\s+/), cmd = !tail || !!find(ws.slice(0, 2).join(""), false) || !!find(ws[0], false); if (voc || cmd) return e; }
+ return -1; }
+const HEARD = [];
+const norm = s => s.toLowerCase().replace(/[\s.,!?~·'"]/g, "").replace(/(요|해줘|해주세요|해요|주세요)$/, "");
+const find = (s, loose) => { const n = norm(s); for (const [k, re] of CMD) if (re.test(n)) return k;
+ if (loose) for (const [k, re] of CMD){ const w = re.source.slice(2, -2).split("|"); if (w.some(x => x.length > 1 && n.includes(x))) return k; } return null; };
+const inView = el => { if (!el || !el.isConnected || !el.offsetParent) return false; const r = el.getBoundingClientRect(); return r.bottom > 40 && r.top < innerHeight - 60; };
+const S = () => (window.HE && window.HE.S) || {};
+/* the lines (or cards) 묶음 재생 would play, in order (= core play queue()) */
+function items(){ if (S().mode === "cards") return [...document.querySelectorAll("#view .wcard")];
+ const lis = document.querySelector("#view .dlg.lis"); return [...document.querySelectorAll(lis ? "#view .dlg.lis [data-say]" : "#view [data-say]")].filter(el => lis || !el.closest(".dlg")); }
+function topItem(its){ const sk = document.getElementById("stick"), T = sk && !sk.hidden ? Math.max(0, sk.getBoundingClientRect().bottom) : 0;
+ const R = el => el.offsetParent ? el.getBoundingClientRect() : null;
+ let j = its.findIndex(el => { const r = R(el); return r && r.top >= T - 8 && r.top < innerHeight * .75; });   // the first one that starts on screen
+ if (j < 0) j = its.findIndex(el => { const r = R(el); return r && r.bottom > T + 24 && r.top < innerHeight * .75; });   // else one cut at the top
+ return its[Math.max(0, j)]; }
+let fMd = null;
+function run(k){
+ /* v1.134.0: screen commands first leave whatever covers the page (settings sheet, intro, Search · Translate) */
+ if (k === "sets"){ if (H.classList.contains("lsetson")){ window.LSETS && LSETS.close(); } else { if (P.mode && !P.paused) PL.togglePause(); window.LSETS && LSETS.open(); } flash(LAB[k]); return; }
+ if (k === "halt" || k === "home" || k === "srch" || /^m_/.test(k)){ if (H.classList.contains("lsetson") && window.LSETS) LSETS.close(); try { if (P.mode) PL.stopPlay(); } catch (e) {}
+  const intro = H.classList.contains("introon"), leave = () => { if (intro && window.HE && HE.introClose) HE.introClose(); };
+  if (k === "home"){ if (!intro){ const h = document.querySelector("#dock .dkhome"); if (h) h.click(); else if (window.HE && HE.intro) HE.intro(); } }
+  else if (k === "srch"){ leave(); setTimeout(() => { const q = document.querySelector("#dock .dksrch") || document.getElementById("stickQ"); if (q) q.click(); }, intro ? 900 : 0); }
+  else if (k !== "halt"){ const m = k.slice(2); leave(); setTimeout(() => { if (H.classList.contains("xlon") && window.APP_LEAVE) APP_LEAVE(); const b = document.querySelector('.seg button[data-mode="' + m + '"]'); if (b && S().mode !== m) b.click(); }, intro ? 400 : 0); }
+  flash(LAB[k]); return; }
+ /* v1.135.0: settings by voice (playback goes on); the flash shows the new value */
+ const sel = (id, f) => { const r = document.getElementById(id); if (!r) return ""; const i = f(r); if (i >= 0 && i < r.options.length && i !== r.selectedIndex){ r.selectedIndex = i; r.dispatchEvent(new Event("change", {bubbles: true})); } return r.options[r.selectedIndex].textContent.replace(/\s/g, ""); };
+ if (k === "fast" || k === "slow"){ const v = sel("rateSel", r => r.selectedIndex + (k === "fast" ? 1 : -1)); flash(LAB[k] + " " + v); return; }
+ if (/^r[0-5]$/.test(k)){ sel("repSel", r => [...r.options].findIndex(o => o.value === k.slice(1))); flash(LAB[k] + " 반복"); return; }
+ if (k === "big" || k === "small"){ const v = window.HE && HE.fzStep ? HE.fzStep(k === "big" ? 1 : -1) : ""; flash(LAB[k] + (v ? " " + v : "")); return; }
+ if (H.classList.contains("lsetson")) return;
+ /* 뜻: the meaning (explanation language) of the line playing now, else of the line on top of the screen, said once; the lesson stops */
+ if (k === "mean"){ let el = document.querySelector("#view .now"); if (!el){ const its = items(); el = its.length ? topItem(its) : null; }
+  const lo = el && (el.dataset.lo || ((el.querySelector(".m") || {}).textContent || "").trim());   /* HotelEng: the Korean meaning is the line's .m */
+  if (lo){ if (P.mode) PL.stopPlay(); PL.mark(el); PL.speakOne(lo, true).then(() => { if (!P.mode) PL.mark(null); }); } flash(LAB[k]); return; }
+ if (k === "next" || k === "prev"){ if (P.mode){ if (P.paused) PL.togglePause(); PL.skipBy(k === "next" ? 1 : -1); } else { run("start"); return; } }
+ else if (k === "again"){ if (!P.mode){ run("start"); return; }
+  const cur = document.querySelector("#view .now");
+  if (P.mode === "single"){ if (cur){ PL.stopPlay(); if (cur.classList.contains("wcard")) PL.playCard(cur); else PL.playSingle(cur); } }
+  else if (cur){ P.jumpEl = cur; P.skip = 1; if (P.paused) PL.togglePause(); PL.quiet(); } }   // the list plays this line again from its start
+ else if (k === "stop"){ if (P.mode && !P.paused) PL.togglePause(); }
+ /* 계속: the paused line only while it is still on screen; after the page moved = 시작 (what is on screen now) */
+ else if (k === "go"){ if (P.mode && inView(document.querySelector("#view .now"))){ if (P.paused) PL.togglePause(); } else { run("start"); return; } }
+ /* 시작: from the line now at the top of the screen, the way the user was listening */
+ else if (k === "start" || k === "first"){ const md = fMd || (P.mode ? mdOf() : k === "first" ? "one" : lastMd); fMd = null; /* v1.132.5 RYU: 처음 keeps 묶음/연속 only while one is playing */ if (P.mode) PL.stopPlay(); const its = items();
+  if (!its.length){ if (document.querySelector("#ctlrep:not([hidden])")) PL.playBundle(false); }
+  else { const el = k === "first" ? its[0] : topItem(its); if (md === "one"){ if (el.classList.contains("wcard")) PL.playCard(el); else PL.playSingle(el); } else PL.playBundle(md === "chain", el); } }
+ else if (k === "nb" || k === "pb"){ /* v1.132.6 RYU: 건너/돌아 keep the way of listening (one line → first line of that 묶음 alone) */ const was = !!P.mode, md = was ? mdOf() : null; document.dispatchEvent(new KeyboardEvent("keydown", {key: k === "nb" ? "." : ",", code: k === "nb" ? "Period" : "Comma", bubbles: true, cancelable: true}));
+  if (was) setTimeout(() => { if (P.mode) return; fMd = md; run("first"); }, 700); }
+ flash(LAB[k]); }
+/* 제이야 */
+/* v1.132.1 RYU 2026-12-09 "말랑이와 제이는 좀 귀여운 목소리로": the answers are short recordings in the same cute child's voice as the intro greeting
+   (img/vc/ans/*.mp3 = the app's own Korean clips, silence cut, pitched up ×1.26 with ffmpeg, like hi-ko.mp3); the device voice only if one fails */
+const ANS = [["네!", "ne"], ["예!", "ye"], ["안녕하세요!", "annyeong"], ["말씀하세요!", "malsseum"], ["네, 말씀하세요!", "ne-malsseum"]]; let ansLast = "", ansA = null;
+/* v1.132.8 RYU 2026-12-09 ("폰과 패드에서 한번도 재생하지 않은 상태에서 처음, 계속 등을 하면 … 소리가 안나"): phones and iPads let a sound element
+   play only after a tap started it once; a spoken command is not a tap. While voice is on, any tap (also the one that turns voice on) starts the
+   lesson player (core play v1.14 prime) and the answer player once with a silent clip; answers reuse one element. */
+function ansEl(){ if (!ansA){ ansA = new Audio(); ansA.setAttribute("playsinline", ""); } return ansA; }
+function prime(){ if (!on) return; try { PL.prime && PL.prime(); } catch (e) {} const a = ansEl(); if (!a._u){ a._u = 1; try { a.src = "img/vc/ans/ne.mp3"; a.volume = 0; const p = a.play(); if (p && p.then) p.then(() => { a.pause(); a.volume = 1; }, () => { a._u = 0; a.volume = 1; }); } catch (e) { a._u = 0; a.volume = 1; } }
+ try { if (window.speechSynthesis && !prime.ss){ prime.ss = 1; const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {} }
+["touchend", "click", "keydown"].forEach(n => document.addEventListener(n, () => prime(), true));
+function say(a){ try { ansEl(); ansA.pause(); ansA.volume = 1; ansA.src = "img/vc/ans/" + a[1] + ".mp3"; let fell = false; const fb = () => { if (!fell){ fell = true; tts(a[0]); } }; ansA.onerror = fb; const p = ansA.play(); if (p && p.catch) p.catch(fb); } catch (e) { tts(a[0]); } }
+function tts(t){ try { if (!window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(t), v = speechSynthesis.getVoices().find(x => /^ko([-_]|$)/i.test(x.lang)); u.lang = "ko-KR"; if (v) u.voice = v; u.pitch = 1.7; u.rate = 1.08; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+function masOff(){ H.classList.remove("vcwait"); if (!mas) return; const m = mas; mas = null; m.classList.add("out"); setTimeout(() => m.remove(), 300); }
+const resumes = k => k === "nb" || k === "pb" || k === "fast" || k === "slow" || k === "big" || k === "small" || /^r[0-5]$/.test(k);   // v1.134.0: every other command decides playback itself
+function wake(cmd){ clearTimeout(waitT); waitT = 0;
+ if (!mas) wasPlay = !!P.mode && !P.paused; if (P.mode && !P.paused) PL.togglePause();
+ if (!mas){ mas = document.createElement("div"); mas.id = "vcmas"; mas.innerHTML = '<div class="bb" lang="ko"></div><img src="' + IMG + '" alt="">'; document.body.appendChild(mas); }
+ const im = mas.querySelector("img"); im.classList.remove("hop"); void im.offsetWidth; im.classList.add("hop"); im.addEventListener("animationend", () => im.classList.remove("hop"), {once: true});
+ if (cmd){ mas.querySelector(".bb").textContent = "네!"; setTimeout(() => { if (P.mode && P.paused && wasPlay && resumes(cmd)) PL.togglePause(); run(cmd); setTimeout(masOff, 900); }, 250); return; }
+ H.classList.add("vcwait"); const c = ANS.filter(x => x[0] !== ansLast), a = c[Math.floor(Math.random() * c.length)]; ansLast = a[0]; mas.querySelector(".bb").textContent = a[0]; say(a);
+ pill.className = "wait" + (live ? " live" : ""); pill.innerHTML = '<span class="vci">' + MIC + '</span><span class="vct"><b>' + esc(X.wait) + '</b><small lang="ko">다음 · 이전 · 다시 · 멈춰 · 시작</small></span><button type="button" class="vcoff">' + esc(X.off) + '</button>';
+ waitT = setTimeout(() => { waitT = 0; masOff(); idle(); if (wasPlay && P.mode && P.paused) PL.togglePause(); }, 8000); }
+function heard(t){ if (!t) return;
+ const we = wk(t); if (we >= 0){ wake(find(t.slice(we), true)); return; }
+ if (waitT){ const k = find(t, true); if (!k) return; clearTimeout(waitT); waitT = 0; if (wasPlay && P.mode && P.paused && resumes(k)) PL.togglePause(); run(k); setTimeout(masOff, 700); return; }
+ const k = find(t, false); if (k) run(k); }
+/* the recogniser: acts on the words while they are still being said (iPhone gives the final result 1–2 s late);
+   a command counts only after "제이야" (the lesson's own Korean voice can not set one off) */
+function start(){ if (!on || !SR || rec || document.hidden) return; sess++; const my = sess;
+ try { rec = new SR(); rec.lang = "ko-KR"; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 5; } catch (e) { rec = null; return; }
+ if (!noPhr && window.SpeechRecognitionPhrase){ try { rec.phrases = [new SpeechRecognitionPhrase("호경아", 5), new SpeechRecognitionPhrase("호경", 4)].concat(["다음", "이전", "다시", "멈춰", "계속", "시작", "처음", "건너", "돌아", "중지", "문장", "단어", "퀴즈", "홈", "설정", "찾기", "빠르게", "느리게", "뜻", "크게", "작게", "한 번", "세 번", "무한"].map(x => new SpeechRecognitionPhrase(x, 2))); } catch (e) {} }
+ rec.onstart = () => { live = true; stopAsk = 0; recT = resT = Date.now(); pill.classList.add("live"); };
+ const hs = {}; rec.onresult = e => { if (my !== sess) return; resT = Date.now(); for (let i = e.resultIndex; i < e.results.length; i++){ const r = e.results[i], hh = hs[i] || (hs[i] = {}); if (hh.end) continue;
+   let t = r[0].transcript.trim(); for (let a = 1; a < r.length; a++){ const x = (r[a].transcript || "").trim(); if (wk(t) < 0 && wk(x) >= 0) t = x; }
+   if (r.isFinal && t){ HEARD.unshift(t); HEARD.length = Math.min(HEARD.length, 5); }
+   const we = wk(t);
+   if (we >= 0){ const rest = t.slice(we), k = find(rest, true); if (!hh.w){ hh.w = 1; if (k){ hh.end = 1; wake(k); } else wake(null); } else if (k && waitT){ hh.end = 1; heard(rest); } if (r.isFinal) hh.end = 1; continue; }
+   if (waitT){ const k = find(t, true); if (k){ hh.end = 1; heard(t); } else if (r.isFinal) hh.end = 1; continue; }
+   if (r.isFinal) hh.end = 1; } };
+ rec.onerror = e => { if (e.error === "phrases-not-supported"){ noPhr = true; return; } if (e.error === "not-allowed" || e.error === "service-not-allowed"){ setOn(false); put(OK, null); alert0(X.nomic); } };
+ const me = rec; rec.onend = () => { if (rec !== me) return; live = false; pill.classList.remove("live"); rec = null; if (!on) return; const n = Date.now(); ends = ends.filter(x => n - x < 10000); ends.push(n); setTimeout(start, ends.length > 6 ? 3000 : 80); };
+ recS = Date.now(); try { rec.start(); } catch (e) { rec = null; } }
+/* v1.132.5 RYU 2026-12-09 (SpeakWorld 5-07-05: after a long run of repeats it stopped hearing until voice was turned off and on): with lesson audio
+   playing there was never a quiet moment, so the session was never renewed, and a session that hung (no start, no end after stop) stayed dead.
+   Watchdog: renew at a quiet moment (see v1.132.7 below); restart hard if a session does not start in 6 s or end 3 s after stop;
+   start one if none is running. Not on iPhone/iPad (each restart shows the mic banner there; iOS ends sessions itself). */
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); let recS = 0, stopAsk = 0;
+const renew = hard => { const r = rec; if (!r) return; if (hard){ sess++; try { r.onend = null; r.abort(); } catch (e) {} rec = null; live = false; pill.classList.remove("live"); stopAsk = 0; setTimeout(start, 120); return; } stopAsk = Date.now(); try { r.stop(); } catch (e) { renew(true); } };
+setInterval(() => { if (!on || document.hidden) return; const n = Date.now();
+ if (!rec){ if (!ends.length || n - ends[ends.length - 1] > 3500) start(); return; }
+ if (!live){ if (n - recS > 6000) renew(true); return; }
+ if (stopAsk){ if (n - stopAsk > 3000) renew(true); return; }
+ if (IOS || waitT || mas) return;
+ if ((n - recT > 12000 && n - resT > 900) || n - recT > 25000) renew(false); }, 1000);
+/* v1.132.7 RYU 2026-12-09 ("긴문장을 여러번 반복한 후에는 몇차례 불러야 듣는 경우", "40초 … 더 줄여보는 것", "긴문장은 반복시 약간 더 시간을"):
+   renew at a quiet moment after 12 s (was 25) or anyway after 25 s (was 40); while voice is on, a line longer than 2.5 s gets
+   0.4–1.2 s more between its repeats (core play v1.13 APP_XGAP) — room to call 제이야 and a quiet moment for the renew */
+window.APP_XGAP = ms => on && ms > 2500 ? Math.min(1200, 400 + (ms - 2500) * .3) : 0;
+function stop(){ sess++; if (rec){ try { rec.abort(); } catch (e) {} rec = null; } live = false; }
+document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else start(); });
+function alert0(t){ const d = document.createElement("div"); d.className = "vcask"; d.innerHTML = '<div class="bg"></div><div class="bx"><div class="ic">' + MIC + '</div><p class="ld">' + esc(t) + '</p><div class="bt"><button type="button" class="yes">' + esc(X.ok) + '</button></div></div>'; d.addEventListener("click", e => { if (e.target.closest(".yes,.bg")) d.remove(); }); document.body.appendChild(d); }
+/* v1.133.2 RYU 2026-12-09 (iPad: no reaction while a sentence played at full volume, heard only after the volume halved): the sound session is
+   "play-and-record" while voice is on (core vol v1.4 keeps it so), "playback" when off */
+function asess(){ window.VC_REC = on; try { const a = navigator.audioSession; if (a) a.type = on ? "play-and-record" : "playback"; } catch (e) {} }
+function setOn(v){ on = !!v && !!SR; asess(); if (on) prime(); sput(KEY, on ? "1" : null); H.classList.toggle("vcon", on); clearTimeout(waitT); waitT = 0; masOff(); const hp = document.getElementById("vchelp"); if (hp) hp.remove();
+ if (on){ idle(); start(); } else stop();
+ document.querySelectorAll("#lsets [data-vc],#intro [data-vc]").forEach(b => { b.classList.toggle("on", on); b.setAttribute("aria-checked", on); }); }
+function ask(){ const d = document.createElement("div"); d.className = "vcask"; d.innerHTML = '<div class="bg"></div><div class="bx" role="dialog" aria-modal="true"><div class="ic">' + MIC + '</div><h3>' + esc(X.askT) + ' <span class="vctag">' + esc(X.trial) + '</span></h3>' +
+  '<p class="ld">' + esc(X.askL) + '</p><ul>' + X.li.map(l => '<li>' + l + '</li>').join("") + '</ul>' +
+  '<p class="nx">' + esc(X.nx) + '</p><div class="bt"><button type="button" class="no">' + esc(X.later) + '</button><button type="button" class="yes">' + esc(X.on) + '</button></div></div>';
+ d.addEventListener("click", e => { if (e.target.closest(".no,.bg")){ d.remove(); return; } if (e.target.closest(".yes")){ d.remove(); put(OK, "1"); setOn(true); } });
+ d.addEventListener("keydown", e => e.stopPropagation(), true); document.body.appendChild(d); const y = d.querySelector(".yes"); if (y) y.focus(); }
+/* the row on the learning-setup card (intro and the ⚙ sheet redraw the card on each change, so it is put back each time), after 뜻 음성 */
+const ROW = () => '<div class="row vcrow"><div class="lab">' + esc(X.nm) + '<span class="vctag">' + esc(X.trial) + '</span>' + (SR ? '<small lang="ko">“호!경!아!” → 다음 · 이전 · 다시 · 멈춰</small>' : '<small class="vcno">' + esc(X.nosup) + '</small>') + '</div><button type="button" class="sw' + (on ? " on" : "") + '" data-vc role="switch" aria-checked="' + on + '" aria-label="' + esc(X.nm) + '"' + (SR ? "" : " disabled") + '></button></div>';
+new MutationObserver(() => { document.querySelectorAll("#lsets .passbody,#intro .pass .passbody").forEach(b => { if (b.querySelector(".vcrow")) return;
+ const sy = b.querySelector(":scope>.syrow") || b.querySelector(":scope>.sample"); if (sy) sy.insertAdjacentHTML("beforebegin", ROW()); else b.insertAdjacentHTML("beforeend", ROW()); }); }).observe(document.body, {childList: true, subtree: true});
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#lsets [data-vc],#intro [data-vc]"); if (!b) return; e.preventDefault(); e.stopPropagation(); if (!SR) return; if (on) setOn(false); else if (get(OK)) setOn(true); else ask(); }, true);
+window.HE_VC = {on: () => on, set: setOn, heard};
+if (sget(KEY) && get(OK) && SR){ on = true; asess(); H.classList.add("vcon"); idle(); start(); document.addEventListener("pointerdown", () => { if (on && !rec) start(); }, {once: true}); } else idle();
 })();
 
 /* core ipin v1.0 (master: kor-app src/core/ipin.js). Shared by PhasaKAO and JeyCampus. = SpeakWorld v1.74.0 (RYU 2026-12-04): intro top band fixed while scrolling (CSS: core design §71) */
