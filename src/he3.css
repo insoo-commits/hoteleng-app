@@ -1,0 +1,8 @@
+/* v2.22.0 HotelEng fixes over kao/fam.css + kao/side.css */
+/* dark screen = SpeakWorld's (RYU 2026-12-11, navy mixed from the app colour, = SW v1.146.0 / Jey): HotelEng colour #1A3F86 */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{--bg:color-mix(in srgb,#1A3F86 16%,#0a0e15);--sheet:color-mix(in srgb,#1A3F86 18%,#121923);--line:color-mix(in srgb,#1A3F86 26%,#232a35);--ink:color-mix(in srgb,#1A3F86 10%,#C4CAD7);--muted:color-mix(in srgb,#1A3F86 14%,#8892A6);--raise:color-mix(in srgb,#1A3F86 14%,#0f141c);--tint:color-mix(in srgb,#1A3F86 24%,#141a24);--now:color-mix(in srgb,#1A3F86 32%,#181818)}
+  html:not([data-theme="light"]) #app .top{background:radial-gradient(120% 140% at 85% 10%,#1A3F86 0%,color-mix(in srgb,#1A3F86 45%,#000) 75%)}}
+:root[data-theme="dark"] body{--bg:color-mix(in srgb,#1A3F86 16%,#0a0e15);--sheet:color-mix(in srgb,#1A3F86 18%,#121923);--line:color-mix(in srgb,#1A3F86 26%,#232a35);--ink:color-mix(in srgb,#1A3F86 10%,#C4CAD7);--muted:color-mix(in srgb,#1A3F86 14%,#8892A6);--raise:color-mix(in srgb,#1A3F86 14%,#0f141c);--tint:color-mix(in srgb,#1A3F86 24%,#141a24);--now:color-mix(in srgb,#1A3F86 32%,#181818)}
+html[data-theme="dark"] #app .top{background:radial-gradient(120% 140% at 85% 10%,#1A3F86 0%,color-mix(in srgb,#1A3F86 45%,#000) 75%)}
+/* lesson-head faint map: narrower than SpeakWorld's 55% (HotelEng titles carry a long English name; the 한국 label sat on it) */
+html body #app#app#app#app#app#app#app#app #lhead.lh #band::after{width:38%}
