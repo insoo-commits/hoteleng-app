@@ -5355,6 +5355,15 @@ html body .sidep.sidep.sidep .rk li.r3 .no{background:linear-gradient(135deg,#f1
 html[data-theme="dark"] #app .top{background:radial-gradient(120% 140% at 85% 10%,#1A3F86 0%,color-mix(in srgb,#1A3F86 45%,#000) 75%)}
 /* lesson-head faint map: narrower than SpeakWorld's 55% (HotelEng titles carry a long English name; the 한국 label sat on it) */
 html body #app#app#app#app#app#app#app#app #lhead.lh #band::after{width:38%}
+/* v2.23.0 (RYU 2026-12-12 chose B "본문 남색 + 은은한 빛", = SpeakWorld v1.161.0): dark main top picture = the body navy (tint → bg) + faint accent glow, map dots dimmer; phones the same navy */
+@media (prefers-color-scheme:dark){
+html:not([data-theme="light"]) body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13):not(#z14):not(#z15):not(#z16):not(#z17):not(#z18) #app .top,html:not([data-theme="light"]) body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13):not(#z14):not(#z15):not(#z16):not(#z17):not(#z18) #app .top::after{background-image:radial-gradient(50% 90% at 70% 30%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 70%),linear-gradient(180deg,var(--tint),var(--bg))!important}
+html:not([data-theme="light"]) body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13):not(#z14):not(#z15):not(#z16):not(#z17):not(#z18) #app .top::before{opacity:.55!important}
+@media (max-width:600px){html:not([data-theme="light"]) body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13):not(#z14):not(#z15):not(#z16):not(#z17):not(#z18) #app .top,html:not([data-theme="light"]) body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13):not(#z14):not(#z15):not(#z16):not(#z17):not(#z18) #app .top::after{background:linear-gradient(180deg,var(--tint),var(--bg))!important}}
+}
+html[data-theme="dark"] body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13):not(#z14):not(#z15):not(#z16):not(#z17):not(#z18) #app .top,html[data-theme="dark"] body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13):not(#z14):not(#z15):not(#z16):not(#z17):not(#z18) #app .top::after{background-image:radial-gradient(50% 90% at 70% 30%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 70%),linear-gradient(180deg,var(--tint),var(--bg))!important}
+html[data-theme="dark"] body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13):not(#z14):not(#z15):not(#z16):not(#z17):not(#z18) #app .top::before{opacity:.55!important}
+@media (max-width:600px){html[data-theme="dark"] body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13):not(#z14):not(#z15):not(#z16):not(#z17):not(#z18) #app .top,html[data-theme="dark"] body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10):not(#z11):not(#z12):not(#z13):not(#z14):not(#z15):not(#z16):not(#z17):not(#z18) #app .top::after{background:linear-gradient(180deg,var(--tint),var(--bg))!important}}
 </style>
 <script>window.HE_HASH0=location.hash</script>
 <div class="wrap" id="app" data-g="K1">
@@ -5396,7 +5405,7 @@ html body #app#app#app#app#app#app#app#app #lhead.lh #band::after{width:38%}
     <p class="foot rec hepriv"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>학습 기록은 이 기기에만 저장돼요. 앱을 더 좋게 만들려고 이름·이메일 없이 익명 사용 횟수만 보내요.</p>
     <div class="prefs" id="prefs"></div>
     <a class="hmlogo-a" href="http://hotel.jj.ac.kr" target="_blank" rel="noopener"><svg class="hmlogo" viewBox="0 0 800 211" role="img" aria-label="전주대학교 호텔경영학과 Dept. of Hotel Management, Jeonju University"><g class="b"><rect x="0" y="32" width="44" height="161"/><rect x="291" y="32" width="43" height="161"/></g><rect class="o" x="128" y="32" width="42" height="161"/><g class="l" fill="none" stroke-width="3"><path d="M44 113.5H128"/><path d="M170 33L230 110L291 33"/></g><g class="t"><text x="364" y="93" font-size="70" font-weight="700" letter-spacing="5">호텔경영학과</text><text x="366" y="136" font-size="23">Dept. of Hotel Management</text><text x="366" y="163" font-size="23">Jeonju University</text><text x="366" y="190" font-size="23">http://hotel.jj.ac.kr</text></g></svg></a>
-    <p class="ver">HotelEng v2.22.1 · 2026.12.12. · Copyleft</p>
+    <p class="ver">HotelEng v2.23.0 · 2026.12.12. · Copyleft</p>
   </div>
 </div>
-<script src="data.js?v=2.22.1"></script><script src="app.js?v=2.22.1"></script></body></html>
+<script src="data.js?v=2.23.0"></script><script src="app.js?v=2.23.0"></script></body></html>
