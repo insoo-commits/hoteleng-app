@@ -2655,6 +2655,23 @@ html body #intro.P#intro.P .menus .mt{padding:9px 12px}
 #intro .row .sw,#intro .row .sy-st{justify-self:end}
 #intro .row:has(.sw),#intro .row:has(.sy-st){grid-template-columns:minmax(0,1fr) auto}
 
+/* v2.22.1 (RYU 2026-12-12 "인트로 빛"): intro light from above, same as KAO v3.115.0/1 */
+html body #intro#intro#intro#intro :is(.lcard,.pass,.ig){box-shadow:var(--lit),0 1px 2px rgba(16,24,40,.06),0 10px 22px -12px color-mix(in srgb,var(--lc,var(--accent)) 40%,transparent)!important}
+html body #intro#intro#intro#intro :is(.lcard>.sh,.passhead,.igh){background-image:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.15) 40%,rgba(255,255,255,0) 70%),linear-gradient(180deg,transparent 35%,color-mix(in srgb,var(--lc,var(--accent)) 9%,transparent))!important;box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 color-mix(in srgb,var(--lc,var(--accent)) 16%,transparent)!important}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) body #intro#intro#intro#intro :is(.lcard>.sh,.passhead,.igh){background-image:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.03) 40%,rgba(255,255,255,0) 70%),linear-gradient(180deg,transparent 35%,rgba(0,0,0,.18))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.35)!important}
+html:not([data-theme="light"]) body #intro#intro#intro#intro .otabs button.on{background:var(--selg,var(--blue))!important;border-color:transparent!important;color:#fff!important}}
+html[data-theme="dark"] body #intro#intro#intro#intro :is(.lcard>.sh,.passhead,.igh){background-image:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.03) 40%,rgba(255,255,255,0) 70%),linear-gradient(180deg,transparent 35%,rgba(0,0,0,.18))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.35)!important}
+html[data-theme="dark"] body #intro#intro#intro#intro .otabs button.on{background:var(--selg,var(--blue))!important;border-color:transparent!important;color:#fff!important}
+html body #intro#intro#intro#intro :is(.lopt.on,.seg button.on,.otabs button.on,.sw.on){box-shadow:var(--litf)!important}
+html body #intro#intro#intro#intro .dock .dk-in{box-shadow:var(--litd),0 10px 30px rgba(0,0,0,.18)!important}
+html body #intro#intro#intro#intro .btn.pri,html body #intro#intro#intro#intro .dgo{box-shadow:var(--litf)!important}
+html body #intro#intro#intro#intro .stats{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 26px 26px -22px rgba(255,255,255,.14),inset 0 -18px 20px -18px rgba(0,0,0,.25)!important}
+html body #intro#intro#intro#intro .mt{box-shadow:var(--lit),0 1px 2px rgba(16,24,40,.06),0 8px 18px -12px color-mix(in srgb,var(--lc,var(--accent)) 40%,transparent)!important}
+html body #intro#intro#intro#intro :is(.ytv,.gal img,.strip img){box-shadow:0 1px 2px rgba(16,24,40,.08),0 10px 22px -10px color-mix(in srgb,var(--lc,var(--accent)) 50%,rgba(0,0,0,.35))!important}
+/* v3.115.1 (RYU 2026-12-12 "인트로 빛"): the 공부 방법 step cards (.hstep) lit like the other intro cards */
+html body #intro#intro#intro#intro .hstep{box-shadow:var(--lit),0 1px 2px rgba(16,24,40,.06),0 8px 18px -12px color-mix(in srgb,var(--lc,var(--accent)) 40%,transparent)!important}
+html body #intro#intro#intro#intro .mascot .bub{box-shadow:var(--lit),0 1px 2px rgba(16,24,40,.06),0 8px 18px -12px color-mix(in srgb,var(--lc,var(--accent)) 40%,transparent)!important}
+
 /* ===== v1.79 (RYU 2026-11-30): SpeakWorld / JeyCampus improvements brought over. Loaded last. ===== */
 
 /* ---- play row, A안 (RYU 2026-11-29, same in SpeakWorld·JeyCampus·PhasaKAO):
@@ -5379,7 +5396,7 @@ html body #app#app#app#app#app#app#app#app #lhead.lh #band::after{width:38%}
     <p class="foot rec hepriv"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>학습 기록은 이 기기에만 저장돼요. 앱을 더 좋게 만들려고 이름·이메일 없이 익명 사용 횟수만 보내요.</p>
     <div class="prefs" id="prefs"></div>
     <a class="hmlogo-a" href="http://hotel.jj.ac.kr" target="_blank" rel="noopener"><svg class="hmlogo" viewBox="0 0 800 211" role="img" aria-label="전주대학교 호텔경영학과 Dept. of Hotel Management, Jeonju University"><g class="b"><rect x="0" y="32" width="44" height="161"/><rect x="291" y="32" width="43" height="161"/></g><rect class="o" x="128" y="32" width="42" height="161"/><g class="l" fill="none" stroke-width="3"><path d="M44 113.5H128"/><path d="M170 33L230 110L291 33"/></g><g class="t"><text x="364" y="93" font-size="70" font-weight="700" letter-spacing="5">호텔경영학과</text><text x="366" y="136" font-size="23">Dept. of Hotel Management</text><text x="366" y="163" font-size="23">Jeonju University</text><text x="366" y="190" font-size="23">http://hotel.jj.ac.kr</text></g></svg></a>
-    <p class="ver">HotelEng v2.22.0 · 2026.12.12. · Copyleft</p>
+    <p class="ver">HotelEng v2.22.1 · 2026.12.12. · Copyleft</p>
   </div>
 </div>
-<script src="data.js?v=2.22.0"></script><script src="app.js?v=2.22.0"></script></body></html>
+<script src="data.js?v=2.22.1"></script><script src="app.js?v=2.22.1"></script></body></html>
