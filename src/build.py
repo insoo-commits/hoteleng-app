@@ -402,7 +402,7 @@ def shell(head_extra, body_scripts, n_b):
 </div>
 {body_scripts}'''
 
-VERSION = "2.23.0"
+VERSION = "2.24.0"
 # v2.0 (RYU 2026-12-05): the screen design is PhasaKAO's (kor-app src/core + src/*.css, copied to src/kao/ — the shared SpeakWorld design of
 # 2026-11-30 … 2026-12-04: tabs, sticky band, title band, lesson head card, word cards, dialogue card, type scale, hover, …). Same order as kor-app build.js;
 # HotelEng's own parts (TOEIC, drills, help, stats, intro) come before core design.css, and src/he2.css (HotelEng adjustments) last.
@@ -458,7 +458,7 @@ APP_CSS = open(os.path.join(H, "he_content.css"), encoding="utf8").read()   # v2
 if __name__ == "__main__":
     data, unused = build()
     rd = lambda n: open(os.path.join(H, n), encoding="utf8").read()
-    js = f'const HE_VER = "v{VERSION}";\n' + rd("kao/app-config.js") + "\n" + "\n".join(rd("kao/" + f) for f in ("lhead.js", "band.js", "stickmap.js", "align.js", "pband.js", "phone.js")) + "\n" + rd("vol.js") + "\n" + rd("audiopack.js") + "\n" + rd("stats.js") + "\n" + rd("app.js") + "\n" + rd("side.js") + "\n" + rd("dock.js") + "\n" + rd("intro.js") + "\n" + rd("vc.js") + "\n" + rd("kao/ipin.js") + "\n" + rd("kao/stick.js") + "\n" + rd("kao/menu.js") + "\n" + rd("ptr.js")   # v1.68: stats + intro (RYU 2026-11-27)
+    js = f'const HE_VER = "v{VERSION}";\n' + rd("kao/app-config.js") + "\n" + "\n".join(rd("kao/" + f) for f in ("lhead.js", "band.js", "stickmap.js", "align.js", "pband.js", "phone.js", "iph.js")) + "\n" + rd("vol.js") + "\n" + rd("audiopack.js") + "\n" + rd("stats.js") + "\n" + rd("app.js") + "\n" + rd("side.js") + "\n" + rd("dock.js") + "\n" + rd("intro.js") + "\n" + rd("vc.js") + "\n" + rd("kao/ipin.js") + "\n" + rd("kao/stick.js") + "\n" + rd("kao/menu.js") + "\n" + rd("ptr.js")   # v1.68: stats + intro (RYU 2026-11-27)
     nb = sum(1 for b in data["b"].values() if not b.get("info"))
     print("bundles", nb, "class", sum(1 for b in data["b"].values() if not b.get("self")), "unused source words", len(unused))
     # 1) single file preview (artifact)
