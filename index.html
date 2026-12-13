@@ -171,7 +171,7 @@ h1{font-family:var(--display);font-size:clamp(30px,7vw,48px);line-height:1.1;mar
 .letter b{font-size:34px;line-height:1.1;font-weight:600;color:var(--accent)}
 /* big for a single letter or syllable, smaller for a phrase such as "자음 + 모음(오른쪽)" */
 .letter b.mid{font-size:26px}
-.letter b.long{font-size:19px;line-height:1.35;word-break:keep-all}
+.letter b.long{font-size:19px;line-height:1.35;word-break:normal}
 .letter .llo{font-size:17px;color:var(--ink)}
 .letter .lsay{font-size:16px;color:var(--muted)}
 .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
@@ -279,7 +279,7 @@ th{border-top:0;background:var(--accent-soft);font-size:16px;color:var(--ink);fo
   table{font-size:12.5px}
   th{font-size:12px}
   th,td{padding:7px 5px}
-  .tablewrap td,.tablewrap th{word-break:keep-all}   /* phone tables a step smaller, words not split (RYU 2026-11-18, v1.90) */
+  .tablewrap td,.tablewrap th{word-break:normal}   /* phone tables a step smaller, words not split (RYU 2026-11-18, v1.90) */
   td:first-child{white-space:nowrap}
   .pair{font-size:15px}
   .band .tlo{font-size:15px}
@@ -386,7 +386,7 @@ th{border-top:0;background:var(--accent-soft);font-size:16px;color:var(--ink);fo
 .sec .word>.line.head>div{grid-column:1;grid-row:1}
 .sec .word>.line.head>.spk{grid-column:2;grid-row:1}
 .sec .word>.line.head>.wrep{grid-column:3;grid-row:1}
-.sec .word>.line.head .k{font-size:24px;word-break:keep-all}
+.sec .word>.line.head .k{font-size:24px;word-break:normal}
 .sec .word .exs .line.ex{grid-template-columns:60px minmax(0,1fr) 38px}
 .sec .word .exs .line.ex>.exn{grid-column:1;grid-row:1}
 .sec .word .exs .line.ex>div:not(.exn){grid-column:2;grid-row:1}
@@ -471,7 +471,7 @@ th{border-top:0;background:var(--accent-soft);font-size:16px;color:var(--ink);fo
 .band .ttl .tlo{margin-top:0}
 /* lesson intro: Lao sentence and Korean sentence run on in one paragraph; the band is one full-width column now that the tags are gone (RYU 2026-11-14) */
 .band>div{flex:1 1 100%}
-.band p.intro .sub-ko{font-size:15px;color:var(--muted);word-break:keep-all}
+.band p.intro .sub-ko{font-size:15px;color:var(--muted);word-break:normal}
 /* lower control row (문장/단어/퀴즈, lesson picker, count, speed): about the height of the repeat buttons below,
    and tighter lines in the lesson list (RYU 2026-11-14) */
 .controls .seg button{height:30px;padding-top:0;padding-bottom:0;line-height:1}
@@ -483,7 +483,7 @@ th{border-top:0;background:var(--accent-soft);font-size:16px;color:var(--ink);fo
   .controls .bsel{height:32px}
 }
 /* Korean explanation under each tip: marked with ※ and right-aligned, like the ※ word notes (RYU 2026-11-14) */
-.note-ko{text-align:right;word-break:keep-all}
+.note-ko{text-align:right;word-break:normal}
 .note-ko::before{content:"※ "}
 /* ※ note line runs to the right edge of the card, under the speaker column (speaker 38px + 12px gap; phone 34 + 10) (RYU 2026-11-14) */
 .line .gl{margin-right:-50px}
@@ -669,18 +669,18 @@ th{border-top:0;background:var(--accent-soft);font-size:16px;color:var(--ink);fo
 .wcard.now,.wcard.now.back{background:var(--now);border-color:var(--now-bar)}
 .wcard.now>.spk{border-color:var(--now-bar);background:var(--now)}
 @media (max-width:560px){ .wcards{grid-template-columns:1fr 1fr;gap:8px} .wcard{min-height:112px;padding:12px 40px 12px 12px} .wcard .k{font-size:22px} .wcard .m{font-size:16px} .wcard .ex{font-size:13px} .wcard .spk{top:6px;right:6px} }
-.wcard .k,.wcard .ex .ko{word-break:keep-all}
+.wcard .k,.wcard .ex .ko{word-break:normal}
 .wcard .k.long{font-size:21px}
 @media (max-width:560px){ .wcard .k.long{font-size:18px} .wcard{padding-right:34px} .wcard .spk{transform:scale(.85);transform-origin:top right} }
 /* word cards v1.70: same size and same height for every word, very long words smaller; four lines on the back */
 .wcard{align-content:start;min-height:150px;padding-top:16px}
-.wcard .k{font-size:24px;line-height:32px;height:32px;white-space:nowrap;overflow:hidden;word-break:keep-all}
+.wcard .k{font-size:24px;line-height:32px;height:32px;white-space:nowrap;overflow:hidden;word-break:normal}
 .wcard .k.long{font-size:20px}
 .wcard .k.xl{font-size:16px}
 .wcard .hn{font-size:14px;color:var(--muted);margin-top:6px;line-height:1.45}
 .wcard .bk .p{color:var(--accent);font-size:15px;line-height:32px;height:32px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wcard .bk .m{font-size:17px;font-weight:600;margin-top:2px;line-height:1.4}
-.wcard .exk{margin-top:8px;font-size:14px;line-height:1.45;word-break:keep-all}
+.wcard .exk{margin-top:8px;font-size:14px;line-height:1.45;word-break:normal}
 .wcard .exm{font-size:14px;line-height:1.45;color:var(--muted)}
 @media (max-width:560px){ .wcard{min-height:150px;padding:12px 34px 12px 12px} .wcard .k{font-size:20px;line-height:28px;height:28px} .wcard .k.long{font-size:17px} .wcard .k.xl{font-size:14px} .wcard .bk .p{line-height:28px;height:28px;font-size:14px} .wcard .bk .m{font-size:15px} .wcard .exk,.wcard .exm,.wcard .hn{font-size:13px} }
 /* lesson picker: order number in front, smaller list with tighter rows (v1.70) */
@@ -691,13 +691,13 @@ th{border-top:0;background:var(--accent-soft);font-size:16px;color:var(--ink);fo
 /* v1.72: list text a little bigger again; phone shows only the last part of the order number */
 .ddi{font-size:15px;padding:4px 10px;line-height:1.35}
 @media (max-width:560px){ .ddn .ddn-ab{display:none} .ddi{font-size:14.5px} }
-.wcard .hn{word-break:keep-all}
+.wcard .hn{word-break:normal}
 /* phones: picker text starts at the left edge so long names are cut less (RYU 2026-11-16, v1.73) */
 @media (max-width:560px){ .ddb{justify-content:flex-start;padding-left:10px;padding-right:26px;gap:5px} .ddi{justify-content:flex-start;padding-left:8px;padding-right:6px} }
 /* note after the mp3 zip download (v1.76) */
 .dlnote{max-width:560px;margin:4px auto 0;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sheet);font-size:13px;line-height:1.55;color:var(--muted);text-align:left}
 .dlnote .ko{font-size:12.5px}
-.dlnote{word-break:keep-all}
+.dlnote{word-break:normal}
 /* phones only: progress / done mark on its own line under the save link (RYU 2026-11-16, v1.78) */
 @media (max-width:560px){ #dlbox #dlMsg{display:block;margin-top:2px} #dlbox #dlMsg:empty{display:none} }
 /* v1.80: review answer can be hidden again */
@@ -708,7 +708,7 @@ th{border-top:0;background:var(--accent-soft);font-size:16px;color:var(--ink);fo
 /* v1.80 quiz kinds: listen and pick, fill the blank */
 .quizq.listen{display:flex;justify-content:center}
 .quizq.listen .btn{font-size:18px;padding:10px 22px;display:inline-flex;align-items:center;gap:6px}
-.quizq.qblank .ko{font-size:clamp(20px,4.5vw,26px);line-height:1.5;word-break:keep-all}
+.quizq.qblank .ko{font-size:clamp(20px,4.5vw,26px);line-height:1.5;word-break:normal}
 .quizq.qblank .qlo{font-size:16px;color:var(--muted);margin-top:4px}
 .quizq .blank{display:inline-block;min-width:2.6em;margin:0 3px;border-bottom:2px solid var(--accent);color:var(--accent);text-align:center;font-weight:700}
 
@@ -864,7 +864,7 @@ html{overflow-y:scroll}   /* PC: scrollbar always shown so the page does not jum
 .info .ibs{display:grid;grid-template-columns:1fr;gap:0 14px}
 .info .says{display:grid;grid-template-columns:1fr;gap:10px;padding-bottom:8px}
 .info .says>div{border-left:4px solid var(--good);border-radius:0 10px 10px 0;background:var(--raise);padding:7px 12px}
-.info .says .ko{font-size:17px;font-weight:600;line-height:1.5;word-break:keep-all}
+.info .says .ko{font-size:17px;font-weight:600;line-height:1.5;word-break:normal}
 .info .says .m{font-size:15px;color:var(--muted);line-height:1.5}
 .info .ib-t .terms{background:none;border-radius:0;padding:0 0 6px;margin:0;display:grid;grid-template-columns:1fr;column-gap:24px}
 .info .ib-t .terms div{border-bottom:1px dashed var(--line)!important;padding:6px 0}
@@ -890,15 +890,15 @@ html{overflow-y:scroll}   /* PC: scrollbar always shown so the page does not jum
 .tq{margin:8px 4px 18px}
 .tq>h3{font-size:16.5px;margin:18px 0 10px;padding-left:9px;border-left:4px solid var(--accent);line-height:1.35}
 .tqi{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px}
-.tqd{font-size:17px;font-weight:600;line-height:1.5;word-break:keep-all}
+.tqd{font-size:17px;font-weight:600;line-height:1.5;word-break:normal}
 .tqdl{font-size:14.5px;color:var(--muted);margin:2px 0 10px;line-height:1.5}
 .tqa{margin:4px 0 12px}
 .tqa .tqplay{min-width:7.7em;justify-content:center}
-.tqp{font-size:17px;line-height:1.8;margin:4px 0 12px;word-break:keep-all}
+.tqp{font-size:17px;line-height:1.8;margin:4px 0 12px;word-break:normal}
 .tqp .notice,.info .notice{border:1.5px solid var(--accent);border-radius:10px;padding:10px 14px;background:var(--accent-soft);line-height:1.75}
 .info .notice{font-size:16px;margin:6px 0 14px}
 .tqo{grid-template-columns:1fr 1fr;gap:8px}
-.tqo .choice{font-size:16.5px;padding:10px 14px;line-height:1.45;word-break:keep-all}
+.tqo .choice{font-size:16.5px;padding:10px 14px;line-height:1.45;word-break:normal}
 .tqo .choice .n{color:var(--accent);font-weight:700}
 .tqo .choice:disabled{color:var(--ink);opacity:1;cursor:default}
 .tqx{margin-top:12px;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px}
@@ -908,7 +908,7 @@ html{overflow-y:scroll}   /* PC: scrollbar always shown so the page does not jum
 .tqsd{margin:0 0 10px;border:1px dashed var(--line);border-radius:10px;padding:4px 12px}
 .tqsd summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14.5px}
 .tqsub{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
-.tqq{font-size:16px;font-weight:600;margin-bottom:8px;line-height:1.5;word-break:keep-all}
+.tqq{font-size:16px;font-weight:600;margin-bottom:8px;line-height:1.5;word-break:normal}
 .tqo.two{grid-template-columns:1fr 1fr}
 .tqsc{text-align:center;font-weight:700;color:var(--accent);margin:6px 0 10px;font-size:16px}
 .pics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0}
@@ -1116,7 +1116,7 @@ html.tab .kbinfo>span{display:inline-flex}
 .tqo.picgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tqo .choice.picch{text-align:center;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
 .picch .pic span{display:block;font-size:30px;line-height:1.25;letter-spacing:1px;overflow-wrap:anywhere;word-break:break-all}
-.picch .pic span.tx{font-size:15px;letter-spacing:0;word-break:keep-all}
+.picch .pic span.tx{font-size:15px;letter-spacing:0;word-break:normal}
 .picch .pic small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:2px}
 .pics>div{min-width:0}.pics span{overflow-wrap:anywhere;word-break:break-all}
 @media (max-width:600px){.tqo.picgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.picch .pic span{font-size:26px}.pics{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -2643,7 +2643,7 @@ html body #intro.P#intro.P .menus .mt{padding:9px 12px}
 #intro .iptip{display:flex;gap:6px;align-items:flex-start}
 #intro .iptip>i{flex:none;display:grid;width:1.15em;height:1.5em;place-items:center}
 #intro .iptip>i svg{width:1.15em;height:1.15em}
-#intro .iptip>span{word-break:keep-all;overflow-wrap:anywhere}
+#intro .iptip>span{word-break:normal;overflow-wrap:anywhere}
 
 /* v2.20.0 RYU 2026-12-08: character hop + bubble pop (intro.js) */
 @keyframes hehop{0%,100%{transform:translateY(0) scale(1,1)}8%{transform:translateY(0) scale(1.1,.88)}28%{transform:translateY(-40%) scale(.94,1.07)}46%{transform:translateY(0) scale(1.1,.88)}54%{transform:translateY(0) scale(1,1)}70%{transform:translateY(-18%) scale(.97,1.04)}86%{transform:translateY(0) scale(1.05,.94)}}
@@ -2880,7 +2880,7 @@ html.tab #app .sinfo .si-c,html.tab #app .sinfo .si-t{font-size:15px}html.tab #a
 #app .band #bsel .bsel.ddb,#app .band #bsel .bsel.ddb:hover{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;background:var(--dz-t)!important;color:var(--ink)!important;border:0!important;border-radius:12px!important;box-shadow:inset 4px 0 0 var(--accent)!important;padding:9px 12px 9px 14px!important;text-align:left!important;justify-content:flex-start!important;min-height:0!important;background-image:none!important}
 #app .band #bsel .bsel.ddb::after,#app .band #bsel .bsel.ddb::before{display:none!important}
 #app .band #bsel .bsel .ddn{flex:none;margin:0!important;font:600 12px/1 var(--display)!important;color:var(--accent)!important;opacity:1!important;background:var(--sheet);border:1px solid var(--dz-al);border-radius:999px;padding:4px 9px;letter-spacing:.02em;align-self:center}
-#app .band #bsel .bsel .bh-tt{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;word-break:keep-all}
+#app .band #bsel .bsel .bh-tt{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;word-break:normal}
 #app .band #bsel .bsel .bh-tt .ddk{font-size:17px;font-weight:700;color:var(--ink)!important;white-space:normal;overflow:visible}
 #app .band #bsel .bsel .bh-tt .ddo{font-size:15px;font-weight:600;color:var(--accent)!important;opacity:1!important;white-space:normal;margin:0!important}
 #app .band #bsel .bsel .bh-pick{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:999px;padding:5px 10px 5px 12px;white-space:nowrap}
@@ -2893,7 +2893,7 @@ html.tab #app .sinfo .si-c,html.tab #app .sinfo .si-t{font-size:15px}html.tab #a
 #app .band .tipbox p.bl.ex .bk{display:block;color:var(--muted);margin-bottom:5px}
 #app .band .tipbox p.bl.ex .bk .ko{color:var(--ink);font-weight:600}
 #app .band .bch{display:flex;flex-wrap:wrap;gap:5px}
-#app .band .bch .ni{display:inline-flex;align-items:baseline;flex-wrap:wrap;column-gap:5px;max-width:100%;padding:2px 9px;border-radius:9px;background:var(--sheet);border:1px solid var(--line);font-size:12.5px;color:var(--muted);word-break:keep-all}
+#app .band .bch .ni{display:inline-flex;align-items:baseline;flex-wrap:wrap;column-gap:5px;max-width:100%;padding:2px 9px;border-radius:9px;background:var(--sheet);border:1px solid var(--line);font-size:12.5px;color:var(--muted);word-break:normal}
 #app .band .bch .ni .ko{font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap}
 #app .band .bandpic,#app .band .bandpic svg,#app .band .bandpic img{box-shadow:none!important}
 #app .band .bandpic{border:0!important}
@@ -3004,11 +3004,11 @@ html.tab #app .wcard .fr .hn{font-size:18px}
 #app .qz-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;background:var(--dz-t);border:1px solid var(--dz-al);border-radius:18px;box-shadow:inset 5px 0 0 var(--accent);padding:16px 18px 18px 22px;min-height:150px}
 #app .qz-ask{font:600 12.5px/1.2 system-ui,sans-serif;color:var(--accent);background:var(--sheet);border:1px solid var(--dz-al);border-radius:999px;padding:5px 11px}
 #app .qz-main{margin-top:6px;display:flex;flex-direction:column;align-items:center;gap:2px}
-#app .qz-w{font:700 40px/1.25 var(--display);color:var(--ink);word-break:keep-all}
+#app .qz-w{font:700 40px/1.25 var(--display);color:var(--ink);word-break:normal}
 #app .qz-w.ko{font-family:var(--ko)}
 #app .qz-w.qz-m{font-size:26px;line-height:1.35;font-weight:700}
 #app .qz-r{font-size:15px;color:var(--muted)}
-#app .qz-s{font-size:23px;line-height:1.6;color:var(--ink);word-break:keep-all}
+#app .qz-s{font-size:23px;line-height:1.6;color:var(--ink);word-break:normal}
 #app .qz-s .blank{display:inline-block;min-width:64px;margin:0 4px;padding:0 10px;border-radius:9px;border:2px dashed var(--accent);color:var(--accent);font-weight:700;line-height:1.35}
 #app .qz-s .blank.fill{border-style:solid;border-color:var(--good);background:color-mix(in srgb,var(--good) 13%,var(--sheet));color:var(--good)}
 #app .qz-spk .spk{width:46px;height:46px;border-radius:50%}
@@ -3094,7 +3094,7 @@ html.tab #app #bsel #bselList .ddi{font-size:18px!important}html.tab #app #bsel 
 #app .pairs.pc .pv.now{background:color-mix(in srgb,var(--accent) 12%,var(--sheet))}
 #app .pairs.pc .pv .spk{flex:none;position:static!important;margin:0!important}
 #app .pairs.pc .pt{min-width:0}
-#app .pairs.pc .pv .k{font-size:21px;font-weight:700;color:var(--ink);line-height:1.3;word-break:keep-all}
+#app .pairs.pc .pv .k{font-size:21px;font-weight:700;color:var(--ink);line-height:1.3;word-break:normal}
 #app .pairs.pc .pv .m{font-size:14.5px;color:var(--muted);margin-top:3px;line-height:1.35}
 #app .pairs.pc .vs{align-self:center;font-style:normal;color:var(--accent);opacity:.75;margin:0!important;font-size:15px}
 @media (max-width:600px){#app .pairs.pc .pair{gap:6px}#app .pairs.pc .pv{gap:10px;padding:10px 12px}#app .pairs.pc .pv .k{font-size:18px}#app .pairs.pc .pv .m{font-size:13px}}
@@ -3279,7 +3279,7 @@ html.tab #app .band .bch .ni{font-size:14.5px}html.tab #app .band .bch .ni .ko{f
 #app .fbox>*{margin:0!important}
 #app .fbox>.dlline,#app .fbox>.dlnote,#app .fbox>.ver{display:none!important}
 #app .fbox>.prefs,#app .fbox>.introline{order:1}
-#app .fbox>.foot{order:2;flex-basis:100%;font-size:12.5px;color:var(--muted);line-height:1.55;word-break:keep-all;text-align:center}
+#app .fbox>.foot{order:2;flex-basis:100%;font-size:12.5px;color:var(--muted);line-height:1.55;word-break:normal;text-align:center}
 #app .fbox>.foot .ko{font-size:inherit;display:block}
 #app .fbox .fi{width:1.1em;height:1.1em;vertical-align:-.18em;margin-right:5px}
 #app .fbox .introline .pb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;background:var(--sheet);color:var(--ink);padding:6px 15px;font-size:13px;line-height:1.4;cursor:pointer}
@@ -3675,7 +3675,7 @@ html[data-fz="3"] #view .word.wc>.line.head{padding-top:6px!important;padding-bo
 html[data-fz="3"] #view .line.cl>.gl.chips{row-gap:2px!important}
 html[data-fz="3"] #view .line.cl>.gl.chips .ni{line-height:1.3!important}
 @media (max-width:599px){#app .sec .word.wc>.line.head{padding-right:0!important}
- #app .sec .word.wc>.line.head>.wrep{position:static!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center;gap:3px!important;height:auto!important;width:auto!important;max-width:64px;white-space:normal!important;text-align:center;line-height:1.2!important;font-size:12.5px!important;word-break:keep-all;
+ #app .sec .word.wc>.line.head>.wrep{position:static!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center;gap:3px!important;height:auto!important;width:auto!important;max-width:64px;white-space:normal!important;text-align:center;line-height:1.2!important;font-size:12.5px!important;word-break:normal;
   border-radius:14px 0 0 14px!important;border-right:0!important;padding:12px 9px 12px 10px!important;margin:0!important;align-self:center!important;min-width:0!important}
  /* v1.45 (RYU 2026-12-04): KAO/Jey labels run across, so the tab keeps the side room as small as it can */
  #app .sec .word.wc>.line.head>.wrep{padding:11px 5px 11px 6px!important}
@@ -4038,7 +4038,7 @@ html.tab body #app#app#app #view .wcard .fr>.k{font-size:35.7px!important}
 @media (hover:hover) and (pointer:fine) and (min-width:900px){html body #app#app#app #view .wcard .fr>.k{font-size:calc(24.75px / var(--tzr))!important}}
 html body #app#app#app #view .wcard .fr>.fp{font-size:calc(var(--ts-ui) / var(--tzr))!important;line-height:1.35!important}
 html body #app#app#app #view .wcard .fr>.hn{font-size:calc(var(--ts-body) / var(--tzn))!important;line-height:1.35!important}
-html body #app#app#app #view :is(.line .lm,.pv .pt,.whb)>.k{word-break:keep-all;overflow-wrap:anywhere}   /* larger Korean lines wrap between words (반갑습니|다 → whole word); a word longer than the line still breaks */
+html body #app#app#app #view :is(.line .lm,.pv .pt,.whb)>.k{word-break:normal;overflow-wrap:anywhere}   /* larger Korean lines wrap between words (반갑습니|다 → whole word); a word longer than the line still breaks */
 /* §61 (RYU 2026-12-04: "수업 조작 줄의 높이와 묶음이 SpeakWorld와 조금 다름"): the lesson controls row = SpeakWorld's metrics, own colours.
    Tabs pill 36 high (buttons 30, 3 padding, 2 gap, unselected 500); repeat + speed are two separate pills (no tinted group) 32 high with
    SpeakWorld's solid ▾; play buttons 32 high with a 1px accent outline; keyboard 32 round; meaning-voice box 32 pill. CSS px (PC zoom 1.3 on top). */
@@ -4577,6 +4577,14 @@ html body #app#app#app #controls#controls .kbbtn .kc{display:inline-flex!importa
 @media (max-width:600px){html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #lhead p.intro{zoom:0.97!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .whb>.k{zoom:1.05!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .whb .ehs>.p{zoom:0.892!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .whb .ehs>.m{zoom:0.838!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .line .lm>.m{zoom:0.838!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .gl.chips .ni>.ko{zoom:0.97!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .gl.chips .ni>:not(.ko){zoom:0.935!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .qq>div:not(.exn){zoom:0.865!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .turn>.m{zoom:0.903!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .wcard .fr>.k{zoom:1.113!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .wcard .bk>.m{zoom:0.892!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .qz-w{zoom:0.864!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .qz-opts .ot{zoom:0.892!important}}
 html.tab body #app#app#app#app#app#app#app#app#app#app #view .whb>.k{zoom:0.947!important}html.tab body #app#app#app#app#app#app#app#app#app#app #view .whb .ehs>.p{zoom:0.889!important}html.tab body #app#app#app#app#app#app#app#app#app#app #view .whb .ehs>.m{zoom:0.778!important}html.tab body #app#app#app#app#app#app#app#app#app#app #view .line .lm>.m{zoom:0.778!important}html.tab body #app#app#app#app#app#app#app#app#app#app #view .gl.chips .ni>.ko{zoom:0.949!important}html.tab body #app#app#app#app#app#app#app#app#app#app #view .gl.chips .ni>:not(.ko){zoom:0.865!important}html.tab body #app#app#app#app#app#app#app#app#app#app #view .qq>div:not(.exn){zoom:0.818!important}html.tab body #app#app#app#app#app#app#app#app#app#app #view .turn>.m{zoom:0.789!important}html.tab body #app#app#app#app#app#app#app#app#app#app #view .wcard .fr>.k{zoom:1.12!important}html.tab body #app#app#app#app#app#app#app#app#app#app #view .wcard .bk>.m{zoom:0.911!important}html.tab body #app#app#app#app#app#app#app#app#app#app #view .qz-w{zoom:1.072!important}html.tab body #app#app#app#app#app#app#app#app#app#app #view .qz-opts .ot{zoom:0.911!important}
 @media (hover:hover) and (pointer:fine) and (min-width:900px){html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #lhead p.intro{zoom:1.057!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .whb>.k{zoom:0.875!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .whb .ehs>.p{zoom:0.74!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .whb .ehs>.m{zoom:0.68!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .line .lm>.k{zoom:0.887!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .line .lm>.m{zoom:0.68!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .gl.chips .ni>.ko{zoom:1.057!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .gl.chips .ni>:not(.ko){zoom:0.939!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .qq>div:not(.exn){zoom:0.85!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .turn>.k{zoom:1.109!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .turn>.m{zoom:0.846!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .wcard .fr>.k{zoom:0.943!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .wcard .bk>.m{zoom:0.76!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .wcard .bk>.p,html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .wcard .fr>.fp{zoom:0.846!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .qz-w{zoom:0.906!important}html:not(.tab) body #app#app#app#app#app#app#app#app#app#app #view .qz-opts .ot{zoom:0.95!important}}
+
+/* RYU 2026-12-13 "한글은 글자 단위로 줄바꿈, 영어는 필요시 - 넣어 줄바꿈" (앱 전체, = SpeakWorld v1.168.0): every word-break:keep-all became normal (Hangul breaks between any two syllables); Latin words hyphenate where the text's lang has a dictionary (Hangul is never hyphenated). Tablet only: lesson intro + tip boxes ×0.92 (final zoom = old own zoom × .92: sideways intro .971, upright 1, tips 1). */
+html{-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:6 3 2;-webkit-hyphenate-limit-before:3;-webkit-hyphenate-limit-after:2}
+input,textarea,select,code,pre,a[href^="http"]{-webkit-hyphens:manual;hyphens:manual}
+html.tab:not(.hasside) body #app#app#app#app#app#app#app#app#app#app#app#app p.intro{zoom:.92!important}
+html.tab:not(.hasside) body #app#app#app#app#app#app#app#app#app#app#app#app .tipbox p.bl{zoom:.92!important}
+html.tab.hasside body #app#app#app#app#app#app#app#app#app#app#app#app p.intro{zoom:.893!important}
+html.tab.hasside body #app#app#app#app#app#app#app#app#app#app#app#app .tipbox p.bl{zoom:.92!important}
 /* v1.145.0 (RYU 2026-12-11 "빛처리로 가족선 필요 없음"): the accent bar on the LEFT of every card (--lw-bar, joined card heads, quiz card,
    help-page lesson button, chosen row of the lesson list) is gone; the card keeps its pale border + light from above. Section-title marks stay. */
 /* v1.136.0 (RYU 2026-12-10): SpeakWorld v1.129–v1.139 "card family" ported to JeyCampus (Jey only, not in core: PhasaKAO keeps its look).
@@ -5405,7 +5413,7 @@ html[data-theme="dark"] body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z
     <p class="foot rec hepriv"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>학습 기록은 이 기기에만 저장돼요. 앱을 더 좋게 만들려고 이름·이메일 없이 익명 사용 횟수만 보내요.</p>
     <div class="prefs" id="prefs"></div>
     <a class="hmlogo-a" href="http://hotel.jj.ac.kr" target="_blank" rel="noopener"><svg class="hmlogo" viewBox="0 0 800 211" role="img" aria-label="전주대학교 호텔경영학과 Dept. of Hotel Management, Jeonju University"><g class="b"><rect x="0" y="32" width="44" height="161"/><rect x="291" y="32" width="43" height="161"/></g><rect class="o" x="128" y="32" width="42" height="161"/><g class="l" fill="none" stroke-width="3"><path d="M44 113.5H128"/><path d="M170 33L230 110L291 33"/></g><g class="t"><text x="364" y="93" font-size="70" font-weight="700" letter-spacing="5">호텔경영학과</text><text x="366" y="136" font-size="23">Dept. of Hotel Management</text><text x="366" y="163" font-size="23">Jeonju University</text><text x="366" y="190" font-size="23">http://hotel.jj.ac.kr</text></g></svg></a>
-    <p class="ver">HotelEng v2.24.1 · 2026.12.12. · Copyleft</p>
+    <p class="ver">HotelEng v2.25.0 · 2026.12.13. · Copyleft</p>
   </div>
 </div>
-<script src="data.js?v=2.24.1"></script><script src="app.js?v=2.24.1"></script></body></html>
+<script src="data.js?v=2.25.0"></script><script src="app.js?v=2.25.0"></script></body></html>

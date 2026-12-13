@@ -512,7 +512,7 @@ html body #intro.P#intro.P .menus .mt{padding:9px 12px}
 #intro .iptip{display:flex;gap:6px;align-items:flex-start}
 #intro .iptip>i{flex:none;display:grid;width:1.15em;height:1.5em;place-items:center}
 #intro .iptip>i svg{width:1.15em;height:1.15em}
-#intro .iptip>span{word-break:keep-all;overflow-wrap:anywhere}
+#intro .iptip>span{word-break:normal;overflow-wrap:anywhere}
 
 /* v2.20.0 RYU 2026-12-08: character hop + bubble pop (intro.js) */
 @keyframes hehop{0%,100%{transform:translateY(0) scale(1,1)}8%{transform:translateY(0) scale(1.1,.88)}28%{transform:translateY(-40%) scale(.94,1.07)}46%{transform:translateY(0) scale(1.1,.88)}54%{transform:translateY(0) scale(1,1)}70%{transform:translateY(-18%) scale(.97,1.04)}86%{transform:translateY(0) scale(1.05,.94)}}
