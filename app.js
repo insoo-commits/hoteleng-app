@@ -1541,6 +1541,8 @@ function applyPrefs(){
   const r = document.documentElement;
   if (S.theme === "light" || S.theme === "dark") r.setAttribute("data-theme", S.theme); else r.removeAttribute("data-theme");
   r.style.setProperty("--fz", String(S.fz || 1));
+  /* v2.28.2 (RYU 2026-12-14, iPad Safari): zoom:var(--fz) was not re-applied when --fz changed, so it is also set on #view/#band directly */
+  ["view", "band"].forEach(function(id){ var e = document.getElementById(id); if (e) e.style.zoom = String(S.fz || 1); });
   const box = $("prefs"); if (!box) return;
   const seg = (label, opts, cur, set) => h("div", {class: "pseg", role: "group", "aria-label": label, title: label},
     h("div", {class: "pbtns"}, opts.map(([v, t]) => h("button", {type: "button", class: "pb" + (String(cur) === String(v) ? " on" : ""), "aria-pressed": String(cur) === String(v) ? "true" : "false",
