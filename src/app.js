@@ -1013,3 +1013,7 @@ for (const e of [document.querySelector(".top .brand"), document.querySelector("
 window.HE = {logo: (document.querySelector(".hmlogo-a") || {}).outerHTML, S, save, applyPrefs, speak: (t, v) => speakOne(t, v || "f"), quiet, setRep: v => { S.rep = +v; $("repSel").value = String(S.rep); save(); }, setRate: v => { setRate(v); save(); },
   go: code => go(code), groups: G.map((g, i) => [i + 1, g[0], g[1][0][1][0]]), ver: HE_VER,
   n: (() => { let w = 0, s = 0; const L = ORDER.filter(c => !isInfo(c)); for (const c of L){ const b = B[c]; w += (b.w || []).length; s += (b.w || []).reduce((t, x) => t + x[4].length * 2, 0) + (b.d || []).length + (b.dr || []).reduce((t, x) => t + x[2].length, 0); } return {b: L.length, w, s, m: G.length - 1}; })()};
+/* RYU 2026-12-13 "영어는 필요시 - 을 넣어서 줄바꿈": hyphens:auto needs lang=en; <html> is ko, so English study text (no Hangul) gets lang=en */
+(function(){const S=".k,.hw,.qw,.tqq,.ot,.ddo,.a,.en,.t1,.w";let q=0;
+ const run=()=>{q=0;try{document.querySelectorAll(S).forEach(e=>{if(e.hasAttribute("lang")||e.closest("[lang]:not(html)"))return;const t=e.textContent;if(/[A-Za-z]/.test(t)&&!/[ㄱ-ㆎ가-힣]/.test(t))e.setAttribute("lang","en")})}catch(e){}};
+ new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true});run()})();
