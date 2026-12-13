@@ -43,7 +43,7 @@
 /* 호텔경영학과 logo at the bottom (RYU 2026-11-27), redrawn as SVG so day and night get their own colours */
 .hmlogo-a{display:block;width:max-content;margin:18px auto 4px;text-decoration:none;border-radius:8px}
 .hmlogo{display:block;width:175px;height:auto;--hb:#1F4E79;--ho:#C55A11;--ht:#111}
-.hmlogo .b{fill:var(--hb)}.hmlogo .o{fill:var(--ho)}.hmlogo .l{stroke:var(--hb)}.hmlogo .t{fill:var(--ht);font-family:"IBM Plex Sans KR","Noto Sans KR",system-ui,sans-serif}
+.hmlogo .b{fill:var(--hb)}.hmlogo .o{fill:var(--ho)}.hmlogo .l{stroke:var(--hb)}.hmlogo .t{fill:var(--ht);font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif}
 :root[data-theme="dark"] .hmlogo{--hb:#7FAEDB;--ho:#E58A45;--ht:#E8EEF5}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hmlogo{--hb:#7FAEDB;--ho:#E58A45;--ht:#E8EEF5}}
 #intro .foot{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}

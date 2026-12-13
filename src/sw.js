@@ -15,7 +15,9 @@ const prune = () => ADB().then(db => new Promise(res => { const tx = db.transact
 self.addEventListener("activate", e => { e.waitUntil(prune().then(() => caches.keys()).then(ks => Promise.all(ks.filter(k => k.startsWith("hoteleng-shell-") && k !== SHELL).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url); if (e.request.method !== "GET" || u.origin !== location.origin) return;
-  if (u.pathname.includes("/audio/p/")) return;   /* bundle packs: the app keeps them in IndexedDB itself (v1.67) */
+  if (u.pathname.includes("/audio/p/")) return;
+  /* v2.26.0: Pretendard pieces never change for one file name: the saved copy at once, kept across app versions */
+  if (u.pathname.includes("/fonts/pretendard/")){ e.respondWith(caches.open("hoteleng-font").then(c => c.match(e.request).then(m => m || fetch(e.request).then(r => { if (r.ok){ const cl = r.clone(); e.waitUntil(c.put(e.request, cl)); } return r; })))); return; }   /* bundle packs: the app keeps them in IndexedDB itself (v1.67) */
   if (u.pathname.includes("/audio/") && u.pathname.endsWith(".mp3")){
     const k = u.pathname.split("/").pop().slice(0, -4);
     /* phones ask for a clip in pieces (Range: bytes=0-1 first) and the server answers 206 with only those bytes:
