@@ -355,7 +355,8 @@ def shell(head_extra, body_scripts, n_b):
 {head_extra}
 {TAB_JS}
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=1.3.9">
 <style>{KAO_CSS}{APP_CSS}{HE_CSS}{KAO_DESIGN}{HE2_CSS}{FAM_CSS}</style>
 <script>window.HE_HASH0=location.hash</script>
 <div class="wrap" id="app" data-g="K1">
@@ -402,7 +403,7 @@ def shell(head_extra, body_scripts, n_b):
 </div>
 {body_scripts}'''
 
-VERSION = "2.25.0"
+VERSION = "2.26.0"
 # v2.0 (RYU 2026-12-05): the screen design is PhasaKAO's (kor-app src/core + src/*.css, copied to src/kao/ — the shared SpeakWorld design of
 # 2026-11-30 … 2026-12-04: tabs, sticky band, title band, lesson head card, word cards, dialogue card, type scale, hover, …). Same order as kor-app build.js;
 # HotelEng's own parts (TOEIC, drills, help, stats, intro) come before core design.css, and src/he2.css (HotelEng adjustments) last.
@@ -503,6 +504,7 @@ if __name__ == "__main__":
     os.makedirs(os.path.join(site, "img"), exist_ok=True); shutil.copy(os.path.join(H, "qr.svg"), os.path.join(site, "img", "qr.svg")); shutil.copy(os.path.join(H, "og.jpg"), os.path.join(site, "og.jpg"))   # intro QR (v1.68)
     os.makedirs(os.path.join(site, "img", "vc", "ans"), exist_ok=True)
     for _f in os.listdir(os.path.join(H, "vcans")): shutil.copy(os.path.join(H, "vcans", _f), os.path.join(site, "img", "vc", "ans", _f))   # v2.22.0 voice-command answers (child voice, = PhasaKAO img/ele/ans)
+    shutil.copytree(os.path.join(os.path.dirname(H), "fonts"), os.path.join(site, "fonts"), dirs_exist_ok=True)   # v2.26.0 RYU 2026-12-13: Hangul + Latin body font = Pretendard (= SpeakWorld v1.169.0), repo-root fonts/pretendard
     os.makedirs(os.path.join(site, "lib"), exist_ok=True); shutil.copy(os.path.join(H, "lib", "qrcode.js"), os.path.join(site, "lib", "qrcode.js"))   # v2.22.0 기기 연결 QR (qrcode-generator 2.0.4 MIT, loaded only when the sheet opens)
     os.makedirs(os.path.join(site, "img", "intro"), exist_ok=True)
     for _d in ("hero", "stick"):   # v2.0: title-band world map (Korea pin) and the sticky band side maps (kor-app tools/hero-map.mjs, stick-map.mjs with code "he")

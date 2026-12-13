@@ -3,7 +3,8 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="HotelEng"><meta property="og:url" content="https://hoteleng.pages.dev/"><meta property="og:title" content="HotelEng · 호텔서비스 영어"><meta property="og:description" content="Hotel Service English · 호텔 현장에서 바로 쓰는 영어, 주제별로 쉽게"><meta property="og:image" content="https://hoteleng.pages.dev/og.jpg?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://hoteleng.pages.dev/og.jpg?v=1">
 <script>(function(){var n=navigator,t=n.maxTouchPoints>0||"ontouchstart" in window;if((/iPad/.test(n.userAgent)||(/Macintosh/.test(n.userAgent)&&t))||(t&&Math.min(screen.width,screen.height)>=700))document.documentElement.classList.add("tab")})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="fonts/pretendard/pretendard.css?v=1.3.9">
 <style>/* core edge v1.4 (master: kor-app src/core/edge.css). Shared by PhasaKAO, JeyCampus, PhasaLAO (RYU 2026-11-28).
    Edit only this master, raise the version, then run  node tools/core-copy.js  to copy it to the other apps.
    The top edge of the screen: the menu bar that sticks to the top (.stick, driven by core stick.js) and the intro's strip under the status bar.
@@ -1200,9 +1201,9 @@ html.tab .kbinfo>span{display:inline-flex}
   --k4:#B0531C; --k4-soft:#F9E9DF; --k5:#966511; --k5-soft:#F6EEDC; --k6:#6A4C9C; --k6-soft:#EEE8F6;
   --k7:#1D7377; --k7-soft:#DFF1F1; --k8:#4A5FA8; --k8-soft:#E6EAF7; --k9:#7A5B3A; --k9-soft:#F1E9E0;
   --accent:var(--k1); --accent-soft:var(--k1-soft); --good:#1E7F4F; --good-soft:#E1F3E9; --bad:#B33A3A; --bad-soft:#FBE8E8;
-  --display:"Space Grotesk","IBM Plex Sans KR",system-ui,sans-serif;
-  --ko:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
-  --lao:"Noto Sans Lao Looped","Noto Sans Lao","Phetsarath OT","Saysettha OT","Lao UI","IBM Plex Sans KR",system-ui,sans-serif;
+  --display:"Space Grotesk","Pretendard",system-ui,sans-serif;
+  --ko:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  --lao:"Noto Sans Lao Looped","Noto Sans Lao","Phetsarath OT","Saysettha OT","Lao UI","Pretendard",system-ui,sans-serif;
 }
 .hidepr .p,.hidelo .line .m{filter:blur(5px);cursor:pointer;user-select:none}
 .hidepr .p.show,.hidelo .line .m.show{filter:none}
@@ -2072,7 +2073,7 @@ body:not(.show-lis) .tq.p34 .tqs,body:not(.show-lis) .tq.p34 .topt .ot{filter:no
 /* 호텔경영학과 logo at the bottom (RYU 2026-11-27), redrawn as SVG so day and night get their own colours */
 .hmlogo-a{display:block;width:max-content;margin:18px auto 4px;text-decoration:none;border-radius:8px}
 .hmlogo{display:block;width:175px;height:auto;--hb:#1F4E79;--ho:#C55A11;--ht:#111}
-.hmlogo .b{fill:var(--hb)}.hmlogo .o{fill:var(--ho)}.hmlogo .l{stroke:var(--hb)}.hmlogo .t{fill:var(--ht);font-family:"IBM Plex Sans KR","Noto Sans KR",system-ui,sans-serif}
+.hmlogo .b{fill:var(--hb)}.hmlogo .o{fill:var(--ho)}.hmlogo .l{stroke:var(--hb)}.hmlogo .t{fill:var(--ht);font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif}
 :root[data-theme="dark"] .hmlogo{--hb:#7FAEDB;--ho:#E58A45;--ht:#E8EEF5}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hmlogo{--hb:#7FAEDB;--ho:#E58A45;--ht:#E8EEF5}}
 #intro .foot{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
@@ -2132,7 +2133,7 @@ body:not(.show-lis) .tq.p34 .tqs,body:not(.show-lis) .tq.p34 .topt .ot{filter:no
 /* HotelEng intro page (v1.68, RYU 2026-11-27): PhasaKAO src/intro.css (approved design) with the hotel palette (navy + copper/gold),
    Korean text font, icons instead of the character. Every selector under #intro. Layout class on #intro: P phone, T tablet, D desktop. */
 #intro{position:fixed;inset:0;z-index:900;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
-  --txt:"IBM Plex Sans KR",system-ui,sans-serif}
+  --txt:"Pretendard",system-ui,sans-serif}
 html.introon,html.introon body{overflow:hidden}
 #intro h1,#intro h2,#intro h3{color:inherit}
 #intro .brand,#intro .top,#intro .stats,#intro .band,#intro .pn{background:none;border:0;box-shadow:none;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -3856,7 +3857,7 @@ html:root body #dock .dkbar>:is(.dkgo,.dkpa):hover{outline:3px solid color-mix(i
 #app .line.cl>.gl.chips .ni::before{background:var(--line)!important}
 html body #app .word .line.cl:not(.playing):not(.now)::before{border-color:transparent!important;background:transparent!important;box-shadow:none!important}
 html body #app#app#app .word .exs .line.cl~.line.cl{border-top:1px solid var(--line)!important;padding-top:16px!important;margin-top:8px!important}
-#app #stats b,#app .mn b,#app .sub .code{font-family:"IBM Plex Sans KR",system-ui,sans-serif!important;font-variant-numeric:tabular-nums}
+#app #stats b,#app .mn b,#app .sub .code{font-family:"Pretendard",system-ui,sans-serif!important;font-variant-numeric:tabular-nums}
 /* §54 fix (RYU 2026-12-04, = SpeakWorld v1.67.1): the second speaker's name pill keeps an accent outline and accent text (the clear pill + white text hid it); 짝 문장 boxes get a sheet + line */
 html body #app#app .dlg .line.s .role{background:transparent!important;color:var(--accent)!important;border-color:color-mix(in srgb,var(--accent) 50%,transparent)!important}
 html body #app#app .dlg .line.s .role *{color:inherit!important}
@@ -3983,10 +3984,10 @@ html body #dock#dock .dkbar,html body #app#app .hsb,html body .ddl{box-shadow:va
 html body #app#app#app header .eyebrow{display:flex!important;align-items:center!important;flex-wrap:wrap;gap:6px 12px!important;opacity:1!important}
 html body #app#app#app header .eyebrow .hdsub{color:rgba(255,255,255,.85)}
 html body #app#app#app header .eyebrow .logo.lg{background:transparent!important;border:0!important;box-shadow:none!important;padding:0 4px 0 0!important;display:inline-flex!important;align-items:center!important;gap:8px!important;color:#fff!important;height:auto!important;min-height:0!important}
-html body #app#app#app #mine .mn b{font-family:"IBM Plex Sans KR",system-ui,sans-serif!important;font-variant-numeric:tabular-nums!important;letter-spacing:0!important}   /* main-tile numbers in Plex like the header stats (§54 lost to section 1's font shorthand) */
+html body #app#app#app #mine .mn b{font-family:"Pretendard",system-ui,sans-serif!important;font-variant-numeric:tabular-nums!important;letter-spacing:0!important}   /* main-tile numbers in Plex like the header stats (§54 lost to section 1's font shorthand) */
 html body #app#app#app header .eyebrow .logo.lg img{width:30px;height:30px;border-radius:var(--r-s);display:block;flex:none}
 html body #app#app#app header .eyebrow .logo.lg svg{display:none}
-html body #app#app#app header .eyebrow .logo.lg .lt b{font:700 17px "Space Grotesk","IBM Plex Sans KR",sans-serif;color:#fff;letter-spacing:.01em}
+html body #app#app#app header .eyebrow .logo.lg .lt b{font:700 17px "Space Grotesk","Pretendard",sans-serif;color:#fff;letter-spacing:.01em}
 html body #app#app#app header .eyebrow .hdsub{padding-left:12px;border-left:1px solid rgba(255,255,255,.35)}
 /* phones (= SpeakWorld v1.69.3): one line "[icon] AppName | subtitle", room on the right for the flag badge; the subtitle (no comma part to drop here) ends in … if it is too long */
 @media (max-width:599px){html body #app#app#app header .eyebrow{flex-wrap:nowrap!important;padding-right:70px;gap:10px!important;min-width:0;max-width:100%;box-sizing:border-box;margin-bottom:4px!important}
@@ -5413,7 +5414,7 @@ html[data-theme="dark"] body:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z
     <p class="foot rec hepriv"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>학습 기록은 이 기기에만 저장돼요. 앱을 더 좋게 만들려고 이름·이메일 없이 익명 사용 횟수만 보내요.</p>
     <div class="prefs" id="prefs"></div>
     <a class="hmlogo-a" href="http://hotel.jj.ac.kr" target="_blank" rel="noopener"><svg class="hmlogo" viewBox="0 0 800 211" role="img" aria-label="전주대학교 호텔경영학과 Dept. of Hotel Management, Jeonju University"><g class="b"><rect x="0" y="32" width="44" height="161"/><rect x="291" y="32" width="43" height="161"/></g><rect class="o" x="128" y="32" width="42" height="161"/><g class="l" fill="none" stroke-width="3"><path d="M44 113.5H128"/><path d="M170 33L230 110L291 33"/></g><g class="t"><text x="364" y="93" font-size="70" font-weight="700" letter-spacing="5">호텔경영학과</text><text x="366" y="136" font-size="23">Dept. of Hotel Management</text><text x="366" y="163" font-size="23">Jeonju University</text><text x="366" y="190" font-size="23">http://hotel.jj.ac.kr</text></g></svg></a>
-    <p class="ver">HotelEng v2.25.0 · 2026.12.13. · Copyleft</p>
+    <p class="ver">HotelEng v2.26.0 · 2026.12.13. · Copyleft</p>
   </div>
 </div>
-<script src="data.js?v=2.25.0"></script><script src="app.js?v=2.25.0"></script></body></html>
+<script src="data.js?v=2.26.0"></script><script src="app.js?v=2.26.0"></script></body></html>

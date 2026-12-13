@@ -1,7 +1,7 @@
 /* HotelEng intro page (v1.68, RYU 2026-11-27): PhasaKAO src/intro.css (approved design) with the hotel palette (navy + copper/gold),
    Korean text font, icons instead of the character. Every selector under #intro. Layout class on #intro: P phone, T tablet, D desktop. */
 #intro{position:fixed;inset:0;z-index:900;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
-  --txt:"IBM Plex Sans KR",system-ui,sans-serif}
+  --txt:"Pretendard",system-ui,sans-serif}
 html.introon,html.introon body{overflow:hidden}
 #intro h1,#intro h2,#intro h3{color:inherit}
 #intro .brand,#intro .top,#intro .stats,#intro .band,#intro .pn{background:none;border:0;box-shadow:none;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none}
