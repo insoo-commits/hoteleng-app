@@ -512,8 +512,8 @@ function relBox(b){
 function pnRow(code){
   const i = at.get(code), pv = ORDER[i - 1], nx = ORDER[i + 1];
   return h("div", {class: "pnrow"},
-    pv ? h("button", {class: "pn pv", type: "button", onclick: () => go(pv)}, h("span", {class: "nba", "aria-hidden": "true"}, "←"), h("b", null, "이전 묶음"), h("small", null, ...ordTag(pv), " " + B[pv].t)) : h("span"),
-    nx ? h("button", {class: "pn nx", type: "button", onclick: () => go(nx)}, h("span", {class: "nba", "aria-hidden": "true"}, "→"), h("b", null, "다음 묶음"), h("small", null, ...ordTag(nx), " " + B[nx].t)) : h("span"));
+    pv ? h("button", {class: "pn pv", type: "button", onclick: () => goKeep(pv)}, h("span", {class: "nba", "aria-hidden": "true"}, "←"), h("b", null, "이전 묶음"), h("small", null, ...ordTag(pv), " " + B[pv].t)) : h("span"),
+    nx ? h("button", {class: "pn nx", type: "button", onclick: () => goKeep(nx)}, h("span", {class: "nba", "aria-hidden": "true"}, "→"), h("b", null, "다음 묶음"), h("small", null, ...ordTag(nx), " " + B[nx].t)) : h("span"));
 }
 function renderLearn(b){
   const tShow = h("label", {class: "tshow"}, h("input", {type: "checkbox", id: "tShow", checked: document.body.classList.contains("show-lis") ? true : null,
@@ -776,6 +776,12 @@ function backPad(){ $$(".wcard").forEach(c => { const f = c.querySelector(".spk"
     if (d > 0) b.style.paddingTop = (d + 4).toFixed(1) + "px"; }); }
 addEventListener("resize", () => { if (S.mode === "cards"){ $$(".wcard .k").forEach(k => k.style.fontSize = ""); fitWords(); } });
 function go(code){ if (location.hash === "#" + code) route(); else location.hash = code; }
+/* v2.29.0 RYU 2026-12-15 (= SpeakWorld v1.180.0 / JeyCampus v1.165.0, "재생중에 이전/다음 묶음을 선택하면 같은 재생 조건으로 이전/다음 묶음의 첫 단어/문장이 재생되도록"):
+   ← 이전 / 다음 → 묶음 buttons, , . keys and the phone swipe keep the way of listening, like the voice commands 건너/돌아:
+   one line → the new bundle's first line alone (반복 count); 묶음 → 묶음 from its first line; 연속 → 연속. Only while sound plays (not paused). */
+let keepMd = null;
+function goKeep(code){ keepMd = P.mode && !P.paused ? (P.mode === "single" ? "one" : P.chain ? "chain" : "bundle") : null; go(code); }
+function keepPlay(){ const m = keepMd; keepMd = null; if (m) setTimeout(() => { if (!P.mode && window.HE_VC && HE_VC.first) HE_VC.first(m); }, 300); }
 function route(){
   const c = decodeURIComponent(location.hash.replace(/^#/, ""));
   if (at.has(c)) S.code = c; else if (c === "help") S.code = HELP0;
@@ -784,7 +790,7 @@ function route(){
   stopPlay(); quiz = null; save(); dwellStart(S.code);   // v1.79: counted for 내 학습 and the statistics after 10 s on screen (dwellStart)
   if (query || $("q").value){ query = ""; $("q").value = ""; }   // moving to a bundle ends the search
   drawGroups(); drawSubs(); drawPicker(); render(); drawMine();
-  window.scrollTo({top: 0});
+  window.scrollTo({top: 0}); keepPlay();
 }
 addEventListener("hashchange", route);
 $$(".seg button").forEach(b => b.addEventListener("click", () => { S.mode = b.dataset.mode; stopPlay(); save(); render(); }));
@@ -858,7 +864,7 @@ document.addEventListener("keydown", e => {
   if (isInfo(S.code) && !/^(Arrow|[<>,.?]|Escape)/.test(e.key)) return;
   if (is("Comma", ",", "<") || is("Period", ".", ">")){
     e.preventDefault(); const i = at.get(S.code), d = is("Period", ".", ">") ? 1 : -1;
-    go(ORDER[(i + d + ORDER.length) % ORDER.length]); return; }
+    goKeep(ORDER[(i + d + ORDER.length) % ORDER.length]); return; }
   if (is("KeyS", "s", "ㄴ") || is("KeyW", "w", "ㅈ") || is("KeyQ", "q", "ㅂ")){
     e.preventDefault(); $(is("KeyS", "s", "ㄴ") ? "m-learn" : is("KeyW", "w", "ㅈ") ? "m-cards" : "m-quiz").click(); return; }
   if (is("KeyC", "c", "ㅊ")){ e.preventDefault(); ctlToggle(true); return; }
@@ -888,7 +894,7 @@ document.addEventListener("keydown", e => {
     if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return; ok = false;
     try { const s = getSelection(); if (s && String(s).length) return; } catch (_) {}
     const i = at.get(S.code), c = ORDER[i + (dx < 0 ? 1 : -1)]; if (!c) return;
-    window.SWIPED_AT = Date.now(); go(c);
+    window.SWIPED_AT = Date.now(); goKeep(c);
     const s2 = $("sheet"); if (s2){ s2.style.transition = "none"; s2.style.transform = "translateX(" + (dx < 0 ? 36 : -36) + "px)"; s2.style.opacity = ".4";
       requestAnimationFrame(() => requestAnimationFrame(() => { s2.style.transition = "transform .2s ease-out,opacity .2s"; s2.style.transform = ""; s2.style.opacity = ""; })); } }, {passive: true});
   document.addEventListener("touchend", () => { ok = false; }, {passive: true});
