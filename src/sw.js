@@ -16,6 +16,7 @@ self.addEventListener("activate", e => { e.waitUntil(prune().then(() => caches.k
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url); if (e.request.method !== "GET" || u.origin !== location.origin) return;
   if (u.pathname.includes("/audio/p/")) return;
+  if (u.pathname.includes("/book/") || u.pathname.includes("/lib/pdf-lib")) return;   /* 교재 PDF (2026-12-24): big files, straight from the network */
   /* v2.26.0: Pretendard pieces never change for one file name: the saved copy at once, kept across app versions */
   if (u.pathname.includes("/fonts/pretendard/")){ e.respondWith(caches.open("hoteleng-font").then(c => c.match(e.request).then(m => m || fetch(e.request).then(r => { if (r.ok){ const cl = r.clone(); e.waitUntil(c.put(e.request, cl)); } return r; })))); return; }   /* bundle packs: the app keeps them in IndexedDB itself (v1.67) */
   if (u.pathname.includes("/audio/") && u.pathname.endsWith(".mp3")){

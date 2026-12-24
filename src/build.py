@@ -19,7 +19,7 @@ SRC = {a["id"]: a for a in json.load(open(os.path.join(H, "..", "data", "phe_are
 WORD = {(a, w[0]): w for a in SRC for w in SRC[a]["words"]}
 LVL = {"하": "초급", "중": "중급", "상": "실무"}
 
-MENUS = [("기초회화", "m1"), ("호텔기본", "m2"), ("프런트", "m3"), ("객실·시설", "m4"), ("식음료", "m5"), ("고객응대·실무", "m6"), ("TOEIC", "m7"), ("영어면접", "m8")]
+MENUS = [("기초회화", "m1"), ("호텔기본", "m2"), ("프런트", "m3"), ("객실·시설", "m4"), ("식음료", "m5"), ("고객응대", "m6"), ("TOEIC", "m7"), ("영어면접", "m8"), ("직장생활", "m10")]   # 직장생활 after 영어면접 so the old codes stay (RYU 2026-12-24)
 IPA_FIX = {}
 used = set()
 
@@ -29,7 +29,7 @@ def word_entry(x, notes=None):
     if isinstance(x[0], str) and x[0] in SRC and len(x) <= 4 and (len(x) < 3 or isinstance(x[2], (list, tuple))):
         area, w = x[0], x[1]
         src = WORD[(area, w)]; used.add((area, w))
-        idx = x[2] if len(x) > 2 else [0, 1]
+        idx = x[2] if len(x) > 2 else list(range(len(src[3])))   # all short dialogues (RYU 2026-12-24: 3 per word)
         ov = x[3] if len(x) > 3 else {}
         pairs = [list(src[3][i][:4]) + ([ov["n"][k]] if "n" in ov and k < len(ov["n"]) and ov["n"][k] else []) for k, i in enumerate(idx)]
         return [w, ov.get("ipa") or IPA_FIX.get(w) or ipa(w) or "", ov.get("ko", src[1]), LVL[src[2]], pairs]
@@ -97,6 +97,46 @@ def voice_pass(b):
         auto = {k: val for k, val in v.items() if val != dv(k)}
         if auto: b["vo"] = auto
 
+# ---------- guests from many countries (RYU 2026-12-24: "손님과의 대화에서 다양한 국가의 영어", staff stay US English) ----------
+# A guest's voice key gets the country: "m-gb", "f-au" … (make_audio.VOICE has the Edge voice of each). US guests keep m / f.
+# What the guest says decides when it names their country ("I'm from London"); otherwise a fixed mix, the same on every build.
+ACC_MIX = ["us"] * 30 + ["gb"] * 22 + ["au"] * 12 + ["in"] * 9 + ["sg"] * 10 + ["ph"] * 7 + ["ca"] * 5 + ["ie"] * 5
+ACC_FROM = [("gb", r"London|British|Britain|the UK|England|English countryside|Manchester|Scotland|Edinburgh"), ("au", r"Australia|Sydney|Melbourne|Brisbane|Perth|Aussie"),
+            ("in", r"India|Mumbai|Delhi|Bangalore"), ("sg", r"Singapore"), ("ph", r"the Philippines|Manila|Filipino"), ("ca", r"Canada|Toronto|Vancouver|Canadian"),
+            ("ie", r"Ireland|Dublin|Irish"), ("us", r"the US|the States|America|New York|California|Chicago|Texas")]
+ACC_SKIP_AREAS = {"dept", "sales"}   # their word examples are mostly staff asking staff
+def _acc(seed, guest_text):
+    m = re.search(r"\b(?:I'm|I am|we're|we are|We're|I'm|I come|We come)\s+(?:from|visiting from)\s+([A-Z][\w ]+)|\bback home in\s+([A-Z][\w ]+)", guest_text)
+    if m:
+        place = m.group(1) or m.group(2)
+        for k, rx in ACC_FROM:
+            if re.match(r"(?:" + rx + r")", place) or re.match(r"(?:the )?(?:" + rx + r")", place): return k
+    return ACC_MIX[int(hashlib.md5(seed.encode()).hexdigest(), 16) % len(ACC_MIX)]
+def accent_pass(code, b):
+    a = b.pop("_a", None)
+    if code.split("-")[0] not in {"2", "3", "4", "5", "6"} or b.get("info") or a in ACC_SKIP_AREAS: return
+    vo = dict(b.get("vo", {}))
+    d = b.get("d", [])
+    if any(x[0] == "G" for x in d):
+        g = vo.get("G", dv("G"))
+        acc = _acc(code + "|d", " ".join(x[1] for x in d if x[0] == "G"))
+        if acc != "us": vo["G"] = g[0] + "-" + acc
+    ww = b.get("ww", ["G", "S"])
+    if ww[0] == "G" and b.get("w"):
+        base = (b.get("vo", {}).get("G", dv("G")), b.get("vo", {}).get(ww[1], dv(ww[1])))   # before this pass
+        new_def = (vo.get("G", dv("G")), vo.get(ww[1], dv(ww[1])))
+        pv = dict(b.get("pv", {}))
+        for i, w in enumerate(b["w"]):
+            for j, p in enumerate(w[4]):
+                k = f"{i}.{j}"; g, s_ = pv.get(k, list(base))
+                acc = _acc(code + "|" + w[0] + "|" + str(j), p[0])
+                want = [g if acc == "us" else g[0] + "-" + acc, s_]
+                if tuple(want) != new_def: pv[k] = want
+                else: pv.pop(k, None)
+        if pv: b["pv"] = pv
+        else: b.pop("pv", None)
+    if vo: b["vo"] = vo
+
 def norm_bundle(b):
     o = {"t": b["t"], "en": b.get("en", "")}
     for k in ("nohw", "i", "tp", "dt", "wt", "drt", "tqt", "sm", "rel", "wl", "ww", "dn", "ord", "vo", "tqpart", "tqk", "mk"):
@@ -130,7 +170,7 @@ def self_bundles(sub_name, areas):
             esfx = EN[n][k] if named else str(k + 1) if n > 1 else ""
             out.append({"t": f"{nm} {sfx} 표현" if named else f"{nm} 표현 더 익히기 {sfx}" if n > 1 else f"{nm} 표현 더 익히기", "en": SRC[a]["en"] + (f": {esfx}" if named else f" {esfx}" if n > 1 else ""),
                         "i": f"{nm} 장면에서 자주 쓰는 단어 {len(chunk)}개를 손님·직원 예문으로 더 익힙니다. 수준: {'·'.join(lv)}.",
-                        "w": [[w[0], IPA_FIX.get(w[0]) or ipa(w[0]) or "", w[1], LVL[w[2]], [list(p[:4]) for p in w[3]]] for w in chunk], "self": 1})
+                        "w": [[w[0], IPA_FIX.get(w[0]) or ipa(w[0]) or "", w[1], LVL[w[2]], [list(p[:4]) for p in w[3]]] for w in chunk], "self": 1, "_a": a})
     return out
 
 # ---------- one class bundle -> two bundles with 5-8 dialogue lines (content/splits.py, RYU 2026-11-23) ----------
@@ -162,6 +202,7 @@ def split_bundle(b):
     # each half is named after its own dialogue (RYU 2026-11-23); EN_T holds the English names
     from splits import EN_T
     a["t"], c["t"] = sp["dt"]
+    a["_ot"] = b["t"]   # "@old title" in rel still finds the first half (2026-12-24)
     a["en"], c["en"] = (EN_T.get(sp["dt"][0], b.get("en", "") + " 1"), EN_T.get(sp["dt"][1], b.get("en", "") + " 2"))
     a["dt"], c["dt"] = sp["dt"]
     a["d"], c["d"] = d1, d2
@@ -233,6 +274,9 @@ def build():
     allc = list(bundles)
     TCODE = {}
     for c in allc: TCODE.setdefault(bundles[c]["t"], c)   # "@title": the bundle with this title (survives moving bundles between subs)
+    for c in allc:
+        ot = bundles[c].pop("_ot", None)
+        if ot: TCODE.setdefault(ot, c)
     def _rc(r):
         if r.startswith("@"):
             if r[1:] not in TCODE: raise SystemExit("rel: no bundle titled " + r[1:])
@@ -403,7 +447,7 @@ def shell(head_extra, body_scripts, n_b):
 </div>
 {body_scripts}'''
 
-VERSION = "2.30.0"
+VERSION = "2.31.0"
 # v2.0 (RYU 2026-12-05): the screen design is PhasaKAO's (kor-app src/core + src/*.css, copied to src/kao/ — the shared SpeakWorld design of
 # 2026-11-30 … 2026-12-04: tabs, sticky band, title band, lesson head card, word cards, dialogue card, type scale, hover, …). Same order as kor-app build.js;
 # HotelEng's own parts (TOEIC, drills, help, stats, intro) come before core design.css, and src/he2.css (HotelEng adjustments) last.
@@ -459,12 +503,13 @@ APP_CSS = open(os.path.join(H, "he_content.css"), encoding="utf8").read()   # v2
 if __name__ == "__main__":
     data, unused = build()
     rd = lambda n: open(os.path.join(H, n), encoding="utf8").read()
-    js = f'const HE_VER = "v{VERSION}";\n' + rd("kao/app-config.js") + "\n" + "\n".join(rd("kao/" + f) for f in ("lhead.js", "band.js", "stickmap.js", "align.js", "pband.js", "phone.js", "iph.js")) + "\n" + rd("vol.js") + "\n" + rd("audiopack.js") + "\n" + rd("stats.js") + "\n" + rd("app.js") + "\n" + rd("side.js") + "\n" + rd("dock.js") + "\n" + rd("intro.js") + "\n" + rd("vc.js") + "\n" + rd("kao/ipin.js") + "\n" + rd("kao/stick.js") + "\n" + rd("kao/menu.js") + "\n" + rd("ptr.js")   # v1.68: stats + intro (RYU 2026-11-27)
+    js = f'const HE_VER = "v{VERSION}";\n' + rd("kao/app-config.js") + "\n" + "\n".join(rd("kao/" + f) for f in ("lhead.js", "band.js", "stickmap.js", "align.js", "pband.js", "phone.js", "iph.js")) + "\n" + rd("vol.js") + "\n" + rd("audiopack.js") + "\n" + rd("stats.js") + "\n" + rd("book.js") + "\n" + rd("app.js") + "\n" + rd("side.js") + "\n" + rd("dock.js") + "\n" + rd("intro.js") + "\n" + rd("vc.js") + "\n" + rd("kao/ipin.js") + "\n" + rd("kao/stick.js") + "\n" + rd("kao/menu.js") + "\n" + rd("ptr.js")   # v1.68: stats + intro (RYU 2026-11-27)
     nb = sum(1 for b in data["b"].values() if not b.get("info"))
     print("bundles", nb, "class", sum(1 for b in data["b"].values() if not b.get("self")), "unused source words", len(unused))
     # 1) single file preview (artifact)
     aud = {}   # the preview page (artifact) reads with the device voice: all mp3 inlined would pass the 16 MB limit
     for _b in data["b"].values(): voice_pass(_b)
+    for _c, _b in data["b"].items(): accent_pass(_c, _b)
     # key-word notes under every sentence (RYU 2026-11-23): written notes first, then words from the word lists
     from gloss import Glosser
     GL = Glosser(data["b"].values())

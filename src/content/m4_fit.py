@@ -407,7 +407,7 @@ FIT_SUB = {"n": "피트니스", "self": ["fit"], "b": [
   "tq": [("Part 2 · 질의응답", "What does your bag look like?", ["It's small and black.", "I bought it in Seoul.", "Yes, it's mine."], 0, "생김새를 묻는 질문에 크기와 색으로 답했습니다."),
          ("Part 7 · 독해", "LOCKER ROOM NOTICE\nPlease keep valuables in your locker. The hotel is not responsible for items left on benches. Lost items are kept at the fitness counter for three months.\n\nQ. Where are lost items kept?", ["In the lockers", "At the fitness counter", "At the front desk", "In the sauna"], 1, "kept at the fitness counter 라고 나옵니다."),
          ("Part 5 · 단문 빈칸", "Guests should not stay in the sauna ------- more than fifteen minutes.", ["for", "since", "during", "until"], 0, "for + 기간 = ~ 동안.")],
-  "rel": ["@피트니스 이용 규칙 안내", "@회원권과 외부 손님 이용", "@수영장 중급 표현"]},
+  "rel": ["@피트니스 이용 규칙 안내", "@회원권과 외부 손님 이용", "@수영장 규칙과 안전"]},
 
 # 10 --------------------------------------------------------------
  {"t": "개장 점검과 근무 교대", "en": "Opening Checks & Shift Handover",

@@ -251,3 +251,5 @@ SUBS = [
          ("Part 4 · 짧은 담화", "What is free for guests who wear a hanbok?", ["The guided tour bus", "Lunch at the palace", "Admission to the palace", "A souvenir photo"], 2, "담화에서 admission is free if you wear a hanbok 이라고 합니다.", "Good morning, everyone. Our tour starts at the main gate of the palace at 10 a.m. The tour lasts about 90 minutes. Admission is 3,000 won, but it is free if you wear a hanbok. Please stay with the group and keep your ticket."),
          ("Part 5 · 단문 빈칸", "The shuttle bus leaves the hotel ------- 30 minutes.", ["each", "every", "all", "many"], 1, "every + 숫자 + 시간: '~마다'를 뜻합니다.")],
   "rel": ["1-05-02", "2-04-01", "3-04-01"]}]}]
+
+from boost import add as _boost; _boost(SUBS, "m3")   # 해외취업 보강 (RYU 2026-12-24)

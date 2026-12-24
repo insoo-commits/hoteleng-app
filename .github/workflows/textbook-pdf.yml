@@ -1,0 +1,69 @@
+# 교재 PDF (HotelEng, as JeyCampus): when the lessons (data.js) or the book layout (tools/book/**) change on main, the textbook PDFs
+# (one per 소분류) that changed are printed again by tools/book/make.js (it compares hashes with book/index.json) and book/ is
+# committed back to main by github-actions[bot]. Cloudflare Pages serves the repo root, so that commit publishes them at /book/.
+# No loop: a push made with GITHUB_TOKEN starts no workflow, and book/** is not in the paths below.
+# The commit message must not hold [skip ci] / [CF-Pages-Skip]: Cloudflare Pages has to deploy it.
+name: 교재 PDF
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data.js'
+      - 'icon-192.png'
+      - 'lib/qrcode.js'
+      - 'tools/book/**'
+      - '.github/workflows/textbook-pdf.yml'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Print every book again (모든 교재를 다시 만듦)'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: textbook-pdf
+  cancel-in-progress: false
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          # the sound files are not needed
+          sparse-checkout: |
+            /*
+            !/audio/*
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Tools (Chromium, pypdf)
+        run: |
+          python3 -m pip install -q pypdf==6.17.0
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.63.0 >/dev/null
+          npx playwright install --with-deps chromium
+      - name: Print the books that changed
+        id: make
+        env:
+          NODE_PATH: /tmp/pw/node_modules
+        run: node tools/book/make.js ${{ inputs.force && '--force' || '' }}
+      # also after a run in which some books failed: the ones that were printed are kept, and the run still ends red
+      - name: Commit book/ to main
+        if: ${{ !cancelled() && steps.make.outputs.changed == 'true' }}
+        run: |
+          git add -A book
+          if git diff --cached --quiet; then echo 'book/: nothing to commit'; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -q -m "교재 PDF를 바뀐 내용으로 다시 만듦 (book/, ${{ steps.make.outputs.printed }}권)"
+          for i in 1 2 3 4; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
