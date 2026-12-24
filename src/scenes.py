@@ -177,6 +177,7 @@ RULES = [
  (r"교통", "bus"), (r"쇼핑", "shopping"), (r"대행 예약", "concierge"), (r"^프런트\|안내", "map"),
  # 객실·시설
  (r"세탁", "laundry"), (r"분실물", "lostfound"), (r"청소 시간", "vacuum"), (r"^객실·시설\|객실 정비", "towels"), (r"^객실·시설\|시설 관리", "repair"),
+ (r"^객실·시설\|피트니스\|부상·응급", "emergency"), (r"^객실·시설\|피트니스\|탈의실", "towels"), (r"^객실·시설\|피트니스", "fitness"),
  (r"수영장", "pool"), (r"스파", "spa"), (r"키즈", "kids"), (r"^객실·시설\|레저", "fitness"),
  # 식음료
  (r"주방|조리법", "chef"), (r"빈자리|자리 안내", "tables"), (r"^식음료\|레스토랑", "restaurant"),

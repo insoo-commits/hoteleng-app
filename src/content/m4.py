@@ -90,7 +90,7 @@ SUBS = [
          ("Part 5 · 단문 빈칸", "The heater in room 702 ------- working since last night.", ["stopped", "has stopped", "stops", "is stopping"], 1, "since(~ 이후로)가 있으므로 현재완료 has stopped가 맞습니다."),
          ("Part 5 · 단문 빈칸", "The engineering team performs ------- maintenance on all rooms every month.", ["prevent", "preventive", "prevention", "prevented"], 1, "명사 maintenance 앞에는 형용사 preventive(예방의)가 옵니다.")],
   "rel": ["6-01-01", "2-01-01", "4-01-01"]}]},
-{"n": "레저 시설", "self": ["fit", "pool", "spa", "kids"], "b": [
+{"n": "레저 시설", "self": ["pool", "spa", "kids"], "b": [
  {"t": "피트니스·수영장·스파", "en": "Gym, Pool & Spa",
   "i": "체육관·수영장 이용 시간과 규칙, 탈의실과 사물함, 스파 예약과 마사지 종류를 안내하는 표현을 익힙니다.",
   "tp": ["학습 목표: 레저 시설의 운영 시간·규칙·요금을 안내하고 스파 예약을 받을 수 있다.",
@@ -121,3 +121,7 @@ SUBS = [
          ("Part 7 · 독해", "FITNESS CENTER: Open daily 6:00–22:00. Access with room key card. Children under 16 must be with an adult. Towels and water provided free of charge. Personal training: 50,000 won/hour (book at the spa desk).\n\nQ. Where should guests book a personal trainer?", ["At the front desk", "At the fitness center door", "At the spa desk", "Online"], 2, "안내문에 book at the spa desk 라고 나옵니다."),
          ("Part 5 · 단문 빈칸", "Guests must show their key card ------- entering the fitness center.", ["when", "what", "who", "which"], 0, "'~할 때'를 뜻하는 접속사 when + ~ing가 맞습니다.")],
   "rel": ["2-04-01", "6-01-02", "1-03-02"]}]}]
+
+# 피트니스 (RYU 2026-12-24): 피트니스 센터 직원 업무 묶음 + 피트니스 단어 묶음
+from m4_fit import FIT_SUB
+SUBS.append(FIT_SUB)
