@@ -403,7 +403,7 @@ def shell(head_extra, body_scripts, n_b):
 </div>
 {body_scripts}'''
 
-VERSION = "2.30.0"
+VERSION = "2.31.0"
 # v2.0 (RYU 2026-12-05): the screen design is PhasaKAO's (kor-app src/core + src/*.css, copied to src/kao/ — the shared SpeakWorld design of
 # 2026-11-30 … 2026-12-04: tabs, sticky band, title band, lesson head card, word cards, dialogue card, type scale, hover, …). Same order as kor-app build.js;
 # HotelEng's own parts (TOEIC, drills, help, stats, intro) come before core design.css, and src/he2.css (HotelEng adjustments) last.
@@ -452,14 +452,14 @@ VDATE = (_dt.datetime.utcnow() + _dt.timedelta(hours=9)).strftime("%Y.%m.%d.")
 KAO_DESIGN = KAO("design.css")
 HE2_CSS = open(os.path.join(H, "he2.css"), encoding="utf8").read()   # v2.0: HotelEng adjustments on top of the shared design
 # v2.22.0 (RYU 2026-12-12): SpeakWorld / PhasaKAO v3.115 card family + light from above (kao/fam.css, § = 8 #app ids so it wins), side panels (kao/side.css), then he3.css (HotelEng fixes)
-FAM_CSS = KAO("fam.css").replace("§", "html body #app#app#app#app#app#app#app#app") + "\n" + KAO("side.css") + "\n" + open(os.path.join(H, "he3.css"), encoding="utf8").read()
+FAM_CSS = KAO("fam.css").replace("§", "html body #app#app#app#app#app#app#app#app") + "\n" + KAO("side.css") + "\n" + open(os.path.join(H, "he3.css"), encoding="utf8").read() + "\n" + open(os.path.join(H, "rec.css"), encoding="utf8").read().replace("§", "html body #app#app#app#app#app#app#app#app")   # rec.css: v2.31.0 녹음하고 비교하기
 APP_CSS = open(os.path.join(H, "he_content.css"), encoding="utf8").read()   # v2.0: only HotelEng's own content parts; the screen design is src/kao/ (PhasaKAO / SpeakWorld)
 
 
 if __name__ == "__main__":
     data, unused = build()
     rd = lambda n: open(os.path.join(H, n), encoding="utf8").read()
-    js = f'const HE_VER = "v{VERSION}";\n' + rd("kao/app-config.js") + "\n" + "\n".join(rd("kao/" + f) for f in ("lhead.js", "band.js", "stickmap.js", "align.js", "pband.js", "phone.js", "iph.js")) + "\n" + rd("vol.js") + "\n" + rd("audiopack.js") + "\n" + rd("stats.js") + "\n" + rd("app.js") + "\n" + rd("side.js") + "\n" + rd("dock.js") + "\n" + rd("intro.js") + "\n" + rd("vc.js") + "\n" + rd("kao/ipin.js") + "\n" + rd("kao/stick.js") + "\n" + rd("kao/menu.js") + "\n" + rd("ptr.js")   # v1.68: stats + intro (RYU 2026-11-27)
+    js = f'const HE_VER = "v{VERSION}";\n' + rd("kao/app-config.js") + "\n" + "\n".join(rd("kao/" + f) for f in ("lhead.js", "band.js", "stickmap.js", "align.js", "pband.js", "phone.js", "iph.js")) + "\n" + rd("vol.js") + "\n" + rd("audiopack.js") + "\n" + rd("stats.js") + "\n" + rd("app.js") + "\n" + rd("rec.js") + "\n" + rd("side.js") + "\n" + rd("dock.js") + "\n" + rd("intro.js") + "\n" + rd("vc.js") + "\n" + rd("kao/ipin.js") + "\n" + rd("kao/stick.js") + "\n" + rd("kao/menu.js") + "\n" + rd("ptr.js")   # v1.68: stats + intro (RYU 2026-11-27)
     nb = sum(1 for b in data["b"].values() if not b.get("info"))
     print("bundles", nb, "class", sum(1 for b in data["b"].values() if not b.get("self")), "unused source words", len(unused))
     # 1) single file preview (artifact)
