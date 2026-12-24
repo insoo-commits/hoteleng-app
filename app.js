@@ -1,4 +1,4 @@
-const HE_VER = "v2.32.0";
+const HE_VER = "v2.32.1";
 /* app-config (HotelEng v2.0): the values the shared PhasaKAO parts in src/kao/ read (stick, menu) */
 window.APPCFG = {
   app: "HotelEng",
@@ -1109,9 +1109,10 @@ function wordBox(b, w){
     h("button", {class: "wrep", type: "button", title: "단어 반복", "aria-label": "단어 반복", onclick: ev => { ev.stopPropagation(); groupRep(ev, [...ev.currentTarget.closest(".word").querySelectorAll("[data-say]")]); }}, ico("rep"), h("span", {class: "wl"}, "단어 반복")));
   const wa = (b.ww || ["G", "S"]), wi = (b.w || []).indexOf(w);
   const rows = w[4].map((p, n) => { const pv = (b.pv && b.pv[wi + "." + n]) || [vOf(b, wa[0]), vOf(b, wa[1])];
-    return cline({class: "ex pairx", "data-say": p[0], "data-v": pv[0], "data-say2": p[2], "data-v2": pv[1]}, [
-      h("div", {class: "turn g"}, h("span", {class: "role"}, lbl(b, 0), flagEl(flagOf(pv[0], wa[0], b.code))), h("div", {class: "k"}, b.nohw ? p[0] : hw(p[0], w[0])), h("div", {class: "m"}, p[1])),
-      h("div", {class: "turn s"}, h("span", {class: "role"}, lbl(b, 1), flagEl(flagOf(pv[1], wa[1], b.code))), h("div", {class: "k"}, b.nohw ? p[2] : hw(p[2], w[0])), h("div", {class: "m"}, p[3]))], p[4]); });
+    const R = b.wr && b.wr[wi] && b.wr[wi][n];   // 직장생활: who says each sentence + which one the learner records (RYU 2026-12-24)
+    return cline({class: "ex pairx", "data-say": p[0], "data-v": pv[0], "data-say2": p[2], "data-v2": pv[1], "data-me": R ? String(R[2]) : null}, [
+      h("div", {class: "turn g"}, h("span", {class: "role"}, R ? R[0] : lbl(b, 0), flagEl(flagOf(pv[0], wa[0], b.code))), h("div", {class: "k"}, b.nohw ? p[0] : hw(p[0], w[0])), h("div", {class: "m"}, p[1])),
+      h("div", {class: "turn s"}, h("span", {class: "role"}, R ? R[1] : lbl(b, 1), flagEl(flagOf(pv[1], wa[1], b.code))), h("div", {class: "k"}, b.nohw ? p[2] : hw(p[2], w[0])), h("div", {class: "m"}, p[3]))], p[4]); });
   return h("div", {class: "word wc" + (rows.length ? "" : " solo")}, head, rows.length ? h("div", {class: "exs"}, rows) : null);
 }
 function dlgBox(b){
@@ -1721,7 +1722,7 @@ const want = ln => !/^[GI]$/.test(ln.dataset.who || "");
 const pair = ln => !!ln.dataset.say2;
 const side = ln => pair(ln) && !ln.recA ? {say: ln.dataset.say2, v: ln.dataset.v2 || "f", turn: ln.querySelector(".turn.s")} : {say: ln.dataset.say, v: ln.dataset.v || "f", turn: ln.querySelector(".turn.g")};
 const roles = ln => [...ln.querySelectorAll(".turn>.role")].map(x => x.textContent.trim());
-const canSwap = ln => pair(ln) && roles(ln)[0] === "A";
+const canSwap = ln => pair(ln) && (roles(ln)[0] === "A" || ln.dataset.me != null);   // 직장생활 pairs too
 const $ = id => document.getElementById(id);
 const SP = ln => ln.querySelector(":scope>.spk");
 let MA = null, TK = 0;   // MA = <audio> for the model clip, TK = play token
@@ -1853,10 +1854,17 @@ function place(){ document.querySelectorAll(SEL).forEach(ln => { const sp = SP(l
     if (!b){ b = document.createElement("button"); b.type = "button"; b.className = "rmic"; b.setAttribute("aria-label", U("Record my voice")); b.title = U("Record my voice"); b.innerHTML = MIC; ln.appendChild(b); ln.classList.add("hasrmic"); }
     const w = sp.offsetWidth, h = sp.offsetHeight; if (!w) return;
     let st = sp.offsetTop, top = st + h + 8;
-    if (pair(ln)){ const y1 = lineY(ln, ".turn.g") - h / 2;   // a pair: 🔊 beside the first sentence, 🎙 beside the second
+    if (pair(ln) && ln.dataset.me === "0"){   // 직장생활 (RYU 2026-12-24): the learner says the first sentence → 🎙 beside it, 🔊 beside the second
+      if (ln.recA === undefined) ln.recA = true;
+      const ya = Math.round(lineY(ln, ".turn.g") - h / 2), yb = Math.max(ya + h + 6, Math.round(lineY(ln, ".turn.s") - h / 2));
+      sp.style.translate = "0 " + (yb - st) + "px"; top = ya; st = yb; }
+    else if (pair(ln)){ const y1 = lineY(ln, ".turn.g") - h / 2;   // a pair: 🔊 beside the first sentence, 🎙 beside the second
       sp.style.translate = "0 " + Math.round(y1 - st) + "px"; st = Math.round(y1); top = Math.max(st + h + 6, Math.round(lineY(ln, ".turn.s") - h / 2)); }
+    else if (ln.querySelector(":scope>.lm .k")){   // one sentence (RYU 2026-12-24 "공백 부분 최소화"): 🔊 level with the sentence's first line, 🎙 just under it, so the row grows less
+      sp.style.translate = ""; st = sp.offsetTop; const y1 = Math.max(0, Math.round(lineY(ln, ":scope>.lm") - h / 2));
+      sp.style.translate = "0 " + (y1 - st) + "px"; st = y1; top = st + h + 6; }
     b.style.width = w + "px"; b.style.height = h + "px"; b.style.left = sp.offsetLeft + "px"; b.style.top = top + "px";
-    const need = top + h + 4; if (ln.offsetHeight < need) ln.style.minHeight = need + "px"; }); }
+    const need = Math.max(top, st) + h + 4; if (ln.offsetHeight < need) ln.style.minHeight = need + "px"; }); }
 /* centre of a sentence's first line, from the top of its row (layout px) */
 function lineY(ln, sel){ const K = ln.querySelector(sel + " .k"), R = ln.getBoundingClientRect(), k = R.height / ln.offsetHeight || 1, q = K.getBoundingClientRect(), lh = parseFloat(getComputedStyle(K).lineHeight) * q.height / (K.offsetHeight || 1);
   return (q.top + Math.min(q.height, lh || q.height) / 2 - R.top) / k - ln.clientTop; }

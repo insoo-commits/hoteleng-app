@@ -139,7 +139,7 @@ def accent_pass(code, b):
 
 def norm_bundle(b):
     o = {"t": b["t"], "en": b.get("en", "")}
-    for k in ("nohw", "i", "tp", "dt", "wt", "drt", "tqt", "sm", "rel", "wl", "ww", "dn", "ord", "vo", "tqpart", "tqk", "mk"):
+    for k in ("nohw", "i", "tp", "dt", "wt", "drt", "tqt", "sm", "rel", "wl", "ww", "dn", "ord", "vo", "tqpart", "tqk", "mk", "wr"):
         if k in b: o[k] = b[k]
     if "d" in b: o["d"] = [list(d) + ([] if len(d) > 3 else [[]]) for d in b["d"]]
     if "w" in b: o["w"] = [word_entry(x) for x in b["w"]]
@@ -447,7 +447,7 @@ def shell(head_extra, body_scripts, n_b):
 </div>
 {body_scripts}'''
 
-VERSION = "2.32.0"
+VERSION = "2.32.1"
 # v2.0 (RYU 2026-12-05): the screen design is PhasaKAO's (kor-app src/core + src/*.css, copied to src/kao/ — the shared SpeakWorld design of
 # 2026-11-30 … 2026-12-04: tabs, sticky band, title band, lesson head card, word cards, dialogue card, type scale, hover, …). Same order as kor-app build.js;
 # HotelEng's own parts (TOEIC, drills, help, stats, intro) come before core design.css, and src/he2.css (HotelEng adjustments) last.

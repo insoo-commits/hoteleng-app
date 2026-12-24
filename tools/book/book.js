@@ -81,7 +81,8 @@ function bundle(DATA, code, i){
     w: () => sec(b.wt || "단어와 예문", "Words", len(b.w) ? b.w.map((w, wi) => {
       const wl = b.wl || ["손님", "직원"], ww = b.ww || ["G", "S"];
       const rows = (w[4] || []).map((p, n) => { const pv = (b.pv && b.pv[wi + "." + n]) || [vOf(b, ww[0]), vOf(b, ww[1])];
-        const one = (k, s, t, cls) => `<div class="who ko ${cls}">${label(wl[k], flagOf(pv[k], ww[k], code))}</div><div><div class="e en">${b.nohw ? esc(s) : mark(s, w[0])}</div><div class="k ko">${esc(t)}</div></div>`;
+        const R = b.wr && b.wr[wi] && b.wr[wi][n];   // 직장생활: who says each sentence (2026-12-24)
+        const one = (k, s, t, cls) => `<div class="who ko ${cls}">${label(R ? R[k] : wl[k], flagOf(pv[k], ww[k], code))}</div><div><div class="e en">${b.nohw ? esc(s) : mark(s, w[0])}</div><div class="k ko">${esc(t)}</div></div>`;
         return `<div class="px">${one(0, p[0], p[1], "s1")}${one(1, p[2], p[3], "s2")}</div>`; }).join("");
       return `<div class="w"><div class="wh"><b class="en">${esc(w[0])}</b>${w[1] ? `<span class="ip en">${esc(w[1])}</span>` : ""}<span class="mn ko">${esc(w[2])}</span>${w[3] ? `<span class="lv ko">${esc(LV[w[3]] || w[3])}</span>` : ""}</div>${rows}</div>`; }).join("") : ""),
     dr: () => sec(b.drt || "바꿔 말하기", "Patterns", len(b.dr) ? b.dr.map(d => `<div class="dr"><p class="en">${esc(d[0])}<span class="ko">${esc(d[1])}</span></p><ol>${(d[2] || []).map(s => `<li><span class="en">${esc(s[0])}</span><span class="k ko">${esc(s[1])}</span></li>`).join("")}</ol></div>`).join("") : ""),
