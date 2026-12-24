@@ -253,6 +253,7 @@ async function playEls(els, chain, loop, from){
     if (tok !== P.tok) return;
     const el = els[i]; P.i = i;
     $$(".now").forEach(x => x.classList.remove("now")); el.classList.add("now");
+    if (window.HE_REC) HE_REC.passed(el);   // v2.31.0: the recorder box under another line closes first
     follow(el);
     const sg = segs(el);
     for (let k = 0; k < (P.hold ? repN(true) : repN(one)); k++){
@@ -465,7 +466,7 @@ function wordBox(b, w){
   return h("div", {class: "word wc" + (rows.length ? "" : " solo")}, head, rows.length ? h("div", {class: "exs"}, rows) : null);
 }
 function dlgBox(b){
-  return h("div", {class: "rows dlg dc"}, b.d.map(d => cline({class: (MALE.has(d[0]) ? "g gu" : "s st"), "data-say": d[1], "data-v": vOf(b, d[0])},
+  return h("div", {class: "rows dlg dc"}, b.d.map(d => cline({class: (MALE.has(d[0]) ? "g gu" : "s st"), "data-who": d[0], "data-say": d[1], "data-v": vOf(b, d[0])},
     [h("span", {class: "role"}, (b.dn && b.dn[d[0]]) || WHO[d[0]] || d[0], flagEl(flagOf(vOf(b, d[0]), d[0], b.code))), h("div", {class: "k"}, d[1]), h("div", {class: "m"}, d[2])], d[3])));
 }
 /* 바꿔 말하기: a rule card like PhasaKAO 문장규칙 — the pattern is the head, the sentences below as card rows */
