@@ -460,9 +460,10 @@ function wordBox(b, w){
     h("button", {class: "wrep", type: "button", title: "단어 반복", "aria-label": "단어 반복", onclick: ev => { ev.stopPropagation(); groupRep(ev, [...ev.currentTarget.closest(".word").querySelectorAll("[data-say]")]); }}, ico("rep"), h("span", {class: "wl"}, "단어 반복")));
   const wa = (b.ww || ["G", "S"]), wi = (b.w || []).indexOf(w);
   const rows = w[4].map((p, n) => { const pv = (b.pv && b.pv[wi + "." + n]) || [vOf(b, wa[0]), vOf(b, wa[1])];
-    return cline({class: "ex pairx", "data-say": p[0], "data-v": pv[0], "data-say2": p[2], "data-v2": pv[1]}, [
-      h("div", {class: "turn g"}, h("span", {class: "role"}, lbl(b, 0), flagEl(flagOf(pv[0], wa[0], b.code))), h("div", {class: "k"}, b.nohw ? p[0] : hw(p[0], w[0])), h("div", {class: "m"}, p[1])),
-      h("div", {class: "turn s"}, h("span", {class: "role"}, lbl(b, 1), flagEl(flagOf(pv[1], wa[1], b.code))), h("div", {class: "k"}, b.nohw ? p[2] : hw(p[2], w[0])), h("div", {class: "m"}, p[3]))], p[4]); });
+    const R = b.wr && b.wr[wi] && b.wr[wi][n];   // 직장생활: who says each sentence + which one the learner records (RYU 2026-12-24)
+    return cline({class: "ex pairx", "data-say": p[0], "data-v": pv[0], "data-say2": p[2], "data-v2": pv[1], "data-me": R ? String(R[2]) : null}, [
+      h("div", {class: "turn g"}, h("span", {class: "role"}, R ? R[0] : lbl(b, 0), flagEl(flagOf(pv[0], wa[0], b.code))), h("div", {class: "k"}, b.nohw ? p[0] : hw(p[0], w[0])), h("div", {class: "m"}, p[1])),
+      h("div", {class: "turn s"}, h("span", {class: "role"}, R ? R[1] : lbl(b, 1), flagEl(flagOf(pv[1], wa[1], b.code))), h("div", {class: "k"}, b.nohw ? p[2] : hw(p[2], w[0])), h("div", {class: "m"}, p[3]))], p[4]); });
   return h("div", {class: "word wc" + (rows.length ? "" : " solo")}, head, rows.length ? h("div", {class: "exs"}, rows) : null);
 }
 function dlgBox(b){
