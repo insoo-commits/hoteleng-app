@@ -1,4 +1,4 @@
-const HE_VER = "v2.31.0";
+const HE_VER = "v2.32.0";
 /* app-config (HotelEng v2.0): the values the shared PhasaKAO parts in src/kao/ read (stick, menu) */
 window.APPCFG = {
   app: "HotelEng",
@@ -549,6 +549,104 @@ const SV = (() => {
   return {form, offer};
 })();
 
+/* ---------- 교재 PDF (textbook PDF) for HotelEng, as JeyCampus (RYU 2026-12-24).
+   The PDFs: one per 소분류 (sub), book/<sub>.pdf, made by tools/book/make.js in GitHub Actions (.github/workflows/textbook-pdf.yml)
+   whenever data.js changes. book/index.json lists them: {v, subs: {"3-02": {t: "프런트 · 체크인", p: pages, b: bytes, h: hash, at: {bundle: first page}}}}.
+   Plain script, no imports. window.HE_BOOK:
+     button(code) → a "PDF" button for the bundle's head, or null when its sub has no book. Before the list has come it gives a hidden
+                    button that shows itself (or goes away) when the list arrives. A click opens a small card:
+                    이 묶음만 (its pages cut out of the sub's PDF here, with lib/pdf-lib.min.js loaded only then) · 소분류 전체 (N쪽).
+     shelf()      → an element listing every book by menu (filled when the list arrives).
+     ready()      → Promise of the list (null offline / none).
+   The list is fetched once (cache: no-cache). sw.js must not cache book/*.pdf. */
+(() => {
+const IDX = "book/index.json", LIB = "lib/pdf-lib.min.js?v=1.17.1";
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 11.5v6M9.5 15l2.5 2.5 2.5-2.5"/></svg>',
+  DL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg>';
+const CSS = `.hebk-btn{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;border:1px solid var(--line,#c9d8e6);border-radius:15px;background:var(--card,#fff);color:var(--ac,#17507a);font-family:inherit;font-size:12.5px;font-weight:600;line-height:1;cursor:pointer;vertical-align:middle}
+.hebk-btn svg,.hebk-pop svg,.hebk-shelf svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hebk-btn[hidden]{display:none}.hebk-btn:hover{background:var(--soft,#edf3f8)}
+.hebk-pop{position:fixed;z-index:9999;background:var(--card,#fff);color:var(--tx,#16202c);border:1px solid var(--line,#c9d8e6);border-radius:14px;box-shadow:0 10px 32px rgba(10,30,50,.2);padding:6px;font-size:14px}
+.hebk-pop h4{margin:6px 10px 4px;font-size:12px;color:var(--mu,#55657a);font-weight:600}
+.hebk-r{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px;color:inherit;font:inherit;cursor:pointer}
+.hebk-r:hover,.hebk-r:focus-visible{background:var(--soft,#edf3f8)}.hebk-r .t{flex:1;min-width:0}.hebk-r b{display:block;font-weight:600}.hebk-r small{display:block;color:var(--mu,#55657a);font-size:12px;margin-top:2px}
+.hebk-r .d{color:var(--ac,#17507a)}.hebk-m{margin:4px 10px 6px;font-size:12.5px;color:var(--mu,#55657a)}
+@media (max-width:600px){.hebk-pop{left:8px!important;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));top:auto!important;width:auto!important;border-radius:16px}}
+.hebk-shelf p.hebk-n{color:var(--mu,#55657a);font-size:13.5px;margin:4px 0 10px}
+.hebk-shelf .g{margin:12px 0 4px;font-weight:700;font-size:14px}
+.hebk-shelf a{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line,#c9d8e6);border-radius:11px;margin:6px 0;color:inherit;text-decoration:none;background:var(--card,#fff)}
+.hebk-shelf a i{font-style:normal;font-weight:700;color:var(--ac,#17507a);min-width:38px;font-size:13px}.hebk-shelf a .t{flex:1;min-width:0}.hebk-shelf a small{display:block;color:var(--mu,#55657a);font-size:12px}.hebk-shelf a svg{color:var(--ac,#17507a)}`;
+let BI = null, P = null, POP = null, LIBP = null, CSSON = false;
+const css = () => { if (CSSON) return; CSSON = true; const s = document.createElement("style"); s.id = "hebk-css"; s.textContent = CSS; document.head.append(s); };
+const ready = () => P || (P = fetch(IDX, {cache: "no-cache"}).then(r => r.ok ? r.json() : null).then(j => (BI = j && j.subs && Object.keys(j.subs).length ? j.subs : null))
+  .catch(() => { P = null; return null; }));
+const subOf = code => String(code).split("-").slice(0, 2).join("-");
+const mb = b => b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
+const href = sb => "book/" + sb + ".pdf?h=" + BI[sb].h;
+const fname = (no, t) => ("HotelEng " + no + " " + String(t).replace(/\s*·\s*/g, " ")).replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim() + ".pdf";
+const btitle = code => { try { return DATA.b[code].t; } catch (e) { return ""; } };   // DATA: the app's data.js, when there
+/* the pages of one bundle inside its sub's book: [first, last] (1-based), or null */
+function span(code){ const b = BI && BI[subOf(code)]; if (!b || !b.at || !b.at[code]) return null;
+  const ks = Object.keys(b.at), i = ks.indexOf(code), a = b.at[code], z = i + 1 < ks.length ? b.at[ks[i + 1]] - 1 : b.p; return z >= a ? [a, z] : null; }
+
+function button(code){
+  css(); const sb = subOf(code); if (BI && !BI[sb]) return null;
+  const b = document.createElement("button"); b.type = "button"; b.className = "hebk-btn"; b.title = "교재 PDF"; b.setAttribute("aria-label", "교재 PDF");
+  b.setAttribute("aria-haspopup", "dialog"); b.setAttribute("aria-expanded", "false"); b.innerHTML = ICO + "<span>PDF</span>";
+  b.addEventListener("click", e => { e.stopPropagation(); if (POP && POP._btn === b) shut(); else openPop(b, code); });
+  if (!BI){ b.hidden = true; ready().then(x => { if (x && x[sb]) b.hidden = false; else b.remove(); }); }
+  return b;
+}
+function shut(){ if (!POP) return; if (POP._btn) POP._btn.setAttribute("aria-expanded", "false"); POP.remove(); POP = null; }
+function openPop(btn, code){
+  shut(); const sb = subOf(code), bk = BI && BI[sb]; if (!bk) return;
+  const sp = span(code), t = btitle(code), n = Object.keys(bk.at || {}).length;
+  const row = (k, a, s) => `<button type="button" class="hebk-r" data-k="${k}"><span class="t"><b>${esc(a)}</b><small>${esc(s)}</small></span><span class="d">${DL}</span></button>`;
+  const m = document.createElement("div"); m.className = "hebk-pop"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "교재 PDF");
+  m.innerHTML = `<h4>교재 PDF</h4>` + (sp ? row("one", "이 묶음만", code + (t ? " " + t : "") + " · " + (sp[1] - sp[0] + 1) + "쪽") : "") +
+    row("all", "소분류 전체 (" + bk.p + "쪽)", sb + " " + bk.t + " · " + n + "개 묶음 · " + mb(bk.b)) + `<p class="hebk-m" role="status" hidden></p>`;
+  document.body.append(m); POP = m; m._btn = btn; btn.setAttribute("aria-expanded", "true");
+  /* under the button, right edges lined up (rects are zoomed when html/body has zoom, left/top are not) */
+  const de = document.documentElement, z = (+getComputedStyle(de).zoom || 1) * (+getComputedStyle(document.body).zoom || 1);
+  const r = btn.getBoundingClientRect(), vw = innerWidth / z, w = Math.min(340, vw - 16);
+  m.style.width = w + "px"; m.style.left = Math.max(8, Math.min(r.right / z, vw - 8) - w) + "px"; m.style.top = (r.bottom / z + 6) + "px";
+  m.addEventListener("click", e => { const x = e.target.closest("[data-k]"); if (!x) return; e.stopPropagation();
+    if (x.dataset.k === "all"){ give(href(sb), fname(sb, bk.t)); shut(); } else cut(code, sb, sp, fname(code, t || bk.t), m); });
+  const f = m.querySelector(".hebk-r"); if (f) try { f.focus({preventScroll: true}); } catch (e) {}
+}
+function give(u, name){ const a = document.createElement("a"); a.href = u; a.download = name; a.rel = "noopener"; document.body.append(a); a.click(); setTimeout(() => a.remove(), 0); }
+const lib = () => LIBP || (LIBP = new Promise((ok, no) => { if (window.PDFLib) return ok(); const s = document.createElement("script"); s.src = LIB; s.onload = () => ok(); s.onerror = () => { LIBP = null; no(new Error("lib")); }; document.head.append(s); }));
+function cut(code, sb, sp, name, m){
+  const msg = m.querySelector(".hebk-m"), say = t => { if (msg && msg.isConnected){ msg.hidden = !t; msg.textContent = t; } };
+  if (m.dataset.busy) return; m.dataset.busy = 1; say("PDF를 만들고 있어요…");
+  Promise.all([lib(), fetch(href(sb)).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })]).then(async ([, buf]) => {
+    const src = await PDFLib.PDFDocument.load(buf), out = await PDFLib.PDFDocument.create(), idx = [];
+    for (let i = sp[0]; i <= Math.min(sp[1], src.getPageCount()); i++) idx.push(i - 1);
+    (await out.copyPages(src, idx)).forEach(p => out.addPage(p)); out.setTitle(name.replace(/\.pdf$/, "")); out.setCreator("HotelEng");
+    const u = URL.createObjectURL(new Blob([await out.save()], {type: "application/pdf"})); give(u, name); setTimeout(() => URL.revokeObjectURL(u), 60000); if (POP === m) shut(); })
+  .catch(() => { delete m.dataset.busy; say("PDF를 받지 못했어요. 인터넷 연결을 확인하고 다시 해 보세요."); });
+}
+document.addEventListener("click", e => { if (POP && !e.target.closest(".hebk-pop,.hebk-btn")) shut(); });
+document.addEventListener("keydown", e => { if (POP && e.key === "Escape"){ const b = POP._btn; shut(); if (b) b.focus(); } });
+addEventListener("hashchange", shut); addEventListener("resize", shut); addEventListener("scroll", () => { if (POP && innerWidth > 600) shut(); }, {passive: true});
+
+function shelf(){
+  css(); const el = document.createElement("div"); el.className = "hebk-shelf";
+  const draw = () => {
+    if (!BI){ el.innerHTML = `<p class="hebk-n">교재 PDF를 준비하고 있어요. 인터넷에 연결된 상태에서 다시 열어 보세요.</p>`; return; }
+    let html = `<p class="hebk-n">소분류마다 교재(PDF, A4)로 내려받아 읽거나 인쇄할 수 있어요. 내용이 바뀌면 교재도 새로 만들어집니다.</p>`, last = "";
+    for (const sb of Object.keys(BI)){ const b = BI[sb], [menu, ...rest] = String(b.t).split(" · "), name = rest.join(" · ") || menu;
+      if (menu !== last){ html += `<div class="g">${esc(sb.split("-")[0].padStart(2, "0") + " " + menu)}</div>`; last = menu; }
+      html += `<a href="${esc(href(sb))}" download="${esc(fname(sb, b.t))}"><i>${esc(sb)}</i><span class="t"><b>${esc(name)}</b><small>${b.p}쪽 · ${mb(b.b)}</small></span>${DL}</a>`; }
+    el.innerHTML = html; };
+  if (BI) draw(); else { el.innerHTML = `<p class="hebk-n">교재 목록을 불러오는 중…</p>`; ready().then(draw); }
+  return el;
+}
+window.HE_BOOK = {button, shelf, ready};
+ready();
+})();
+
 /* 호텔서비스 영어 — app logic. DATA (bundles) and AUD (mp3 clips) are injected by build.py. */
 const $ = id => document.getElementById(id), $$ = s => [...document.querySelectorAll(s)];
 const ICO = {
@@ -964,6 +1062,10 @@ function drawBand(b){
   let pic = null; if (b.sc && DATA.sc && DATA.sc[b.sc] && txt.length){ pic = h("div", {class: "bandpic", "aria-hidden": "true"}); pic.innerHTML = DATA.sc[b.sc]; }
   $("band").replaceChildren(h("div", {class: "bandin", id: "bandin"}, $("bsel"), ...(pic ? [h("div", {class: "bandrow"}, pic, h("div", {class: "bandtxt"}, ...txt))] : txt)));
   lhPost(b);   // core lhead: head + settings = one card
+  // 교재 PDF (RYU 2026-12-24): a PDF button in the head card (phone: by the tips button), src/book.js
+  const bb = window.HE_BOOK && !b.info && HE_BOOK.button(b.code);
+  if (bb){ const bd = $("band"), tg = innerWidth <= 600 && bd.querySelector(".tiptog"), t = bd.querySelector(".lhc") || bd.querySelector(".bandin");
+    if (tg) tg.after(bb); else if (t) t.append(bb); }
 }
 
 /* ---------- sentence view (문장연습) ---------- */
@@ -986,6 +1088,21 @@ const sec = (title, extra, ...kids) => kids.flat(9).filter(Boolean).length ? h("
 const lbl = (b, k) => (b.wl || ["손님", "직원"])[k];
 /* one card row: speaker first, then the sentence box (.lm) and the key-word chips */
 const cline = (attrs, lm, g) => h("div", Object.assign({}, attrs, {class: "line cl " + (attrs.class || "") + (g && g.length ? " hn" : "")}), spk(), h("div", {class: "lm"}, lm), glChips(g));
+/* guests from many countries (RYU 2026-12-24): a small flag overlaps the top right of the guest's label, so the layout stays the same (phones too).
+   The country is in the voice key ("m-gb", "f-au" …, build.py accent_pass); a guest with the plain US voice in the hotel menus shows the US flag. */
+const FLAG_SVG = {
+  us: '<rect width="21" height="14" fill="#fff"/><path d="M0 0h21v1.08H0zm0 2.15h21v1.08H0zm0 2.15h21v1.08H0zm0 2.15h21v1.08H0zm0 2.15h21v1.08H0zm0 2.15h21v1.08H0zm0 2.15h21V14H0z" fill="#b22234"/><rect width="9" height="7.5" fill="#3c3b6e"/>',
+  gb: '<rect width="21" height="14" fill="#012169"/><path d="M0 0l21 14M21 0L0 14" stroke="#fff" stroke-width="2.8"/><path d="M0 0l21 14M21 0L0 14" stroke="#c8102e" stroke-width="1"/><path d="M10.5 0v14M0 7h21" stroke="#fff" stroke-width="4.2"/><path d="M10.5 0v14M0 7h21" stroke="#c8102e" stroke-width="2.4"/>',
+  au: '<rect width="21" height="14" fill="#012169"/><g transform="scale(.5)"><path d="M0 0l21 14M21 0L0 14" stroke="#fff" stroke-width="2.8"/><path d="M10.5 0v14M0 7h21" stroke="#fff" stroke-width="4.2"/><path d="M10.5 0v14M0 7h21" stroke="#c8102e" stroke-width="2.4"/></g><g fill="#fff"><circle cx="5.3" cy="10.6" r="1.4"/><circle cx="16" cy="3" r=".8"/><circle cx="18.2" cy="6.2" r=".8"/><circle cx="16" cy="11.4" r=".9"/><circle cx="13.8" cy="6.8" r=".7"/></g>',
+  in: '<rect width="21" height="14" fill="#fff"/><rect width="21" height="4.67" fill="#ff9933"/><rect y="9.33" width="21" height="4.67" fill="#138808"/><circle cx="10.5" cy="7" r="1.8" fill="none" stroke="#000080" stroke-width=".6"/>',
+  sg: '<rect width="21" height="14" fill="#fff"/><rect width="21" height="7" fill="#ef3340"/><circle cx="5" cy="3.5" r="2.3" fill="#fff"/><circle cx="5.9" cy="3.5" r="2.1" fill="#ef3340"/><g fill="#fff"><circle cx="7.4" cy="2" r=".45"/><circle cx="9" cy="2.6" r=".45"/><circle cx="8.6" cy="4.3" r=".45"/><circle cx="6.9" cy="4.5" r=".45"/><circle cx="6.5" cy="3" r=".45"/></g>',
+  ph: '<rect width="21" height="7" fill="#0038a8"/><rect y="7" width="21" height="7" fill="#ce1126"/><path d="M0 0l12 7-12 7z" fill="#fff"/><circle cx="4" cy="7" r="1.5" fill="#fcd116"/>',
+  ca: '<rect width="21" height="14" fill="#fff"/><rect width="5.25" height="14" fill="#d52b1e"/><rect x="15.75" width="5.25" height="14" fill="#d52b1e"/><path d="M10.5 3l.9 1.8 1.2-.5-.4 2.5 1.4-1 .4.9 1.3-.2-.6 1.5.6.4-2.6 1.6.2.8h-2.1v1.7h-.6V10.9H8.1l.2-.8-2.6-1.6.6-.4-.6-1.5 1.3.2.4-.9 1.4 1-.4-2.5 1.2.5z" fill="#d52b1e"/>',
+  ie: '<rect width="7" height="14" fill="#169b62"/><rect x="7" width="7" height="14" fill="#fff"/><rect x="14" width="7" height="14" fill="#ff883e"/>'
+};
+const FLAG_NAME = {us: "미국", gb: "영국", au: "호주", in: "인도", sg: "싱가포르", ph: "필리핀", ca: "캐나다", ie: "아일랜드"};
+const flagOf = (v, who, code) => { const k = String(v || "").split("-")[1] || (who === "G" && code && gOf(code) >= 2 && gOf(code) <= 6 ? "us" : ""); return FLAG_SVG[k] ? k : ""; };
+const flagEl = k => { if (!k) return null; const e = h("span", {class: "flg", title: FLAG_NAME[k] + " 영어", "aria-label": FLAG_NAME[k] + " 영어"}); e.innerHTML = '<svg viewBox="0 0 21 14" aria-hidden="true">' + FLAG_SVG[k] + "</svg>"; return e; };
 function wordBox(b, w){
   const head = h("div", {class: "line head wh", "data-say": w[0], "data-v": "f", "data-head": "1", "data-w": w[0]}, spk(),   // data-w: faint big headword (kao/fam.css)
     h("div", {class: "whb"}, h("div", {class: "k"}, w[0]), h("div", {class: "ehs"}, w[1] ? h("span", {class: "p"}, w[1]) : null, h("span", {class: "m"}, w[2]), w[3] ? h("span", {class: "hint lvl"}, LV[w[3]] || w[3]) : null)),
@@ -993,13 +1110,13 @@ function wordBox(b, w){
   const wa = (b.ww || ["G", "S"]), wi = (b.w || []).indexOf(w);
   const rows = w[4].map((p, n) => { const pv = (b.pv && b.pv[wi + "." + n]) || [vOf(b, wa[0]), vOf(b, wa[1])];
     return cline({class: "ex pairx", "data-say": p[0], "data-v": pv[0], "data-say2": p[2], "data-v2": pv[1]}, [
-      h("div", {class: "turn g"}, h("span", {class: "role"}, lbl(b, 0)), h("div", {class: "k"}, b.nohw ? p[0] : hw(p[0], w[0])), h("div", {class: "m"}, p[1])),
-      h("div", {class: "turn s"}, h("span", {class: "role"}, lbl(b, 1)), h("div", {class: "k"}, b.nohw ? p[2] : hw(p[2], w[0])), h("div", {class: "m"}, p[3]))], p[4]); });
+      h("div", {class: "turn g"}, h("span", {class: "role"}, lbl(b, 0), flagEl(flagOf(pv[0], wa[0], b.code))), h("div", {class: "k"}, b.nohw ? p[0] : hw(p[0], w[0])), h("div", {class: "m"}, p[1])),
+      h("div", {class: "turn s"}, h("span", {class: "role"}, lbl(b, 1), flagEl(flagOf(pv[1], wa[1], b.code))), h("div", {class: "k"}, b.nohw ? p[2] : hw(p[2], w[0])), h("div", {class: "m"}, p[3]))], p[4]); });
   return h("div", {class: "word wc" + (rows.length ? "" : " solo")}, head, rows.length ? h("div", {class: "exs"}, rows) : null);
 }
 function dlgBox(b){
   return h("div", {class: "rows dlg dc"}, b.d.map(d => cline({class: (MALE.has(d[0]) ? "g gu" : "s st"), "data-who": d[0], "data-say": d[1], "data-v": vOf(b, d[0])},
-    [h("span", {class: "role"}, (b.dn && b.dn[d[0]]) || WHO[d[0]] || d[0]), h("div", {class: "k"}, d[1]), h("div", {class: "m"}, d[2])], d[3])));
+    [h("span", {class: "role"}, (b.dn && b.dn[d[0]]) || WHO[d[0]] || d[0], flagEl(flagOf(vOf(b, d[0]), d[0], b.code))), h("div", {class: "k"}, d[1]), h("div", {class: "m"}, d[2])], d[3])));
 }
 /* 바꿔 말하기: a rule card like PhasaKAO 문장규칙 — the pattern is the head, the sentences below as card rows */
 function drillBox(d){
@@ -1240,7 +1357,7 @@ function renderSearch(){
   const q = query.toLowerCase(), hits = [];
   const add = (code, en, ko) => hits.push({code, en, ko});
   for (const c of ORDER){ const b = B[c]; if (b.info) continue;
-    if (b.t.toLowerCase().includes(q) || (b.en || "").toLowerCase().includes(q)) add(c, b.t, b.en || "");
+    if (b.t.toLowerCase().includes(q) || (b.en || "").toLowerCase().includes(q) || (b.i || "").includes(q) || (b.dt || "").includes(q)) add(c, b.t, b.en || "");   // + 소개·장면: a situation in Korean finds its bundle (2026-12-24)
     for (const w of b.w || []){ if (w[0].toLowerCase().includes(q) || w[2].includes(q)) add(c, w[0], w[2]);
       for (const p of w[4]) for (const k of [0, 2]) if (p[k].toLowerCase().includes(q) || p[k + 1].includes(q)) add(c, p[k], p[k + 1]); }
     for (const d of b.d || []) if (d[1].toLowerCase().includes(q) || d[2].includes(q)) add(c, d[1], d[2]);
@@ -1298,6 +1415,7 @@ function renderMock(b){
 }
 function renderInfo(b){
   const art = h("article", {class: "info"}); art.innerHTML = b.info; helpDeco(art, b);
+  { const sh = art.querySelector("#bookshelf"); if (sh && window.HE_BOOK) sh.replaceWith(HE_BOOK.shelf()); }   // 도움말 교재 PDF page
   { const sp = art.querySelector("#statsPage"); if (sp) STP.page(sp); const sv = art.querySelector("#surveyPage"); if (sv) SV.form(sv, true); }   // 통계·의견 pages (src/stats.js, v1.68)
   return [art, pnRow(b.code)];   // 이전·다음 묶음 in 도움말 too (RYU 2026-11-24)
 }
@@ -2376,7 +2494,7 @@ function pic(k){
 }
 /* the app's menus: [group no, tile text, name, short note] */
 const TILE = {"기초회화": ["Hi", "인사·숫자·기본 문장"], "호텔기본": ["Hotel", "부서·직무·호텔 용어"], "프런트": ["Desk", "예약·체크인·체크아웃"], "객실·시설": ["Room", "하우스키핑·시설 안내"],
-  "식음료": ["F&B", "레스토랑·바·룸서비스"], "고객응대·실무": ["Care", "불만·응급·실무"], "TOEIC": ["TOEIC", "LC·RC 1,000문제"], "영어면접": ["Job", "자기소개·모의 면접"], "도움말": ["?", "사용법·통계·의견"]};
+  "식음료": ["F&B", "레스토랑·바·룸서비스"], "고객응대": ["Care", "불만·응급·실무"], "TOEIC": ["TOEIC", "LC·RC 1,000문제"], "영어면접": ["Job", "자기소개·모의 면접"], "도움말": ["?", "사용법·통계·의견"]};
 const MENUS = HE.groups.map(g => [g[0], (TILE[g[1]] || [g[1].slice(0, 2)])[0], g[1], (TILE[g[1]] || ["", ""])[1], g[2]]);
 const LEARN = 6;
 const x = {

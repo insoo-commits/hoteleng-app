@@ -228,3 +228,5 @@ _flow = next(b for b in _s1 if b["t"] == "모의 면접과 마무리 질문")
 _bank = PREP["b"].pop()          # 면접 질문 모음 (added above)
 SUBS[:] = [{"n": "자기소개·지원 동기", "b": [_intro]}, {"n": "강점·약점·경험", "b": [_str]}, SUBS[1], SUBS[2],
            {"n": "면접 흐름·마무리", "b": [_flow, _bank]}, PREP, MOCK]
+
+from boost import add as _boost; _boost(SUBS, "m8")   # 해외취업 보강 (RYU 2026-12-24)

@@ -214,3 +214,5 @@ SUBS = [
          ("Part 5 · 단문 빈칸", "The ballroom can ------- up to 300 guests for a banquet.", ["accommodate", "accommodation", "accommodating", "accommodated"], 0, "조동사 can 뒤에는 동사원형이 옵니다."),
          ("Part 2 · 질의응답", "Do you have a room for 50 people next Friday?", ["Let me check our availability.", "It was a great party.", "Fifty dollars each."], 0, "가능 여부 문의에 확인하겠다는 응답이 자연스럽습니다.")],
   "rel": ["6-02-01", "5-01-01", "2-01-01"]}]}]
+
+from boost import add as _boost; _boost(SUBS, "m5")   # 해외취업 보강 (RYU 2026-12-24)

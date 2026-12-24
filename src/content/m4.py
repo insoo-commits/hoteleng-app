@@ -125,3 +125,5 @@ SUBS = [
 # 피트니스 (RYU 2026-12-24): 피트니스 센터 직원 업무 묶음 + 피트니스 단어 묶음
 from m4_fit import FIT_SUB
 SUBS.append(FIT_SUB)
+
+from boost import add as _boost; _boost(SUBS, "m4")   # 해외취업 보강 (RYU 2026-12-24)

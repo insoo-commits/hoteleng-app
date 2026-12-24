@@ -160,6 +160,8 @@ S["vip"] = svg("".join([wall(), sign(70, 20, 260, "RECEPTION"), person(150, 210,
     person(300, 262, "#24323f", "#24323f", HAIR2, back=True), '<path d="M284,70 l8,12 l8,-14 l8,14 l8,-12 l-3,22 h-26 z" fill="#f6c453" stroke="#c9932b" stroke-width="1.5"/>']))
 
 RULES = [
+ # 직장생활 (2026-12-24): staff with staff
+ (r"^직장생활\|평가", "interview"), (r"^직장생활\|근무표", "laptop"), (r"^직장생활\|", "dept"),
  # 영어면접, TOEIC
  (r"^영어면접\|", "interview"),
  (r"^TOEIC\|(빈출 단어|자주 나오는 표현)", "words"), (r"^TOEIC\|.*(Part [1-4]|듣기|LC)", "toeic_l"), (r"^TOEIC\|", "toeic_r"),
@@ -184,8 +186,8 @@ RULES = [
  (r"\|[^|]*(룸서비스|배달 요금)[^|]*$", "roomservice"), (r"카페", "cafe"), (r"^식음료\|조식", "buffet"),
  (r"와인 (기본|중급|심화)", "wine"), (r"^식음료\|바·와인", "bar"), (r"회의·행사|장비와 패키지", "meeting"), (r"^식음료\|연회", "banquet"),
  # 고객응대·실무
- (r"VIP", "vip"), (r"응급|안전", "emergency"), (r"라운지", "lounge"), (r"^고객응대·실무\|고객 응대", "complaint"),
- (r"이메일", "laptop"), (r"단체·여행사", "bus"), (r"^고객응대·실무\|영업", "sales"),
+ (r"VIP", "vip"), (r"응급|안전", "emergency"), (r"라운지", "lounge"), (r"^고객응대(?:·실무)?\|고객 응대", "complaint"),
+ (r"이메일", "laptop"), (r"단체·여행사", "bus"), (r"^고객응대(?:·실무)?\|영업", "sales"),
 ]
 def scene_of(menu, sub, title):
     key = "|".join([menu, sub, title])

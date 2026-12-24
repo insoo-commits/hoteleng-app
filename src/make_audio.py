@@ -13,6 +13,11 @@ TAR = os.path.join(ADIR, "mp3.tar"); OUT = mp3tar.path(TAR)
 # old (wrong) files download the new ones instead of reusing them.
 # RYU 2026-11-24: Christopher/Eric sounded low and slow → Andrew (RYU chose, after trying Steffan) and Brian (second man, faster).
 VOICE = {"m": "en-US-AndrewNeural", "f": "en-US-JennyNeural", "m2": "en-US-BrianNeural", "f2": "en-US-AriaNeural"}
+# guests from other countries (RYU 2026-12-24): build.py accent_pass gives a guest "m-gb", "f-au" …; staff keep the US voices
+VOICE.update({"m-gb": "en-GB-RyanNeural", "f-gb": "en-GB-SoniaNeural", "m-au": "en-AU-WilliamMultilingualNeural", "f-au": "en-AU-NatashaNeural",
+              "m-in": "en-IN-PrabhatNeural", "f-in": "en-IN-NeerjaNeural", "m-sg": "en-SG-WayneNeural", "f-sg": "en-SG-LunaNeural",
+              "m-ph": "en-PH-JamesNeural", "f-ph": "en-PH-RosaNeural", "m-ca": "en-CA-LiamNeural", "f-ca": "en-CA-ClaraNeural",
+              "m-ie": "en-IE-ConnorNeural", "f-ie": "en-IE-EmilyNeural"})
 def fname(v, k): return hashlib.md5((k + "@" + VOICE[v] if v[0] == "m" else k).encode()).hexdigest()[:12] + ".mp3"
 def keys(*codes):
     """every [voice, text] app.js can play in these bundles (clips.js runs app.js clipsOf in a headless page)"""

@@ -1,0 +1,87 @@
+/* 교재 PDF (HotelEng) — print layout. Read by tools/book/book.js and part of each book's fingerprint. */
+*{box-sizing:border-box}body,h1,h2,h3,p,ol,ul,table{margin:0;padding:0}ol,ul{list-style:none}
+body{font:9.6pt/1.55 "Noto Sans","Noto Sans KR",Pretendard,"DejaVu Sans",sans-serif;color:#16202C;-webkit-print-color-adjust:exact;print-color-adjust:exact;word-break:keep-all;overflow-wrap:break-word}
+b{font-weight:700}
+.ko{font-family:"Noto Sans KR",Pretendard,sans-serif}
+.en{font-family:"Noto Sans","Noto Sans KR",Pretendard,sans-serif}
+.t{color:#4A5866}
+svg{display:block}
+
+/* cover */
+.cv{page:cover;height:252mm;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:2.6mm;color:#55657A;font-size:10pt}.brand img{width:10mm;height:10mm;border-radius:2.2mm}
+.brand b{font-size:14pt;color:var(--m);letter-spacing:-.01em}.brand em{margin-left:auto;font-style:normal}
+.cv .no{font:700 16pt/1 "Noto Sans";color:var(--m);margin-top:14mm}
+.cv h1{font-size:32pt;line-height:1.2;letter-spacing:-.02em;margin-top:3mm}
+.cv .sub{font-size:12.5pt;color:#4A5866;padding-bottom:5mm;border-bottom:2.2pt solid var(--m);margin-top:1mm}
+.pq{display:flex;gap:7mm;align-items:flex-end;margin:7mm 0 7mm}
+.pic{width:92mm;border-radius:4mm;overflow:hidden;border:.6pt solid var(--line)}.pic svg{width:100%;height:auto}
+.qrb{margin-left:auto;text-align:center;font-size:8pt;color:#55657A}.qrb svg{width:27mm;height:27mm;margin:0 auto 2mm}
+nav a{display:flex;align-items:baseline;gap:2.6mm;color:inherit;text-decoration:none;padding:1.5mm 0;font-size:10.6pt;border-bottom:.4pt solid #E3E9EF}
+nav i{font:700 9.6pt "Noto Sans";font-style:normal;color:var(--m);min-width:17mm}nav span{font-weight:600}nav em{font-style:normal;color:#55657A;font-size:9pt}
+nav u{flex:1;text-decoration:none}nav b{font:700 9.6pt "Noto Sans";min-width:7mm;text-align:right}
+.cv .foot{margin-top:auto;font-size:8.4pt;color:#55657A;border-top:.5pt solid var(--line);padding-top:2.5mm;display:flex;gap:4mm}.cv .foot span:last-child{margin-left:auto}
+
+/* one bundle */
+.bu{break-before:page}
+.bu>header{display:flex;gap:5mm;align-items:flex-start;border-bottom:1.6pt solid var(--m);padding-bottom:3mm;margin-bottom:3.5mm}
+.hh{flex:1;min-width:0}
+.num{display:inline-block;font:700 10pt "Noto Sans";color:#fff;background:var(--m);border-radius:9mm;padding:.5mm 3mm}
+.bu h2{font-size:19pt;line-height:1.25;margin-top:1.8mm;letter-spacing:-.015em}.bu .ent{color:#4A5866;font-size:10.5pt}
+.thumb{width:30mm;border-radius:2.4mm;overflow:hidden;border:.5pt solid var(--line)}.thumb svg{width:100%;height:auto}
+.q{text-align:center;font-size:6.6pt;color:#55657A;line-height:1.3}.q svg{width:17mm;height:17mm;margin-bottom:.8mm}
+.in{margin-bottom:3mm;color:#2B3846}
+.tips{background:var(--soft);border-radius:2.4mm;padding:2.4mm 3.4mm;margin-bottom:3.5mm;font-size:9pt}
+.tips>b{color:var(--m);font-size:8.8pt}.tips li{padding-left:3.2mm;position:relative;margin-top:.6mm}.tips li:before{content:"";position:absolute;left:0;top:2.2mm;width:1.3mm;height:1.3mm;border-radius:50%;background:var(--m)}
+.s{margin-top:4.5mm}
+.s>h3{font-size:12pt;color:var(--dark);display:flex;align-items:baseline;gap:2.4mm;border-bottom:.6pt solid var(--line);padding-bottom:1mm;margin-bottom:2.2mm;break-after:avoid}
+.s>h3 small{font:600 8pt "Noto Sans";color:#7A8896;letter-spacing:.04em;text-transform:uppercase}
+
+/* dialogue */
+table.dl{width:100%;border-collapse:collapse}
+.dl td{vertical-align:top;padding:1.3mm 1.6mm;border-bottom:.4pt solid #E3E9EF}
+.dl tr{break-inside:avoid}
+.dl .who{width:17mm;font-weight:700;color:var(--m);font-size:8.6pt;white-space:nowrap;padding-left:0}
+.dl .e{width:52%;font-weight:500}.dl .k{color:#3A4755}
+.gl{font-size:7.6pt;color:#6A7886;margin-top:.5mm;line-height:1.45}.gl span{margin-right:2.4mm;white-space:nowrap}.gl b{color:#3A4755;font-weight:600}
+
+/* speaker label with a flag a little over its top right (as the app) */
+.lb{position:relative;display:inline-block;padding-right:1.5mm}
+.lb .fl{position:absolute;right:-2.6mm;top:-1.4mm;width:3.6mm;height:2.4mm;border-radius:.4mm;overflow:hidden;box-shadow:0 0 0 .25pt rgba(0,0,0,.25)}.lb .fl svg{width:100%;height:100%}
+
+/* words */
+.w{break-inside:avoid;border:.5pt solid var(--line);border-radius:2.4mm;margin-bottom:2.4mm;overflow:hidden}
+.wh{display:flex;align-items:baseline;gap:2.6mm;flex-wrap:wrap;background:var(--soft);padding:1.4mm 3mm}
+.wh>b{font-size:11.5pt;color:var(--dark)}.wh .ip{color:var(--m);font-size:8.6pt}.wh .mn{font-weight:600}
+.lv{font-size:7.2pt;color:var(--m);border:.5pt solid var(--m);border-radius:2mm;padding:0 1.6mm;margin-left:auto}
+.px{display:grid;grid-template-columns:15mm 1fr;column-gap:2mm;padding:1.2mm 3mm;border-top:.4pt solid #E3E9EF}
+.px .who{font-weight:700;font-size:8.2pt;color:var(--m);padding-top:.2mm}.px .who.s2{color:var(--acc)}
+.px .e{font-weight:500}.px .k{color:#4A5866;font-size:8.8pt}
+mark{background:none;color:var(--dark);font-weight:700;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:.9pt;text-underline-offset:.6mm}
+
+/* patterns */
+.dr{break-inside:avoid;margin-bottom:2.4mm;border-left:1.6pt solid var(--acc);padding-left:3mm}
+.dr>p{font-weight:700;font-size:10.4pt;color:var(--dark)}.dr>p span{font-weight:400;font-size:8.8pt;color:#4A5866;margin-left:2mm}
+.dr li{display:grid;grid-template-columns:1fr 1fr;gap:3mm;padding:.6mm 0;border-bottom:.3pt dotted #D3DCE5}.dr li .k{color:#4A5866}
+
+/* summary */
+.sm{background:var(--soft);border-radius:2.4mm;padding:2.4mm 3.4mm}.sm p+p{margin-top:1.2mm}
+
+/* check questions */
+.qa li{display:flex;gap:2mm;padding:1mm 0;break-inside:avoid}.qa li i{font-style:normal;font-weight:700;color:var(--m);min-width:5mm}
+.qa li u{flex:0 0 52mm;border-bottom:.5pt solid #9AA8B6;text-decoration:none;margin-left:auto;height:4.4mm}
+
+/* TOEIC */
+.tq{break-inside:avoid;padding:1.6mm 0 2mm;border-bottom:.4pt solid #E3E9EF}
+.tq .h{display:flex;gap:2mm;align-items:baseline}.tq .h i{font-style:normal;font-weight:700;color:var(--m);min-width:6mm}.tq .h small{font-size:7.6pt;color:#6A7886;border:.4pt solid #B8C5D2;border-radius:2mm;padding:0 1.4mm}
+.tq .qq{font-weight:500;margin:.6mm 0 .4mm 8mm}.tq .ds{margin:.6mm 0 .4mm 8mm;color:#4A5866}
+.tq .p1{display:flex;gap:4mm;align-items:flex-start;margin:.8mm 0 0 8mm}.tq .p1 .ds,.tq .p1 .op{margin-left:0}
+.tq .tp{flex:0 0 46mm;border-radius:2mm;overflow:hidden;border:.4pt solid var(--line)}.tq .tp svg{width:100%;height:auto}
+.op{margin-left:8mm;display:grid;grid-template-columns:1fr 1fr;column-gap:4mm}.op.one{grid-template-columns:1fr}.op.o3{grid-template-columns:1fr 1fr 1fr}.op span b{color:var(--m);margin-right:1mm}
+.tnote{font-size:8pt;color:#6A7886;margin-bottom:1mm}
+
+/* answers */
+.an{margin-top:5mm;border:.6pt solid var(--line);border-radius:2.4mm;padding:2.4mm 3.4mm;font-size:8.6pt;background:#FBFCFD}
+.an>h3{font-size:10pt;color:var(--dark);margin-bottom:1.4mm;break-after:avoid}.an h4{font-size:8.8pt;color:var(--m);margin:1.6mm 0 .6mm;break-after:avoid}
+.an .qal span{display:inline-block;margin-right:4mm}.an .qal i,.an .ta i{font-style:normal;font-weight:700;color:var(--m);margin-right:1mm}
+.ta{column-count:2;column-gap:6mm}.ta li{padding:.8mm 0;border-bottom:.3pt dotted #D3DCE5;break-inside:avoid}.ta .sc{white-space:pre-line;color:#4A5866;font-size:8pt;margin-top:.4mm}

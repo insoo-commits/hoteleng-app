@@ -130,7 +130,7 @@ def toeic_html():
                    f'<p class="tqq">{e(q)}</p>{hint}<div class="topts">{opts}</div><p class="twhy" hidden>{e(why)}</p></div>')
     return "".join(out)
 
-GROUPS = ["기초회화", "호텔기본", "프런트", "객실·시설", "식음료", "고객응대·실무", "TOEIC", "영어면접", "도움말"]
+GROUPS = ["기초회화", "호텔기본", "프런트", "객실·시설", "식음료", "고객응대", "TOEIC", "영어면접", "도움말"]
 SUBS = ["예약", "체크인", "체크아웃", "고객 서비스", "안내"]
 
 SCENE = '''<svg class="scene" viewBox="0 0 800 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">

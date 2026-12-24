@@ -129,3 +129,5 @@ SUBS = [
          ("Part 2 · 질의응답", "Is the gym open on Sundays?", ["Every day from 6 to 10.", "It's a big gym.", "On the fifth floor."], 0, "운영 여부에 대한 질문에 '매일 연다'로 간접적으로 답했습니다."),
          ("Part 5 · 단문 빈칸", "The convenience store is located ------- the basement of the hotel.", ["on", "in", "at", "to"], 1, "basement(지하)처럼 공간 안은 in을 씁니다.")],
   "rel": ["1-05-02", "3-04-01", "4-03-01"]}]}]
+
+from boost import add as _boost; _boost(SUBS, "m2")   # 해외취업 보강 (RYU 2026-12-24)

@@ -413,6 +413,10 @@ function drawBand(b){
   let pic = null; if (b.sc && DATA.sc && DATA.sc[b.sc] && txt.length){ pic = h("div", {class: "bandpic", "aria-hidden": "true"}); pic.innerHTML = DATA.sc[b.sc]; }
   $("band").replaceChildren(h("div", {class: "bandin", id: "bandin"}, $("bsel"), ...(pic ? [h("div", {class: "bandrow"}, pic, h("div", {class: "bandtxt"}, ...txt))] : txt)));
   lhPost(b);   // core lhead: head + settings = one card
+  // 교재 PDF (RYU 2026-12-24): a PDF button in the head card (phone: by the tips button), src/book.js
+  const bb = window.HE_BOOK && !b.info && HE_BOOK.button(b.code);
+  if (bb){ const bd = $("band"), tg = innerWidth <= 600 && bd.querySelector(".tiptog"), t = bd.querySelector(".lhc") || bd.querySelector(".bandin");
+    if (tg) tg.after(bb); else if (t) t.append(bb); }
 }
 
 /* ---------- sentence view (문장연습) ---------- */
@@ -435,6 +439,21 @@ const sec = (title, extra, ...kids) => kids.flat(9).filter(Boolean).length ? h("
 const lbl = (b, k) => (b.wl || ["손님", "직원"])[k];
 /* one card row: speaker first, then the sentence box (.lm) and the key-word chips */
 const cline = (attrs, lm, g) => h("div", Object.assign({}, attrs, {class: "line cl " + (attrs.class || "") + (g && g.length ? " hn" : "")}), spk(), h("div", {class: "lm"}, lm), glChips(g));
+/* guests from many countries (RYU 2026-12-24): a small flag overlaps the top right of the guest's label, so the layout stays the same (phones too).
+   The country is in the voice key ("m-gb", "f-au" …, build.py accent_pass); a guest with the plain US voice in the hotel menus shows the US flag. */
+const FLAG_SVG = {
+  us: '<rect width="21" height="14" fill="#fff"/><path d="M0 0h21v1.08H0zm0 2.15h21v1.08H0zm0 2.15h21v1.08H0zm0 2.15h21v1.08H0zm0 2.15h21v1.08H0zm0 2.15h21v1.08H0zm0 2.15h21V14H0z" fill="#b22234"/><rect width="9" height="7.5" fill="#3c3b6e"/>',
+  gb: '<rect width="21" height="14" fill="#012169"/><path d="M0 0l21 14M21 0L0 14" stroke="#fff" stroke-width="2.8"/><path d="M0 0l21 14M21 0L0 14" stroke="#c8102e" stroke-width="1"/><path d="M10.5 0v14M0 7h21" stroke="#fff" stroke-width="4.2"/><path d="M10.5 0v14M0 7h21" stroke="#c8102e" stroke-width="2.4"/>',
+  au: '<rect width="21" height="14" fill="#012169"/><g transform="scale(.5)"><path d="M0 0l21 14M21 0L0 14" stroke="#fff" stroke-width="2.8"/><path d="M10.5 0v14M0 7h21" stroke="#fff" stroke-width="4.2"/><path d="M10.5 0v14M0 7h21" stroke="#c8102e" stroke-width="2.4"/></g><g fill="#fff"><circle cx="5.3" cy="10.6" r="1.4"/><circle cx="16" cy="3" r=".8"/><circle cx="18.2" cy="6.2" r=".8"/><circle cx="16" cy="11.4" r=".9"/><circle cx="13.8" cy="6.8" r=".7"/></g>',
+  in: '<rect width="21" height="14" fill="#fff"/><rect width="21" height="4.67" fill="#ff9933"/><rect y="9.33" width="21" height="4.67" fill="#138808"/><circle cx="10.5" cy="7" r="1.8" fill="none" stroke="#000080" stroke-width=".6"/>',
+  sg: '<rect width="21" height="14" fill="#fff"/><rect width="21" height="7" fill="#ef3340"/><circle cx="5" cy="3.5" r="2.3" fill="#fff"/><circle cx="5.9" cy="3.5" r="2.1" fill="#ef3340"/><g fill="#fff"><circle cx="7.4" cy="2" r=".45"/><circle cx="9" cy="2.6" r=".45"/><circle cx="8.6" cy="4.3" r=".45"/><circle cx="6.9" cy="4.5" r=".45"/><circle cx="6.5" cy="3" r=".45"/></g>',
+  ph: '<rect width="21" height="7" fill="#0038a8"/><rect y="7" width="21" height="7" fill="#ce1126"/><path d="M0 0l12 7-12 7z" fill="#fff"/><circle cx="4" cy="7" r="1.5" fill="#fcd116"/>',
+  ca: '<rect width="21" height="14" fill="#fff"/><rect width="5.25" height="14" fill="#d52b1e"/><rect x="15.75" width="5.25" height="14" fill="#d52b1e"/><path d="M10.5 3l.9 1.8 1.2-.5-.4 2.5 1.4-1 .4.9 1.3-.2-.6 1.5.6.4-2.6 1.6.2.8h-2.1v1.7h-.6V10.9H8.1l.2-.8-2.6-1.6.6-.4-.6-1.5 1.3.2.4-.9 1.4 1-.4-2.5 1.2.5z" fill="#d52b1e"/>',
+  ie: '<rect width="7" height="14" fill="#169b62"/><rect x="7" width="7" height="14" fill="#fff"/><rect x="14" width="7" height="14" fill="#ff883e"/>'
+};
+const FLAG_NAME = {us: "미국", gb: "영국", au: "호주", in: "인도", sg: "싱가포르", ph: "필리핀", ca: "캐나다", ie: "아일랜드"};
+const flagOf = (v, who, code) => { const k = String(v || "").split("-")[1] || (who === "G" && code && gOf(code) >= 2 && gOf(code) <= 6 ? "us" : ""); return FLAG_SVG[k] ? k : ""; };
+const flagEl = k => { if (!k) return null; const e = h("span", {class: "flg", title: FLAG_NAME[k] + " 영어", "aria-label": FLAG_NAME[k] + " 영어"}); e.innerHTML = '<svg viewBox="0 0 21 14" aria-hidden="true">' + FLAG_SVG[k] + "</svg>"; return e; };
 function wordBox(b, w){
   const head = h("div", {class: "line head wh", "data-say": w[0], "data-v": "f", "data-head": "1", "data-w": w[0]}, spk(),   // data-w: faint big headword (kao/fam.css)
     h("div", {class: "whb"}, h("div", {class: "k"}, w[0]), h("div", {class: "ehs"}, w[1] ? h("span", {class: "p"}, w[1]) : null, h("span", {class: "m"}, w[2]), w[3] ? h("span", {class: "hint lvl"}, LV[w[3]] || w[3]) : null)),
@@ -442,13 +461,13 @@ function wordBox(b, w){
   const wa = (b.ww || ["G", "S"]), wi = (b.w || []).indexOf(w);
   const rows = w[4].map((p, n) => { const pv = (b.pv && b.pv[wi + "." + n]) || [vOf(b, wa[0]), vOf(b, wa[1])];
     return cline({class: "ex pairx", "data-say": p[0], "data-v": pv[0], "data-say2": p[2], "data-v2": pv[1]}, [
-      h("div", {class: "turn g"}, h("span", {class: "role"}, lbl(b, 0)), h("div", {class: "k"}, b.nohw ? p[0] : hw(p[0], w[0])), h("div", {class: "m"}, p[1])),
-      h("div", {class: "turn s"}, h("span", {class: "role"}, lbl(b, 1)), h("div", {class: "k"}, b.nohw ? p[2] : hw(p[2], w[0])), h("div", {class: "m"}, p[3]))], p[4]); });
+      h("div", {class: "turn g"}, h("span", {class: "role"}, lbl(b, 0), flagEl(flagOf(pv[0], wa[0], b.code))), h("div", {class: "k"}, b.nohw ? p[0] : hw(p[0], w[0])), h("div", {class: "m"}, p[1])),
+      h("div", {class: "turn s"}, h("span", {class: "role"}, lbl(b, 1), flagEl(flagOf(pv[1], wa[1], b.code))), h("div", {class: "k"}, b.nohw ? p[2] : hw(p[2], w[0])), h("div", {class: "m"}, p[3]))], p[4]); });
   return h("div", {class: "word wc" + (rows.length ? "" : " solo")}, head, rows.length ? h("div", {class: "exs"}, rows) : null);
 }
 function dlgBox(b){
   return h("div", {class: "rows dlg dc"}, b.d.map(d => cline({class: (MALE.has(d[0]) ? "g gu" : "s st"), "data-who": d[0], "data-say": d[1], "data-v": vOf(b, d[0])},
-    [h("span", {class: "role"}, (b.dn && b.dn[d[0]]) || WHO[d[0]] || d[0]), h("div", {class: "k"}, d[1]), h("div", {class: "m"}, d[2])], d[3])));
+    [h("span", {class: "role"}, (b.dn && b.dn[d[0]]) || WHO[d[0]] || d[0], flagEl(flagOf(vOf(b, d[0]), d[0], b.code))), h("div", {class: "k"}, d[1]), h("div", {class: "m"}, d[2])], d[3])));
 }
 /* 바꿔 말하기: a rule card like PhasaKAO 문장규칙 — the pattern is the head, the sentences below as card rows */
 function drillBox(d){
@@ -689,7 +708,7 @@ function renderSearch(){
   const q = query.toLowerCase(), hits = [];
   const add = (code, en, ko) => hits.push({code, en, ko});
   for (const c of ORDER){ const b = B[c]; if (b.info) continue;
-    if (b.t.toLowerCase().includes(q) || (b.en || "").toLowerCase().includes(q)) add(c, b.t, b.en || "");
+    if (b.t.toLowerCase().includes(q) || (b.en || "").toLowerCase().includes(q) || (b.i || "").includes(q) || (b.dt || "").includes(q)) add(c, b.t, b.en || "");   // + 소개·장면: a situation in Korean finds its bundle (2026-12-24)
     for (const w of b.w || []){ if (w[0].toLowerCase().includes(q) || w[2].includes(q)) add(c, w[0], w[2]);
       for (const p of w[4]) for (const k of [0, 2]) if (p[k].toLowerCase().includes(q) || p[k + 1].includes(q)) add(c, p[k], p[k + 1]); }
     for (const d of b.d || []) if (d[1].toLowerCase().includes(q) || d[2].includes(q)) add(c, d[1], d[2]);
@@ -747,6 +766,7 @@ function renderMock(b){
 }
 function renderInfo(b){
   const art = h("article", {class: "info"}); art.innerHTML = b.info; helpDeco(art, b);
+  { const sh = art.querySelector("#bookshelf"); if (sh && window.HE_BOOK) sh.replaceWith(HE_BOOK.shelf()); }   // 도움말 교재 PDF page
   { const sp = art.querySelector("#statsPage"); if (sp) STP.page(sp); const sv = art.querySelector("#surveyPage"); if (sv) SV.form(sv, true); }   // 통계·의견 pages (src/stats.js, v1.68)
   return [art, pnRow(b.code)];   // 이전·다음 묶음 in 도움말 too (RYU 2026-11-24)
 }

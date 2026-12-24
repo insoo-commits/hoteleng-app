@@ -93,3 +93,5 @@ SUBS = [
          ("Part 7 · 독해", "Seoul Grand Hotel — Q2 results: April occupancy 76%, ADR 140,000 won / May occupancy 82%, ADR 150,000 won / June occupancy 88%, ADR 165,000 won.\n\nQ. In which month was RevPAR the highest?", ["April", "May", "June", "It was the same."], 2, "RevPAR = ADR × 점유율. 6월이 점유율과 ADR 모두 가장 높습니다."),
          ("Part 5 · 단문 빈칸", "The hotel's occupancy rate ------- by 5% last month.", ["rise", "rose", "risen", "raising"], 1, "last month(과거)이므로 과거형 rose가 맞습니다. rise는 자동사입니다.")],
   "rel": ["3-01-01", "5-04-01", "@세일즈&마케팅 ① 영업·판촉"]}]}]
+
+from boost import add as _boost; _boost(SUBS, "m6")   # 해외취업 보강 (RYU 2026-12-24)
