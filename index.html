@@ -2330,7 +2330,7 @@ html.introon,html.introon body{overflow:hidden}
 #intro.D .nav a{color:#fff;opacity:.85;text-decoration:none;font-size:.88em;font-weight:500}
 #intro.D .nav .sp{margin-left:auto}
 #intro.D .nav .btn{padding:10px 18px;font-size:.9em;border-radius:12px}
-#intro.D .hgrid{display:grid;grid-template-columns:1fr 430px;gap:64px;align-items:center;margin-top:30px}
+#intro.D .hgrid{display:grid;grid-template-columns:1fr 490px;gap:52px;align-items:center;margin-top:30px}
 #intro.D .copy{display:grid;gap:16px;max-width:620px}
 #intro.D .hero h1{font-size:4.2em}
 #intro.D .hero .losub{font-size:1.3em}
@@ -2634,6 +2634,8 @@ html body #intro#intro .igi svg{width:26px;height:26px}
 #intro.T .duo{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
 #intro.T .duo>.hcard2 .igh p{white-space:nowrap}
 #intro.T .pass .seg button{white-space:nowrap;padding-inline:5px!important;min-width:0}
+/* RYU 2026-12-25 "인트로에서 횟수가 좁혀지니까 설정창 폭을 조금 늘려줘" (iPad landscape: 2회 wrapped to 2/회): settings card 430→490px, pills never wrap */
+#intro.D .pass .seg button{white-space:nowrap}
 /* RYU 2026-12-05 "폰에서는 줄 넘어가니까, 호텔서비스 영어 삭제": phone brand line = Hotel Service English only */
 #intro.P .brand .bko{display:none}
 
@@ -5537,7 +5539,7 @@ html body #app#app#app#app#app#app#app#app #view .rbox .rwd .rphr{margin-top:7px
     <p class="foot rec hepriv"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>학습 기록은 이 기기에만 저장돼요. 앱을 더 좋게 만들려고 이름·이메일 없이 익명 사용 횟수만 보내요.</p>
     <div class="prefs" id="prefs"></div>
     <a class="hmlogo-a" href="http://hotel.jj.ac.kr" target="_blank" rel="noopener"><svg class="hmlogo" viewBox="0 0 800 211" role="img" aria-label="전주대학교 호텔경영학과 Dept. of Hotel Management, Jeonju University"><g class="b"><rect x="0" y="32" width="44" height="161"/><rect x="291" y="32" width="43" height="161"/></g><rect class="o" x="128" y="32" width="42" height="161"/><g class="l" fill="none" stroke-width="3"><path d="M44 113.5H128"/><path d="M170 33L230 110L291 33"/></g><g class="t"><text x="364" y="93" font-size="70" font-weight="700" letter-spacing="5">호텔경영학과</text><text x="366" y="136" font-size="23">Dept. of Hotel Management</text><text x="366" y="163" font-size="23">Jeonju University</text><text x="366" y="190" font-size="23">http://hotel.jj.ac.kr</text></g></svg></a>
-    <p class="ver">HotelEng v2.32.2 · 2026.12.24. · Copyleft</p>
+    <p class="ver">HotelEng v2.32.3 · 2026.12.25. · Copyleft</p>
   </div>
 </div>
-<script src="data.js?v=2.32.2"></script><script src="app.js?v=2.32.2"></script></body></html>
+<script src="data.js?v=2.32.3"></script><script src="app.js?v=2.32.3"></script></body></html>
